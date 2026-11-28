@@ -1,0 +1,257 @@
+﻿import Link from 'next/link'
+import { requireCompany } from '@/utils/context'
+import { signOut } from '@/app/login/actions'
+
+type Deadline = { kind: string; due_date: string; status: string }
+
+type Vehicle = {
+  id: string
+  plate: string
+  make: string | null
+  model: string | null
+  type: string
+  assigned_to: string | null
+  deadlines: Deadline[]
+}
+
+type Member = { user_id: string; full_name: string | null; email: string | null }
+
+function daysUntil(dateStr: string) {
+  const d = new Date(dateStr + 'T00:00:00')
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return Math.round((d.getTime() - today.getTime()) / 86400000)
+}
+
+function nextDeadline(vehicle: Vehicle) {
+  const active = vehicle.deadlines.filter((d) => d.status === 'attiva')
+  if (active.length === 0) return null
+  return active.sort((a, b) => a.due_date.localeCompare(b.due_date))[0]
+}
+
+function dotClass(days: number) {
+  if (days < 0) return 'bg-red-500'
+  if (days <= 15) return 'bg-orange-500'
+  if (days <= 30) return 'bg-yellow-400'
+  return 'bg-green-500'
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; filter?: string }>
+}) {
+  const { q = '', filter = 'tutte' } = await searchParams
+  const { supabase, user, membership } = await requireCompany()
+  const companyId = membership.company_id
+  const isAdmin = membership.role === 'admin'
+
+  let query = supabase
+    .from('vehicles')
+    .select('id, plate, make, model, type, assigned_to, deadlines(kind, due_date, status)')
+    .eq('company_id', companyId)
+    .order('plate')
+
+  if (!isAdmin) query = query.eq('assigned_to', user.id)
+
+  const { data: vehiclesData } = await query
+  const allVehicles = (vehiclesData ?? []) as Vehicle[]
+
+  const { data: membersData } = await supabase.rpc('list_company_members', {
+    p_company_id: companyId,
+  })
+  const members = (membersData ?? []) as Member[]
+  const nameOf = (id: string | null) => {
+    if (!id) return null
+    const m = members.find((x) => x.user_id === id)
+    return m ? m.full_name || m.email : null
+  }
+
+  const { data: expensesData } = await supabase
+    .from('maintenance_records')
+    .select('amount, performed_on, vehicles!inner(company_id)')
+    .eq('vehicles.company_id', companyId)
+
+  const now = new Date()
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const monthExpenses = (expensesData ?? [])
+    .filter((r: any) => new Date(r.performed_on) >= monthStart)
+    .reduce((sum: number, r: any) => sum + Number(r.amount ?? 0), 0)
+
+  const dueSoon = allVehicles.filter((v) => {
+    const nd = nextDeadline(v)
+    return nd ? daysUntil(nd.due_date) <= 30 : false
+  }).length
+
+  const expired = allVehicles.filter((v) => {
+    const nd = nextDeadline(v)
+    return nd ? daysUntil(nd.due_date) < 0 : false
+  }).length
+
+  const term = q.trim().toLowerCase()
+
+  const vehicles = allVehicles.filter((v) => {
+    const matchesText =
+      term === '' ||
+      v.plate.toLowerCase().includes(term) ||
+      (v.make ?? '').toLowerCase().includes(term) ||
+      (v.model ?? '').toLowerCase().includes(term)
+
+    if (!matchesText) return false
+
+    const nd = nextDeadline(v)
+    const days = nd ? daysUntil(nd.due_date) : null
+
+    if (filter === 'scadute') return days !== null && days < 0
+    if (filter === 'prossime') return days !== null && days >= 0 && days <= 30
+    if (filter === 'senza') return days === null
+    return true
+  })
+
+  return (
+    <main className="min-h-screen bg-neutral-100">
+      <header className="border-b border-neutral-200 bg-white">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-neutral-400">FlottaZero</p>
+            <h1 className="font-semibold text-neutral-900">
+              {membership.companies?.name ?? 'Azienda'}
+            </h1>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link href="/dashboard/team" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">
+              Utenti
+            </Link>
+            <Link href="/dashboard/profile" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">{user.email}</Link>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-50"
+              >
+                Esci
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-4xl px-6 py-8">
+        <div className="grid grid-cols-3 gap-4">
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-neutral-500">Mezzi</p>
+            <p className="mt-1 text-2xl font-bold text-neutral-900">{allVehicles.length}</p>
+          </div>
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-neutral-500">Scadenze 30 gg</p>
+            <p className="mt-1 text-2xl font-bold text-orange-600">{dueSoon}</p>
+          </div>
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-neutral-500">Spese mese</p>
+            <p className="mt-1 text-2xl font-bold text-neutral-900">
+              {monthExpenses.toFixed(2)} EUR
+            </p>
+          </div>
+        </div>
+
+        <form method="get" className="mt-8 flex flex-wrap items-center gap-3">
+          <input
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="Cerca targa, marca o modello"
+            className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-blue-500"
+          />
+          <select
+            name="filter"
+            defaultValue={filter}
+            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900"
+          >
+            <option value="tutte">Tutte le scadenze</option>
+            <option value="scadute">Solo scadute</option>
+            <option value="prossime">Entro 30 giorni</option>
+            <option value="senza">Senza scadenze</option>
+          </select>
+          <button
+            type="submit"
+            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
+          >
+            Filtra
+          </button>
+          <Link
+            href="/dashboard/vehicles/new"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            Aggiungi veicolo
+          </Link>
+        </form>
+
+        {expired > 0 && (
+          <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {expired} {expired === 1 ? 'mezzo ha' : 'mezzi hanno'} scadenze superate.
+          </p>
+        )}
+
+        {vehicles.length === 0 ? (
+          <div className="mt-4 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center">
+            <p className="text-neutral-500">
+              {allVehicles.length === 0
+                ? isAdmin
+                  ? 'Nessun mezzo inserito.'
+                  : 'Nessun mezzo assegnato a te.'
+                : 'Nessun mezzo corrisponde ai filtri.'}
+            </p>
+            {allVehicles.length === 0 && isAdmin && (
+              <Link
+                href="/dashboard/vehicles/new"
+                className="mt-2 inline-block text-sm font-medium text-blue-600"
+              >
+                Inserisci il primo veicolo
+              </Link>
+            )}
+          </div>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {vehicles.map((v) => {
+              const nd = nextDeadline(v)
+              const days = nd ? daysUntil(nd.due_date) : null
+              const assignee = nameOf(v.assigned_to)
+
+              return (
+                <li key={v.id}>
+                  <Link
+                    href={'/dashboard/vehicles/' + v.id}
+                    className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm hover:bg-neutral-50"
+                  >
+                    <span
+                      className={'h-3 w-3 shrink-0 rounded-full ' + (days === null ? 'bg-neutral-300' : dotClass(days))}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold tracking-wide text-neutral-900">{v.plate}</p>
+                      <p className="truncate text-sm text-neutral-500">
+                        {[v.make, v.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
+                        {assignee ? ' - ' + assignee : ''}
+                      </p>
+                    </div>
+                    <div className="text-right text-sm">
+                      {nd ? (
+                        <>
+                          <p className="capitalize text-neutral-700">{nd.kind}</p>
+                          <p className="text-neutral-500">
+                            {days! < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' gg'}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-neutral-400">nessuna scadenza</p>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+    </main>
+  )
+}
+

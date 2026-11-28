@@ -1,0 +1,149 @@
+﻿import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
+import { Resend } from 'resend'
+
+export const dynamic = 'force-dynamic'
+
+const OFFSETS = [30, 15, 7]
+
+function isoDate(d: Date) {
+  return d.toISOString().slice(0, 10)
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const secret =
+      request.headers.get('x-cron-secret') ?? request.nextUrl.searchParams.get('secret')
+
+    if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+      return NextResponse.json({ error: 'Non autorizzato' }, { status: 401 })
+    }
+
+    if (!process.env.RESEND_API_KEY) {
+      return NextResponse.json({ error: 'RESEND_API_KEY mancante' }, { status: 500 })
+    }
+
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY mancante' }, { status: 500 })
+    }
+
+    const resend = new Resend(process.env.RESEND_API_KEY)
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { persistSession: false } }
+    )
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const targets = OFFSETS.map((offset) => {
+      const d = new Date(today)
+      d.setDate(d.getDate() + offset)
+      return { offset, date: isoDate(d) }
+    })
+
+    const offsetByDate = new Map(targets.map((t) => [t.date, t.offset]))
+
+    const { data: deadlines, error } = await supabase
+      .from('deadlines')
+      .select('id, kind, due_date, vehicles(id, plate, make, model, company_id, assigned_to)')
+      .eq('status', 'attiva')
+      .in('due_date', targets.map((t) => t.date))
+
+    if (error) {
+      return NextResponse.json({ error: 'query: ' + error.message }, { status: 500 })
+    }
+    const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+    const from = process.env.REMINDER_FROM ?? 'FlottaZero <onboarding@resend.dev>'
+
+    let sent = 0
+    let skipped = 0
+    const failures: string[] = []
+
+    for (const deadline of deadlines ?? []) {
+      const vehicle = deadline.vehicles as any
+      const offset = offsetByDate.get(deadline.due_date)
+      if (!vehicle || !offset) continue
+
+      const { data: already } = await supabase
+        .from('reminders_log')
+        .select('id')
+        .eq('deadline_id', deadline.id)
+        .eq('offset_days', offset)
+        .maybeSingle()
+
+      if (already) {
+        skipped++
+        continue
+      }
+
+      const { data: memberRows } = await supabase
+        .from('company_members')
+        .select('user_id, role')
+        .eq('company_id', vehicle.company_id)
+
+      const ids = (memberRows ?? [])
+        .filter((m) => m.role === 'admin' || m.user_id === vehicle.assigned_to)
+        .map((m) => m.user_id)
+
+      const { data: profiles } = ids.length
+        ? await supabase.from('profiles').select('email').in('id', ids)
+        : { data: [] as { email: string | null }[] }
+
+      const emails = (profiles ?? [])
+        .map((p) => p.email)
+        .filter((e): e is string => Boolean(e))
+
+      if (emails.length === 0) {
+        skipped++
+        continue
+      }
+
+      const label = [vehicle.make, vehicle.model].filter(Boolean).join(' ')
+      const when = 'tra ' + offset + ' giorni'
+
+      const html =
+        '<div style="font-family:Arial,sans-serif;line-height:1.6">' +
+        '<h2 style="margin:0 0 12px">Scadenza in arrivo</h2>' +
+        '<p>Il mezzo <strong>' + vehicle.plate + '</strong>' +
+        (label ? ' (' + label + ')' : '') + ' ha la scadenza <strong>' +
+        deadline.kind + '</strong> ' + when + '.</p>' +
+        '<p><a href="' + site + '/dashboard/vehicles/' + vehicle.id + '">Apri la scheda del mezzo</a></p>' +
+        '</div>'
+
+      let delivered = 0
+
+      for (const to of emails) {
+        const { error: sendError } = await resend.emails.send({
+          from,
+          to,
+          subject: 'Scadenza ' + deadline.kind + ' - ' + vehicle.plate,
+          html,
+        })
+
+        if (sendError) {
+          failures.push(to + ': ' + sendError.message)
+        } else {
+          delivered++
+        }
+      }
+
+      if (delivered === 0) {
+        skipped++
+        continue
+      }
+
+      await supabase
+        .from('reminders_log')
+        .insert({ deadline_id: deadline.id, offset_days: offset })
+
+      sent++
+    }
+
+    return NextResponse.json({ sent, skipped, totale: deadlines?.length ?? 0, failures })
+  } catch (e: any) {
+    return NextResponse.json({ error: 'eccezione: ' + (e?.message ?? String(e)) }, { status: 500 })
+  }
+}
+

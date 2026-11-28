@@ -1,0 +1,32 @@
+﻿'use server'
+
+import { redirect } from 'next/navigation'
+import { requireCompany } from '@/utils/context'
+
+export async function createVehicle(formData: FormData) {
+  const { supabase, membership } = await requireCompany()
+
+  const plate = String(formData.get('plate') ?? '').trim().toUpperCase()
+  if (!plate) {
+    redirect('/dashboard/vehicles/new?error=' + encodeURIComponent('Inserisci la targa'))
+  }
+
+  const yearRaw = String(formData.get('year') ?? '').trim()
+  const odoRaw = String(formData.get('odometer') ?? '').trim()
+
+  const { error } = await supabase.from('vehicles').insert({
+    company_id: membership.company_id,
+    plate,
+    make: String(formData.get('make') ?? '').trim() || null,
+    model: String(formData.get('model') ?? '').trim() || null,
+    year: yearRaw ? Number(yearRaw) : null,
+    odometer: odoRaw ? Number(odoRaw) : null,
+    type: String(formData.get('type') ?? 'auto'),
+  })
+
+  if (error) {
+    redirect('/dashboard/vehicles/new?error=' + encodeURIComponent(error.message))
+  }
+
+  redirect('/dashboard')
+}
