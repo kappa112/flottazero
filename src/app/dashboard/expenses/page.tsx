@@ -25,7 +25,16 @@ export default async function ExpensesPage({
 
   const now = new Date()
   const current = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
-  const month = /^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam! : current
+  let latestQ = supabase
+    .from('maintenance_records')
+    .select('performed_on, vehicles!inner(company_id, assigned_to)')
+    .eq('vehicles.company_id', membership.company_id)
+    .order('performed_on', { ascending: false })
+    .limit(1)
+  if (!isAdmin) latestQ = latestQ.eq('vehicles.assigned_to', user.id)
+  const { data: latest } = await latestQ.maybeSingle()
+  const fallback = latest?.performed_on ? latest.performed_on.slice(0, 7) : current
+  const month = /^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam! : fallback
   const [y, m] = month.split('-').map(Number)
   const from = month + '-01'
   const lastDay = new Date(y, m, 0).getDate()
