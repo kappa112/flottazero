@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { signIn } from './actions'
 
 export default async function LoginPage({
@@ -46,6 +46,12 @@ export default async function LoginPage({
         </form>
 
         <p className="mt-6 text-center text-sm text-neutral-500">
+          <Link href="/password-dimenticata" className="font-medium text-blue-600">
+            Password dimenticata?
+          </Link>
+        </p>
+
+        <p className="mt-4 text-center text-sm text-neutral-500">
           Non hai un account?{' '}
           <Link href="/signup" className="font-medium text-blue-600">
             Registrati
