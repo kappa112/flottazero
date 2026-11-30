@@ -55,6 +55,12 @@ export default async function DashboardPage({
   const limits: Record<string, number | null> = { privato: 3, azienda: 20, pro: null }
   const limit = limits[plan] ?? 3
 
+  const { count: companyTotal } = await supabase
+    .from('vehicles')
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', companyId)
+  const total = companyTotal ?? 0
+
   let query = supabase
     .from('vehicles')
     .select('id, plate, make, model, type, assigned_to, deadlines(kind, due_date, status)')
@@ -149,7 +155,7 @@ export default async function DashboardPage({
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <p className="text-sm text-neutral-500">Mezzi</p>
-            <p className="mt-1 text-2xl font-bold text-neutral-900">{allVehicles.length}{limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}</p>`n            {limit ? <div className="mt-2 h-1.5 w-full rounded-full bg-neutral-200"><div className={'h-1.5 rounded-full ' + (allVehicles.length >= limit ? 'bg-red-500' : 'bg-blue-600')} style={{ width: Math.min(100, (allVehicles.length / limit) * 100) + '%' }} /></div> : null}`n            <p className="mt-2 text-xs text-neutral-400">Piano {plan}</p>
+            <p className="mt-1 text-2xl font-bold text-neutral-900">{total}{limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}</p>`n            {limit ? <div className="mt-2 h-1.5 w-full rounded-full bg-neutral-200"><div className={'h-1.5 rounded-full ' + (total >= limit ? 'bg-red-500' : 'bg-blue-600')} style={{ width: Math.min(100, (total / limit) * 100) + '%' }} /></div> : null}`n            <p className="mt-2 text-xs text-neutral-400">{isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}</p>
           </div>
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <p className="text-sm text-neutral-500">Scadenze 30 gg</p>
@@ -195,7 +201,7 @@ export default async function DashboardPage({
           </Link>
         </form>
 
-        {limit !== null && allVehicles.length >= limit && (
+        {limit !== null && total >= limit && (
           <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
             Hai raggiunto il limite di {limit} mezzi del piano {plan}.{' '}
             <Link href="/dashboard/plan" className="font-medium underline">Cambia piano</Link>
