@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
@@ -16,10 +16,14 @@ export async function createCompany(formData: FormData) {
 
   if (!name) redirect('/onboarding?error=' + encodeURIComponent('Inserisci il nome azienda'))
 
+  const metaPlan = String(((user.user_metadata ?? {}) as { plan?: string }).plan ?? 'privato')
+  const plan = ['privato', 'azienda', 'pro'].includes(metaPlan) ? metaPlan : 'privato'
+
   const { error } = await supabase.from('companies').insert({
     name,
     vat: vat || null,
     created_by: user.id,
+    plan,
   })
 
   if (error) redirect('/onboarding?error=' + encodeURIComponent(error.message))

@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { redirect } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
@@ -25,7 +25,10 @@ export async function createVehicle(formData: FormData) {
   })
 
   if (error) {
-    redirect('/dashboard/vehicles/new?error=' + encodeURIComponent(error.message))
+    const msg = error.message.includes('Limite del piano')
+      ? error.message + ' Torna alla dashboard e cambia piano dalla sezione prezzi.'
+      : error.message
+    redirect('/dashboard/vehicles/new?error=' + encodeURIComponent(msg))
   }
 
   redirect('/dashboard')

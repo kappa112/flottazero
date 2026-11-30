@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
@@ -20,14 +20,17 @@ export async function signUp(formData: FormData) {
   const email = String(formData.get('email') ?? '')
   const password = String(formData.get('password') ?? '')
   const fullName = String(formData.get('full_name') ?? '')
+  const planRaw = String(formData.get('plan') ?? 'privato')
+  const plan = ['privato', 'azienda', 'pro'].includes(planRaw) ? planRaw : 'privato'
 
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: { data: { full_name: fullName, plan } },
   })
 
-  if (error) redirect('/signup?error=' + encodeURIComponent(error.message))
+  if (error)
+    redirect('/signup?plan=' + plan + '&error=' + encodeURIComponent(error.message))
 
   redirect('/onboarding')
 }
