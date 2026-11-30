@@ -135,6 +135,7 @@ export default async function DashboardPage({
           </div>
           <div className="flex items-center gap-4">
             <Link href="/dashboard/plan" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">Piano</Link>
+            <Link href="/dashboard/expenses" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">Spese</Link>
             <Link href="/dashboard/team" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">
               Utenti
             </Link>
