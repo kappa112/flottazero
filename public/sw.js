@@ -1,5 +1,5 @@
-﻿const CACHE = 'flottazero-v1'
-const ASSETS = ['/', '/manifest.webmanifest', '/icon.svg']
+const CACHE = 'flottazero-v2'
+const ASSETS = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

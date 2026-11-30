@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import RegisterServiceWorker from '@/components/register-sw'
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: 'FlottaZero',
   description: 'Gestione scadenze, documenti e spese del parco mezzi.',
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon.svg', apple: '/icon.svg' },
+  icons: { icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { url: '/icon-512.png', sizes: '512x512', type: 'image/png' }], apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'FlottaZero', statusBarStyle: 'default' },
 }
 
