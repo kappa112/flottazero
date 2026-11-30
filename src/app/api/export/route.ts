@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   if (type === 'expenses') {
     let q = supabase
       .from('maintenance_records')
-      .select('performed_on, description, vendor, amount, vehicles!inner(plate, company_id, assigned_to)')
+      .select('performed_on, description, supplier, amount, vehicles!inner(plate, company_id, assigned_to)')
       .eq('vehicles.company_id', membership.company_id)
       .order('performed_on', { ascending: false })
 
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     const csv = [
       ['Data', 'Targa', 'Intervento', 'Fornitore', 'Importo'].map(cell).join(';'),
       ...rows.map((r) =>
-        [r.performed_on, r.vehicles?.plate, r.description, r.vendor, r.amount].map(cell).join(';')
+        [r.performed_on, r.vehicles?.plate, r.description, r.supplier, r.amount].map(cell).join(';')
       ),
     ].join('\r\n')
 

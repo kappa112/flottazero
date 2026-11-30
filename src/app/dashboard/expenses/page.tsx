@@ -5,7 +5,7 @@ type Row = {
   id: string
   performed_on: string
   description: string | null
-  vendor: string | null
+  supplier: string | null
   amount: number | null
   vehicles: { id: string; plate: string } | null
 }
@@ -42,7 +42,7 @@ export default async function ExpensesPage({
 
   let q = supabase
     .from('maintenance_records')
-    .select('id, performed_on, description, vendor, amount, vehicles!inner(id, plate, company_id, assigned_to)')
+    .select('id, performed_on, description, supplier, amount, vehicles!inner(id, plate, company_id, assigned_to)')
     .eq('vehicles.company_id', membership.company_id)
     .gte('performed_on', from)
     .lte('performed_on', to)
@@ -159,7 +159,7 @@ export default async function ExpensesPage({
                       )}
                     </td>
                     <td className="px-4 py-3 text-neutral-600">
-                      {[r.description, r.vendor].filter(Boolean).join(' - ') || '-'}
+                      {[r.description, r.supplier].filter(Boolean).join(' - ') || '-'}
                     </td>
                     <td className="px-4 py-3 text-right font-medium text-neutral-900">
                       {money(Number(r.amount ?? 0))}
