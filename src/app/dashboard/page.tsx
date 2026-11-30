@@ -199,6 +199,12 @@ export default async function DashboardPage({
           >
             Aggiungi veicolo
           </Link>
+          <a href="/api/export?type=vehicles" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50">
+            CSV mezzi
+          </a>
+          <a href="/api/export?type=expenses" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50">
+            CSV spese
+          </a>
         </form>
 
         {limit !== null && total >= limit && (
