@@ -50,7 +50,7 @@ export default async function ExpensesPage({
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
 
-  const { data } = await q
+  const { data, error: rowsError } = await q
   const rows = (data ?? []) as unknown as Row[]
 
   let yearQ = supabase
@@ -129,7 +129,7 @@ export default async function ExpensesPage({
 
         {rows.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-neutral-500">
-            Nessuna spesa registrata in questo mese.
+            {rowsError ? rowsError.message : 'Nessuna spesa registrata in questo mese.'}
           </p>
         ) : (
           <div className="mt-6 overflow-hidden rounded-xl bg-white shadow-sm">
