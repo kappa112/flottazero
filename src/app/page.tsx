@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 
 const features = [
   {
@@ -81,7 +81,7 @@ export default function LandingPage() {
             Inizia gratis
           </Link>
           <Link href="/login" className="rounded-xl border border-white/15 px-6 py-3 font-medium text-neutral-200 hover:bg-white/5">
-            Ho gia un account
+            Ho già un account
           </Link>
         </div>
         <p className="mt-4 text-sm text-neutral-500">Nessuna carta di credito. Primo mezzo inserito in un minuto.</p>
@@ -179,7 +179,7 @@ export default function LandingPage() {
           {plans.map((p) => (
             <div key={p.name} className={'relative rounded-2xl border p-6 ' + (p.highlight ? 'border-cyan-400/60 bg-gradient-to-b from-cyan-400/10 to-transparent' : 'border-white/10 bg-white/[0.03]')}>
               {p.highlight && (
-                <span className="absolute -top-3 left-6 rounded-full bg-cyan-400 px-2.5 py-0.5 text-xs font-semibold text-neutral-950">Piu scelto</span>
+                <span className="absolute -top-3 left-6 rounded-full bg-cyan-400 px-2.5 py-0.5 text-xs font-semibold text-neutral-950">Più scelto</span>
               )}
               <p className="text-sm font-medium text-neutral-400">{p.name}</p>
               <p className="mt-2 text-4xl font-bold">{p.price}<span className="text-base font-normal text-neutral-500"> EUR/mese</span></p>
@@ -200,7 +200,7 @@ export default function LandingPage() {
       <section className="mx-auto max-w-6xl px-6 pb-20">
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600/25 via-indigo-600/10 to-transparent px-8 py-14 text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Quante scadenze stai gestendo a memoria?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-neutral-300">Una multa o un mezzo fermo costano piu di un anno di abbonamento.</p>
+          <p className="mx-auto mt-3 max-w-xl text-neutral-300">Una multa o un mezzo fermo costano più di un anno di abbonamento.</p>
           <Link href="/signup" className="mt-8 inline-block rounded-xl bg-white px-6 py-3 font-semibold text-neutral-950 hover:bg-neutral-200">Crea il tuo account</Link>
         </div>
       </section>
