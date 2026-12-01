@@ -154,12 +154,12 @@ export default async function DashboardPage({
               <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
               <details className="relative">
                 <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
-                  <span className="max-w-[140px] truncate">{user.email}</span>
+                  <span className="max-w-[140px] truncate text-cyan-400">{user.email}</span>
                   <span aria-hidden className="text-[10px] opacity-70">▾</span>
                 </summary>
                 <div className="absolute right-0 z-20 mt-2 w-60 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--menu-bg)] shadow-xl">
                   <div className="border-b border-[var(--border)] px-3 py-2.5">
-                    <p className="truncate text-sm font-semibold">
+                    <p className="truncate text-sm font-semibold text-cyan-500">
                       {(user.user_metadata?.full_name as string) || 'Account'}
                     </p>
                     <p className="truncate text-xs text-[var(--muted)]">{user.email}</p>
@@ -168,15 +168,15 @@ export default async function DashboardPage({
                     <Link href="/dashboard/profile" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Profilo</Link>
                     <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Piano e abbonamento</Link>
                     <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Utenti</Link>
-                    <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Spese</Link>
+                    <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm text-cyan-500 hover:bg-[var(--bg)]">Spese</Link>
                     <Link href="/dashboard/documents" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Documenti</Link>
                     {isAdmin && (
-                      <Link href="/dashboard/activity" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Registro attività</Link>
+                      <Link href="/dashboard/activity" className="block rounded px-3 py-2 text-sm text-cyan-500 hover:bg-[var(--bg)]">Registro attività</Link>
                     )}
                   </div>
                   <div className="border-t border-[var(--border)] p-2">
                     <form action={signOut}>
-                      <button type="submit" className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[var(--bg)]">
+                      <button type="submit" className="w-full rounded px-3 py-2 text-left text-sm text-red-400 hover:bg-red-400/10">
                         Esci
                       </button>
                     </form>
