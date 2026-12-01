@@ -11,6 +11,7 @@ import {
   uploadPhoto,
   deletePhoto,
 } from './actions'
+import PhotoUpload from '@/components/photo-upload'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
 
@@ -135,13 +136,7 @@ export default async function VehiclePage({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <form action={uploadPhoto} className="flex items-center gap-2">
-              <input type="hidden" name="vehicle_id" value={vehicle.id} />
-              <input name="photo" type="file" accept="image/*" className="text-xs text-[var(--muted)]" />
-              <button type="submit" className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10">
-                {vehicle.photo_path ? 'Cambia foto' : 'Carica foto'}
-              </button>
-            </form>
+            <PhotoUpload vehicleId={vehicle.id} hasPhoto={Boolean(vehicle.photo_path)} />
             {vehicle.photo_path && (
               <form action={deletePhoto}>
                 <input type="hidden" name="vehicle_id" value={vehicle.id} />
