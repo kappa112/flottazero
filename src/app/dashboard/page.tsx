@@ -135,11 +135,11 @@ export default async function DashboardPage({
       <header className="relative border-b border-[var(--header-border)]" style={{ background: "var(--header-bg)" }}>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-cyan-400/35 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-cyan-400/15 to-transparent"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-cyan-400 shadow-[0_0_14px_2px_rgba(34,211,238,0.7)]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-cyan-400/70 shadow-[0_0_8px_0px_rgba(34,211,238,0.35)]"
         />
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
