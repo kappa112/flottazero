@@ -209,6 +209,10 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-sm text-neutral-500">
           <span>FlottaZero</span>
           <div className="flex gap-6">
+            <Link href="/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/termini" className="hover:text-white">Termini</Link>
+          </div>
+          <div className="flex gap-6">
             <Link href="/login" className="hover:text-white">Accedi</Link>
             <Link href="/signup" className="hover:text-white">Registrati</Link>
           </div>
