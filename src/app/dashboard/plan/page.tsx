@@ -13,7 +13,7 @@ export default async function PlanPage() {
 
   const { data } = await supabase
     .from('companies')
-    .select('plan, created_by')
+    .select('plan, created_by, stripe_customer_id, subscription_status')
     .eq('id', membership.company_id)
     .single()
 
@@ -33,6 +33,17 @@ export default async function PlanPage() {
             ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
             : 'Solo il titolare dell’azienda può cambiare piano.'}
         </p>
+
+        {data?.stripe_customer_id && (
+          <form action={openPortal} className="mt-4">
+            <button
+              type="submit"
+              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
+            >
+              Gestisci abbonamento
+            </button>
+          </form>
+        )}
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {plans.map((p) => {
