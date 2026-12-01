@@ -14,11 +14,12 @@ type Doc = {
 export default async function DocumentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vehicle?: string }>
+  searchParams: Promise<{ vehicle?: string; q?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { vehicle } = await searchParams
+  const { vehicle, q: search = '' } = await searchParams
+  const term = search.trim().replace(/,/g, ' ')
 
   let vq = supabase
     .from('vehicles')
@@ -36,6 +37,7 @@ export default async function DocumentsPage({
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
   if (vehicle) q = q.eq('vehicles.id', vehicle)
+  if (term) q = q.or('file_name.ilike.%' + term + '%,kind.ilike.%' + term + '%')
 
   const { data, error } = await q
   const docs = (data ?? []) as unknown as Doc[]
@@ -59,7 +61,14 @@ export default async function DocumentsPage({
           {isAdmin ? 'Tutti i documenti del parco mezzi.' : 'I documenti dei mezzi assegnati a te.'}
         </p>
 
-        <form method="get" className="mt-4 flex items-center gap-3">
+        <form method="get" className="mt-4 flex flex-wrap items-center gap-3">
+          <input
+            name="q"
+            type="search"
+            defaultValue={search}
+            placeholder="Cerca nome o tipo"
+            className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+          />
           <select
             name="vehicle"
             defaultValue={vehicle ?? ''}
@@ -75,7 +84,7 @@ export default async function DocumentsPage({
           <button type="submit" className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]">
             Filtra
           </button>
-          {vehicle && (
+          {(vehicle || term) && (
             <Link href="/dashboard/documents" className="text-xs text-[var(--muted)] underline">
               Azzera
             </Link>
@@ -90,7 +99,7 @@ export default async function DocumentsPage({
 
         {withUrl.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
-            Nessun documento caricato.
+            {term || vehicle ? 'Nessun documento corrisponde al filtro.' : 'Nessun documento caricato.'}
           </p>
         ) : (
           <ul className="mt-6 divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
