@@ -142,23 +142,29 @@ export default async function DashboardPage({
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/dashboard/plan" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Piano</Link>
-            <Link href="/dashboard/expenses" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Spese</Link>
-            <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
-            {dueSoon > 0 && (
-              <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
-                {dueSoon} in scadenza
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/dashboard/activity" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">
-                Registro
-              </Link>
-            )}
-            <Link href="/dashboard/team" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">
-              Utenti
-            </Link>
-            <Link href="/dashboard/profile" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">{user.email}</Link>
+              {dueSoon > 0 && (
+                <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
+                  {dueSoon} in scadenza
+                </Link>
+              )}
+              <Link href="/dashboard/expenses" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Spese</Link>
+              <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
+              <details className="relative">
+                <summary className="cursor-pointer list-none rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
+                  {user.email}
+                </summary>
+                <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg">
+                  <Link href="/dashboard/profile" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Profilo</Link>
+                  <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Piano</Link>
+                  <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Utenti</Link>
+                  {isAdmin && (
+                    <Link href="/dashboard/activity" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Registro</Link>
+                  )}
+                  <form action={signOut}>
+                    <button type="submit" className="mt-1 w-full rounded px-3 py-2 text-left text-sm text-[var(--text)] hover:bg-[var(--bg)]">Esci</button>
+                  </form>
+                </div>
+              </details>
             </div>
             <ThemeToggle />
             <details className="relative sm:hidden">
@@ -173,14 +179,6 @@ export default async function DashboardPage({
                 <Link href="/dashboard/profile" className="block truncate rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">{user.email}</Link>
               </div>
             </details>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)] hover:bg-[var(--header-bg)]"
-              >
-                Esci
-              </button>
-            </form>
           </div>
         </div>
       </header>
