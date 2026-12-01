@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --bg: #12161c;
@@ -67,7 +67,7 @@ a[class*="border"][class*="px-"] {
   border-radius: 9999px;
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
-button:not([class*="from-cyan"]):hover,
+button:not([class*="from-cyan"]):not([class*="border-red"]):hover,
 a[class*="border"][class*="px-"]:hover {
   border-color: rgba(34, 211, 238, 0.6);
   background-color: rgba(34, 211, 238, 0.1);
