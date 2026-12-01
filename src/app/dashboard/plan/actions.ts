@@ -103,6 +103,61 @@ export async function openPortal() {
   redirect(portal.url)
 }
 
+const LOOKUP: Record<string, string> = {
+  privato: 'flotta_privato',
+  azienda: 'flotta_azienda',
+  pro: 'flotta_pro',
+}
+
+async function priceFor(plan: string) {
+  const s = getStripe()
+  const key = LOOKUP[plan]
+  const found = await s.prices.list({ lookup_keys: [key], limit: 1 })
+  if (found.data[0]) return found.data[0].id
+  const created = await s.prices.create({
+    currency: 'eur',
+    unit_amount: PRICES[plan].amount,
+    recurring: { interval: 'month' },
+    lookup_key: key,
+    product_data: { name: PRICES[plan].name },
+  })
+  return created.id
+}
+
+export async function changePlan(formData: FormData) {
+  const { supabase, membership } = await requireCompany()
+  const plan = String(formData.get('plan') ?? '')
+  if (!PRICES[plan]) redirect('/dashboard/plan?error=' + encodeURIComponent('Piano non valido'))
+
+  const { data: company } = await supabase
+    .from('companies')
+    .select('stripe_subscription_id')
+    .eq('id', membership.company_id)
+    .single()
+
+  if (!company?.stripe_subscription_id) redirect('/dashboard/plan')
+
+  const s = getStripe()
+  const sub = await s.subscriptions.retrieve(company.stripe_subscription_id)
+  const item = sub.items.data[0]
+  const priceId = await priceFor(plan)
+
+  await s.subscriptions.update(sub.id, {
+    items: [{ id: item.id, price: priceId }],
+    proration_behavior: 'create_prorations',
+    metadata: { company_id: membership.company_id, plan },
+    cancel_at_period_end: false,
+  })
+
+  await supabase
+    .from('companies')
+    .update({ plan, cancel_at_period_end: false })
+    .eq('id', membership.company_id)
+
+  revalidatePath('/dashboard')
+  revalidatePath('/dashboard/plan')
+}
+
 export async function setPlan(formData: FormData) {
   const { supabase, user, membership } = await requireCompany()
   const plan = String(formData.get('plan') ?? '')

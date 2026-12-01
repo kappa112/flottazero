@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
-import { createCheckout, openPortal } from './actions'
+import { createCheckout, changePlan, openPortal } from './actions'
 
 const plans = [
   { id: 'privato', name: 'Privato', price: '9', limit: '3 mezzi', features: ['Scadenze e avvisi', 'Archivio documenti', 'Registro spese', '1 utente'] },
@@ -19,6 +19,7 @@ export default async function PlanPage() {
 
   const current = (data?.plan as string) ?? 'privato'
   const isOwner = data?.created_by === user.id
+  const subscribed = data?.subscription_status === 'active' || data?.subscription_status === 'trialing'
 
   return (
     <main className="min-h-screen bg-neutral-100 p-6">
@@ -33,6 +34,13 @@ export default async function PlanPage() {
             ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
             : 'Solo il titolare dell’azienda può cambiare piano.'}
         </p>
+
+        {data?.cancel_at_period_end && data?.current_period_end && (
+          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            Abbonamento disdetto: resta attivo fino al{' '}
+            {new Date(data.current_period_end).toLocaleDateString('it-IT')}, poi torna al piano Privato.
+          </p>
+        )}
 
         {data?.cancel_at_period_end && data?.current_period_end && (
           <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
@@ -71,7 +79,7 @@ export default async function PlanPage() {
                     <li key={f}>+ {f}</li>
                   ))}
                 </ul>
-                <form action={createCheckout} className="mt-5">
+                <form action={subscribed ? changePlan : createCheckout} className="mt-5">
                   <input type="hidden" name="plan" value={p.id} />
                   <button
                     type="submit"
