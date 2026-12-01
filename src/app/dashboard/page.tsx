@@ -133,18 +133,31 @@ export default async function DashboardPage({
               {membership.companies?.name ?? 'Azienda'}
             </h1>
           </div>
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard/plan" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">Piano</Link>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <div className="hidden items-center gap-4 sm:flex">
+            <Link href="/dashboard/plan" className="text-sm text-neutral-600 hover:text-neutral-900">Piano</Link>
             {dueSoon > 0 && (
               <Link href="/dashboard?filter=prossime" className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold text-orange-700">
                 {dueSoon} in scadenza
               </Link>
             )}
-            <Link href="/dashboard/expenses" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">Spese</Link>
-            <Link href="/dashboard/team" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">
+            <Link href="/dashboard/expenses" className="text-sm text-neutral-600 hover:text-neutral-900">Spese</Link>
+            <Link href="/dashboard/team" className="text-sm text-neutral-600 hover:text-neutral-900">
               Utenti
             </Link>
-            <Link href="/dashboard/profile" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">{user.email}</Link>
+            <Link href="/dashboard/profile" className="text-sm text-neutral-600 hover:text-neutral-900">{user.email}</Link>
+            </div>
+            <details className="relative sm:hidden">
+              <summary className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
+                Menu
+              </summary>
+              <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg">
+                <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Piano</Link>
+                <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Spese</Link>
+                <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Utenti</Link>
+                <Link href="/dashboard/profile" className="block truncate rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">{user.email}</Link>
+              </div>
+            </details>
             <form action={signOut}>
               <button
                 type="submit"
