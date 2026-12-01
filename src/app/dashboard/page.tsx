@@ -135,6 +135,11 @@ export default async function DashboardPage({
           </div>
           <div className="flex items-center gap-4">
             <Link href="/dashboard/plan" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">Piano</Link>
+            {dueSoon > 0 && (
+              <Link href="/dashboard?filter=prossime" className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold text-orange-700">
+                {dueSoon} in scadenza
+              </Link>
+            )}
             <Link href="/dashboard/expenses" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">Spese</Link>
             <Link href="/dashboard/team" className="hidden text-sm text-neutral-600 hover:text-neutral-900 sm:block">
               Utenti
