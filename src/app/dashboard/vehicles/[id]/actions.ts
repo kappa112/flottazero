@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -75,7 +75,17 @@ export async function uploadDocument(formData: FormData) {
     redirect('/dashboard/vehicles/' + vehicleId + '?error=' + encodeURIComponent('Seleziona un file'))
   }
 
+  const MAX_MB = 10
+  const ALLOWED = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic']
   const ext = (file.name.split('.').pop() || 'pdf').toLowerCase()
+
+  if (file.size > MAX_MB * 1024 * 1024) {
+    redirect('/dashboard/vehicles/' + vehicleId + '?error=' + encodeURIComponent('File troppo grande: massimo ' + MAX_MB + ' MB'))
+  }
+
+  if (!ALLOWED.includes(ext)) {
+    redirect('/dashboard/vehicles/' + vehicleId + '?error=' + encodeURIComponent('Formato non ammesso: usa PDF, JPG, PNG, WEBP o HEIC'))
+  }
   const path = membership.company_id + '/' + vehicleId + '/' + crypto.randomUUID() + '.' + ext
 
   const { error: uploadError } = await supabase.storage
@@ -94,6 +104,7 @@ export async function uploadDocument(formData: FormData) {
   })
 
   if (error) {
+    await supabase.storage.from('documenti').remove([path])
     redirect('/dashboard/vehicles/' + vehicleId + '?error=' + encodeURIComponent(error.message))
   }
 

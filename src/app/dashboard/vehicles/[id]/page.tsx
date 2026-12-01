@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
 import {
@@ -236,7 +236,7 @@ export default async function VehiclePage({
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-neutral-600">File (PDF, foto)</label>
+                <label className="text-xs font-medium text-neutral-600">File (PDF o foto, max 10 MB)</label>
                 <input
                   name="file"
                   type="file"
