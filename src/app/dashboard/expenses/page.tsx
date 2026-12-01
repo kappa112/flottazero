@@ -89,11 +89,11 @@ export default async function ExpensesPage({
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-5 shadow-sm">
-            <p className="text-sm text-[var(--muted)]">Totale mese</p>
+            <p className="text-sm font-medium text-cyan-500">Totale mese</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(monthTotal)}</p>
           </div>
           <div className="border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-5 shadow-sm">
-            <p className="text-sm text-[var(--muted)]">Totale anno {y}</p>
+            <p className="text-sm font-medium text-cyan-500">Totale anno {y}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(yearTotal)}</p>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default async function ExpensesPage({
         ) : (
           <div className="mt-6 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-[var(--surface)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
+              <thead className="bg-[var(--surface)] text-left text-xs uppercase tracking-wide text-cyan-500">
                 <tr>
                   <th className="px-4 py-3">Data</th>
                   <th className="px-4 py-3">Mezzo</th>
