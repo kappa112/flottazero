@@ -34,30 +34,30 @@ export default async function ActivityPage() {
   }
 
   return (
-    <main className="min-h-screen bg-app text-app p-6">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
       <div className="mx-auto max-w-3xl">
-        <Link href="/dashboard" className="text-sm muted">
+        <Link href="/dashboard" className="text-sm text-[var(--muted)]">
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-app">Registro attività</h1>
-        <p className="mt-1 text-sm muted">Ultime 200 operazioni dell&apos;azienda.</p>
+        <h1 className="mt-4 text-xl font-bold text-[var(--text)]">Registro attività</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">Ultime 200 operazioni dell&apos;azienda.</p>
 
         {entries.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-dashed border-app surface p-10 text-center muted">
+          <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
             Nessuna attività registrata.
           </p>
         ) : (
-          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl surface shadow-sm">
+          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl bg-[var(--surface)] shadow-sm">
             {entries.map((e) => (
               <li key={e.id} className="flex items-start justify-between gap-4 px-4 py-3">
                 <div>
-                  <p className="text-sm text-app">{e.detail ?? e.entity}</p>
-                  <p className="text-xs muted">
+                  <p className="text-sm text-[var(--text)]">{e.detail ?? e.entity}</p>
+                  <p className="text-xs text-[var(--muted)]">
                     {nameOf(e.user_id)} - <span className="capitalize">{e.entity}</span>
                   </p>
                 </div>
-                <p className="shrink-0 text-xs muted">
+                <p className="shrink-0 text-xs text-[var(--muted)]">
                   {new Date(e.created_at).toLocaleString('it-IT')}
                 </p>
               </li>

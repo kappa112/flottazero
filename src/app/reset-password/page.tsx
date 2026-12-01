@@ -8,32 +8,32 @@ export default async function ResetPage({
   const { error } = await searchParams
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-app text-app p-6">
-      <div className="w-full max-w-sm rounded-xl surface p-8 shadow">
-        <h1 className="text-2xl font-bold text-app">Nuova password</h1>
-        <p className="mt-1 text-sm muted">Scegli una password diversa dalle precedenti</p>
+    <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text)] p-6">
+      <div className="w-full max-w-sm rounded-xl bg-[var(--surface)] p-8 shadow">
+        <h1 className="text-2xl font-bold text-[var(--text)]">Nuova password</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">Scegli una password diversa dalle precedenti</p>
 
         {error && <p className="mt-4 rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
 
         <form action={updatePassword} className="mt-6 space-y-4">
           <div>
-            <label className="text-sm font-medium muted">Password</label>
+            <label className="text-sm font-medium text-[var(--muted)]">Password</label>
             <input
               name="password"
               type="password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-app outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--text)] outline-none focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="text-sm font-medium muted">Ripeti password</label>
+            <label className="text-sm font-medium text-[var(--muted)]">Ripeti password</label>
             <input
               name="confirm"
               type="password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-app outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--text)] outline-none focus:border-blue-500"
             />
           </div>
           <button

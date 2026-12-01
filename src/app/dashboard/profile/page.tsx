@@ -3,7 +3,7 @@ import { requireUser } from '@/utils/context'
 import { updateProfile, changePassword } from './actions'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-app px-3 py-2 text-app outline-none focus:border-blue-500'
+  'mt-1 w-full rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--text)] outline-none focus:border-blue-500'
 
 export default async function ProfilePage({
   searchParams,
@@ -20,15 +20,15 @@ export default async function ProfilePage({
     .maybeSingle()
 
   return (
-    <main className="min-h-screen bg-app text-app p-6">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
       <div className="mx-auto max-w-lg">
-        <Link href="/dashboard" className="text-sm muted">
+        <Link href="/dashboard" className="text-sm text-[var(--muted)]">
           &larr; Torna alla dashboard
         </Link>
 
-        <div className="mt-4 rounded-xl surface p-8 shadow">
-          <h1 className="text-xl font-bold text-app">Il tuo profilo</h1>
-          <p className="mt-1 text-sm muted">{user.email}</p>
+        <div className="mt-4 rounded-xl bg-[var(--surface)] p-8 shadow">
+          <h1 className="text-xl font-bold text-[var(--text)]">Il tuo profilo</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">{user.email}</p>
 
           {error && (
             <p className="mt-4 rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
@@ -39,7 +39,7 @@ export default async function ProfilePage({
 
           <form action={updateProfile} className="mt-6 space-y-4">
             <div>
-              <label className="text-sm font-medium muted">Nome</label>
+              <label className="text-sm font-medium text-[var(--muted)]">Nome</label>
               <input
                 name="full_name"
                 type="text"
@@ -55,9 +55,9 @@ export default async function ProfilePage({
             </button>
           </form>
 
-          <form action={changePassword} className="mt-8 space-y-4 border-t border-app pt-6">
+          <form action={changePassword} className="mt-8 space-y-4 border-t border-[var(--border)] pt-6">
             <div>
-              <label className="text-sm font-medium muted">Nuova password</label>
+              <label className="text-sm font-medium text-[var(--muted)]">Nuova password</label>
               <input
                 name="password"
                 type="password"
@@ -68,7 +68,7 @@ export default async function ProfilePage({
             </div>
             <button
               type="submit"
-              className="w-full rounded-lg border border-app px-4 py-2 font-medium text-app hover:surface"
+              className="w-full rounded-lg border border-[var(--border)] px-4 py-2 font-medium text-[var(--text)] hover:bg-[var(--surface)]"
             >
               Cambia password
             </button>

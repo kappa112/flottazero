@@ -76,25 +76,25 @@ export default async function ExpensesPage({
   }
 
   return (
-    <main className="min-h-screen bg-app text-app p-6">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
       <div className="mx-auto max-w-4xl">
-        <Link href="/dashboard" className="text-sm muted">
+        <Link href="/dashboard" className="text-sm text-[var(--muted)]">
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-app">Spese</h1>
-        <p className="mt-1 text-sm muted">
+        <h1 className="mt-4 text-xl font-bold text-[var(--text)]">Spese</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
           {isAdmin ? 'Tutte le spese del parco mezzi.' : 'Le spese dei mezzi assegnati a te.'}
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl surface p-5 shadow-sm">
-            <p className="text-sm muted">Totale mese</p>
-            <p className="mt-1 text-2xl font-bold text-app">{money(monthTotal)}</p>
+          <div className="rounded-xl bg-[var(--surface)] p-5 shadow-sm">
+            <p className="text-sm text-[var(--muted)]">Totale mese</p>
+            <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(monthTotal)}</p>
           </div>
-          <div className="rounded-xl surface p-5 shadow-sm">
-            <p className="text-sm muted">Totale anno {y}</p>
-            <p className="mt-1 text-2xl font-bold text-app">{money(yearTotal)}</p>
+          <div className="rounded-xl bg-[var(--surface)] p-5 shadow-sm">
+            <p className="text-sm text-[var(--muted)]">Totale anno {y}</p>
+            <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(yearTotal)}</p>
           </div>
         </div>
 
@@ -103,11 +103,11 @@ export default async function ExpensesPage({
             name="month"
             type="month"
             defaultValue={month}
-            className="rounded-lg border border-app surface px-3 py-2 text-sm text-app"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
           />
           <button
             type="submit"
-            className="rounded-lg border border-app surface px-4 py-2 text-sm text-app hover:surface"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
           >
             Vai
           </button>
@@ -119,7 +119,7 @@ export default async function ExpensesPage({
               <Link
                 key={id}
                 href={'/dashboard/vehicles/' + id}
-                className="rounded-lg surface px-3 py-1.5 text-xs muted shadow-sm"
+                className="rounded-lg bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--muted)] shadow-sm"
               >
                 {v.plate}: {money(v.total)}
               </Link>
@@ -128,13 +128,13 @@ export default async function ExpensesPage({
         )}
 
         {rows.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-dashed border-app surface p-10 text-center muted">
+          <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
             {rowsError ? rowsError.message : 'Nessuna spesa registrata in questo mese.'}
           </p>
         ) : (
-          <div className="mt-6 overflow-hidden rounded-xl surface shadow-sm">
+          <div className="mt-6 overflow-hidden rounded-xl bg-[var(--surface)] shadow-sm">
             <table className="w-full text-sm">
-              <thead className="surface text-left text-xs uppercase tracking-wide muted">
+              <thead className="bg-[var(--surface)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
                 <tr>
                   <th className="px-4 py-3">Data</th>
                   <th className="px-4 py-3">Mezzo</th>
@@ -144,13 +144,13 @@ export default async function ExpensesPage({
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-app">
-                    <td className="px-4 py-3 muted">{r.performed_on}</td>
+                  <tr key={r.id} className="border-t border-[var(--border)]">
+                    <td className="px-4 py-3 text-[var(--muted)]">{r.performed_on}</td>
                     <td className="px-4 py-3">
                       {r.vehicles ? (
                         <Link
                           href={'/dashboard/vehicles/' + r.vehicles.id}
-                          className="font-medium text-app"
+                          className="font-medium text-[var(--text)]"
                         >
                           {r.vehicles.plate}
                         </Link>
@@ -158,10 +158,10 @@ export default async function ExpensesPage({
                         '-'
                       )}
                     </td>
-                    <td className="px-4 py-3 muted">
+                    <td className="px-4 py-3 text-[var(--muted)]">
                       {[r.description, r.supplier].filter(Boolean).join(' - ') || '-'}
                     </td>
-                    <td className="px-4 py-3 text-right font-medium text-app">
+                    <td className="px-4 py-3 text-right font-medium text-[var(--text)]">
                       {money(Number(r.amount ?? 0))}
                     </td>
                   </tr>
