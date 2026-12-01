@@ -158,8 +158,8 @@ export default async function DashboardPage({
                   {dueSoon} in scadenza
                 </Link>
               )}
-              <Link href="/dashboard/expenses" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Spese</Link>
-              <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
+              <Link href="/dashboard/expenses" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Spese</Link>
+              <Link href="/dashboard/documents" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Documenti</Link>
               <details className="relative">
                 <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
                   <span className="max-w-[140px] truncate text-cyan-400">{user.email}</span>
