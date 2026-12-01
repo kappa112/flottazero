@@ -54,7 +54,7 @@ export default function LandingPage() {
           </span>
           <nav className="flex items-center gap-3 text-sm">
             <ThemeToggle />
-            <Link href="/login" className="muted hover:text-white">Accedi</Link>
+            <Link href="/login" className="muted hover:text-app">Accedi</Link>
             <Link href="/signup" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110">Prova gratis</Link>
           </nav>
         </div>
@@ -66,7 +66,7 @@ export default function LandingPage() {
           Gestione parco mezzi per piccole flotte
         </span>
 
-        <h1 className="mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-7xl">
+        <h1 className="mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight text-app sm:text-7xl">
           Zero scadenze
           <br />
           <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
@@ -211,12 +211,12 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-sm muted">
           <span>FlottaZero</span>
           <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/termini" className="hover:text-white">Termini</Link>
+            <Link href="/privacy" className="hover:text-app">Privacy</Link>
+            <Link href="/termini" className="hover:text-app">Termini</Link>
           </div>
           <div className="flex gap-6">
-            <Link href="/login" className="hover:text-white">Accedi</Link>
-            <Link href="/signup" className="hover:text-white">Registrati</Link>
+            <Link href="/login" className="hover:text-app">Accedi</Link>
+            <Link href="/signup" className="hover:text-app">Registrati</Link>
           </div>
         </div>
       </footer>

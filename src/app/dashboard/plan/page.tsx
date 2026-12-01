@@ -28,7 +28,7 @@ export default async function PlanPage() {
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-white">Piano</h1>
+        <h1 className="mt-4 text-xl font-bold text-app">Piano</h1>
         <p className="mt-1 text-sm muted">
           {isOwner
             ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
@@ -69,7 +69,7 @@ export default async function PlanPage() {
                 className={'rounded-xl border p-5 ' + (active ? 'border-blue-600 surface shadow' : 'border-app surface')}
               >
                 <p className="text-sm font-medium muted">{p.name}</p>
-                <p className="mt-2 text-3xl font-bold text-white">
+                <p className="mt-2 text-3xl font-bold text-app">
                   {p.price}
                   <span className="text-sm font-normal muted"> EUR/mese</span>
                 </p>
@@ -84,7 +84,7 @@ export default async function PlanPage() {
                   <button
                     type="submit"
                     disabled={active || !isOwner}
-                    className={'w-full rounded-lg px-4 py-2 text-sm font-semibold ' + (active ? 'bg-neutral-200 muted' : 'bg-gradient-to-r from-cyan-400 to-blue-500 text-white hover:brightness-110 disabled:opacity-50')}
+                    className={'w-full rounded-lg px-4 py-2 text-sm font-semibold ' + (active ? 'bg-neutral-200 muted' : 'bg-gradient-to-r from-cyan-400 to-blue-500 text-app hover:brightness-110 disabled:opacity-50')}
                   >
                     {active ? 'Piano attuale' : 'Scegli ' + p.name}
                   </button>

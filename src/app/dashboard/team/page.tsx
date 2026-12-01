@@ -27,7 +27,7 @@ export default async function TeamPage({
         </Link>
 
         <div className="mt-4 rounded-xl surface p-8 shadow">
-          <h1 className="text-xl font-bold text-white">Utenti dell&apos;azienda</h1>
+          <h1 className="text-xl font-bold text-app">Utenti dell&apos;azienda</h1>
           <p className="mt-1 text-sm muted">
             Le persone aggiunte possono aggiornare i mezzi loro assegnati.
           </p>
@@ -40,7 +40,7 @@ export default async function TeamPage({
             {members.map((m) => (
               <li key={m.user_id} className="flex items-center justify-between gap-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">
+                  <p className="truncate text-sm font-medium text-app">
                     {m.full_name || m.email}
                   </p>
                   <p className="truncate text-xs muted">{m.email}</p>
@@ -69,11 +69,11 @@ export default async function TeamPage({
                 type="email"
                 required
                 placeholder="email della persona"
-                className="flex-1 rounded-lg border border-app px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                className="flex-1 rounded-lg border border-app px-3 py-2 text-sm text-app outline-none focus:border-blue-500"
               />
               <button
                 type="submit"
-                className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-medium text-white hover:brightness-110"
+                className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-medium text-app hover:brightness-110"
               >
                 Aggiungi
               </button>

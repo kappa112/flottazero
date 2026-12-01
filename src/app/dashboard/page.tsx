@@ -130,27 +130,27 @@ export default async function DashboardPage({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-cyan-400">FlottaZero</p>
-            <h1 className="font-semibold text-white">
+            <h1 className="font-semibold text-app">
               {membership.companies?.name ?? 'Azienda'}
             </h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/dashboard/plan" className="text-sm muted hover:text-white">Piano</Link>
+            <Link href="/dashboard/plan" className="text-sm muted hover:text-app">Piano</Link>
             {dueSoon > 0 && (
               <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
                 {dueSoon} in scadenza
               </Link>
             )}
             {isAdmin && (
-              <Link href="/dashboard/activity" className="text-sm muted hover:text-white">
+              <Link href="/dashboard/activity" className="text-sm muted hover:text-app">
                 Registro
               </Link>
             )}
-            <Link href="/dashboard/team" className="text-sm muted hover:text-white">
+            <Link href="/dashboard/team" className="text-sm muted hover:text-app">
               Utenti
             </Link>
-            <Link href="/dashboard/profile" className="text-sm muted hover:text-white">{user.email}</Link>
+            <Link href="/dashboard/profile" className="text-sm muted hover:text-app">{user.email}</Link>
             </div>
             <ThemeToggle />
             <details className="relative sm:hidden">
@@ -180,7 +180,7 @@ export default async function DashboardPage({
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-xl border border-app surface p-5">
             <p className="text-sm muted">Mezzi</p>
-            <p className="mt-1 text-2xl font-bold text-white">
+            <p className="mt-1 text-2xl font-bold text-app">
               {total}
               {limit ? <span className="text-base font-normal muted"> / {limit}</span> : null}
             </p>
@@ -202,7 +202,7 @@ export default async function DashboardPage({
           </div>
           <div className="rounded-xl border border-app surface p-5">
             <p className="text-sm muted">Spese mese</p>
-            <p className="mt-1 text-2xl font-bold text-white">
+            <p className="mt-1 text-2xl font-bold text-app">
               {monthExpenses.toFixed(2)} EUR
             </p>
           </div>
@@ -294,7 +294,7 @@ export default async function DashboardPage({
                       className={'h-3 w-3 shrink-0 rounded-full ' + (days === null ? 'bg-neutral-300' : dotClass(days))}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold tracking-wide text-white">{v.plate}</p>
+                      <p className="font-semibold tracking-wide text-app">{v.plate}</p>
                       <p className="truncate text-sm muted">
                         {[v.make, v.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
                         {assignee ? ' - ' + assignee : ''}

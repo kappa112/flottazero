@@ -13,7 +13,7 @@ import {
 type Deadline = { id: string; kind: string; due_date: string; status: string }
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-app px-3 py-2 text-sm text-white outline-none focus:border-blue-500'
+  'mt-1 w-full rounded-lg border border-app px-3 py-2 text-sm text-app outline-none focus:border-blue-500'
 
 function daysUntil(dateStr: string) {
   const d = new Date(dateStr + 'T00:00:00')
@@ -88,14 +88,14 @@ export default async function VehiclePage({
         <div className="rounded-xl surface p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold tracking-wide text-white">
+              <h1 className="text-2xl font-bold tracking-wide text-app">
                 {vehicle.plate}
               </h1>
               <p className="mt-1 text-sm muted">
                 {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
               </p>
             </div>
-            <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-medium text-white hover:brightness-110">Modifica</Link>
+            <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-medium text-app hover:brightness-110">Modifica</Link>
             <form action={deleteVehicle}>
               <input type="hidden" name="id" value={vehicle.id} />
               <button
@@ -125,7 +125,7 @@ export default async function VehiclePage({
         </div>
 
         <section className="rounded-xl surface p-6 shadow-sm">
-          <h2 className="font-semibold text-white">Scadenze</h2>
+          <h2 className="font-semibold text-app">Scadenze</h2>
 
           {active.length === 0 ? (
             <p className="mt-2 text-sm muted">Nessuna scadenza attiva.</p>
@@ -137,7 +137,7 @@ export default async function VehiclePage({
                   <li key={d.id} className="flex items-center gap-3 rounded-lg surface p-3">
                     <span className={'h-2.5 w-2.5 shrink-0 rounded-full ' + dotClass(days)} />
                     <div className="flex-1">
-                      <p className="text-sm font-medium capitalize text-white">{d.kind}</p>
+                      <p className="text-sm font-medium capitalize text-app">{d.kind}</p>
                       <p className="text-xs muted">
                         {new Date(d.due_date + 'T00:00:00').toLocaleDateString('it-IT')} -{' '}
                         {days < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' giorni'}
@@ -178,7 +178,7 @@ export default async function VehiclePage({
             <div className="col-span-2">
               <button
                 type="submit"
-                className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-medium text-white hover:brightness-110"
+                className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-medium text-app hover:brightness-110"
               >
                 Aggiungi scadenza
               </button>
@@ -187,7 +187,7 @@ export default async function VehiclePage({
         </section>
 
         <section className="rounded-xl surface p-6 shadow-sm">
-          <h2 className="font-semibold text-white">Documenti</h2>
+          <h2 className="font-semibold text-app">Documenti</h2>
 
           {documents.length === 0 ? (
             <p className="mt-2 text-sm muted">Nessun documento caricato.</p>
@@ -196,7 +196,7 @@ export default async function VehiclePage({
               {documents.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 rounded-lg surface p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-white">{d.file_name ?? 'Documento'}</p>
+                    <p className="truncate text-sm text-app">{d.file_name ?? 'Documento'}</p>
                     <p className="text-xs capitalize muted">{d.kind}</p>
                   </div>
                   {d.url && (
@@ -256,9 +256,9 @@ export default async function VehiclePage({
 
         <section className="rounded-xl surface p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-white">Manutenzioni e spese</h2>
+            <h2 className="font-semibold text-app">Manutenzioni e spese</h2>
             <p className="text-sm muted">
-              Totale: <span className="font-semibold text-white">{totalSpent.toFixed(2)} EUR</span>
+              Totale: <span className="font-semibold text-app">{totalSpent.toFixed(2)} EUR</span>
             </p>
           </div>
 
@@ -269,13 +269,13 @@ export default async function VehiclePage({
               {maintenance.map((m) => (
                 <li key={m.id} className="flex items-start justify-between gap-4 py-2">
                   <div>
-                    <p className="text-sm text-white">{m.description}</p>
+                    <p className="text-sm text-app">{m.description}</p>
                     <p className="text-xs muted">
                       {new Date(m.performed_on + 'T00:00:00').toLocaleDateString('it-IT')}
                       {m.supplier ? ' - ' + m.supplier : ''}
                     </p>
                   </div>
-                  <p className="shrink-0 text-sm font-medium text-white">
+                  <p className="shrink-0 text-sm font-medium text-app">
                     {Number(m.amount).toFixed(2)} EUR
                   </p>
                 </li>

@@ -82,7 +82,7 @@ export default async function ExpensesPage({
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-white">Spese</h1>
+        <h1 className="mt-4 text-xl font-bold text-app">Spese</h1>
         <p className="mt-1 text-sm muted">
           {isAdmin ? 'Tutte le spese del parco mezzi.' : 'Le spese dei mezzi assegnati a te.'}
         </p>
@@ -90,11 +90,11 @@ export default async function ExpensesPage({
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl surface p-5 shadow-sm">
             <p className="text-sm muted">Totale mese</p>
-            <p className="mt-1 text-2xl font-bold text-white">{money(monthTotal)}</p>
+            <p className="mt-1 text-2xl font-bold text-app">{money(monthTotal)}</p>
           </div>
           <div className="rounded-xl surface p-5 shadow-sm">
             <p className="text-sm muted">Totale anno {y}</p>
-            <p className="mt-1 text-2xl font-bold text-white">{money(yearTotal)}</p>
+            <p className="mt-1 text-2xl font-bold text-app">{money(yearTotal)}</p>
           </div>
         </div>
 
@@ -103,7 +103,7 @@ export default async function ExpensesPage({
             name="month"
             type="month"
             defaultValue={month}
-            className="rounded-lg border border-app surface px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-app surface px-3 py-2 text-sm text-app"
           />
           <button
             type="submit"
@@ -150,7 +150,7 @@ export default async function ExpensesPage({
                       {r.vehicles ? (
                         <Link
                           href={'/dashboard/vehicles/' + r.vehicles.id}
-                          className="font-medium text-white"
+                          className="font-medium text-app"
                         >
                           {r.vehicles.plate}
                         </Link>
@@ -161,7 +161,7 @@ export default async function ExpensesPage({
                     <td className="px-4 py-3 muted">
                       {[r.description, r.supplier].filter(Boolean).join(' - ') || '-'}
                     </td>
-                    <td className="px-4 py-3 text-right font-medium text-white">
+                    <td className="px-4 py-3 text-right font-medium text-app">
                       {money(Number(r.amount ?? 0))}
                     </td>
                   </tr>

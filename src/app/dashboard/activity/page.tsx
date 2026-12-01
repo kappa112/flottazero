@@ -40,7 +40,7 @@ export default async function ActivityPage() {
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-white">Registro attività</h1>
+        <h1 className="mt-4 text-xl font-bold text-app">Registro attività</h1>
         <p className="mt-1 text-sm muted">Ultime 200 operazioni dell&apos;azienda.</p>
 
         {entries.length === 0 ? (
@@ -52,7 +52,7 @@ export default async function ActivityPage() {
             {entries.map((e) => (
               <li key={e.id} className="flex items-start justify-between gap-4 px-4 py-3">
                 <div>
-                  <p className="text-sm text-white">{e.detail ?? e.entity}</p>
+                  <p className="text-sm text-app">{e.detail ?? e.entity}</p>
                   <p className="text-xs muted">
                     {nameOf(e.user_id)} - <span className="capitalize">{e.entity}</span>
                   </p>

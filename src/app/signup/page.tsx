@@ -17,7 +17,7 @@ export default async function SignupPage({
   return (
     <main className="flex min-h-screen items-center justify-center bg-app text-app p-6">
       <div className="w-full max-w-sm rounded-xl surface p-8 shadow">
-        <h1 className="text-2xl font-bold text-white">Crea account</h1>
+        <h1 className="text-2xl font-bold text-app">Crea account</h1>
         <p className="mt-1 text-sm muted">Inizia a usare FlottaZero</p>
 
         <p className="mt-3 rounded-lg bg-cyan-400/10 px-3 py-2 text-sm font-medium text-cyan-200">
@@ -35,7 +35,7 @@ export default async function SignupPage({
             <input
               name="full_name"
               type="text"
-              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-app outline-none focus:border-blue-500"
             />
           </div>
           <div>
@@ -44,7 +44,7 @@ export default async function SignupPage({
               name="email"
               type="email"
               required
-              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-app outline-none focus:border-blue-500"
             />
           </div>
           <div>
@@ -54,7 +54,7 @@ export default async function SignupPage({
               type="password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-app outline-none focus:border-blue-500"
             />
           </div>
           <button
