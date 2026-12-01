@@ -24,7 +24,7 @@ export default async function PlanPage() {
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
       <div className="mx-auto max-w-4xl">
-        <Link href="/dashboard" className="text-sm text-[var(--muted)]">
+        <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
           &larr; Torna alla dashboard
         </Link>
 

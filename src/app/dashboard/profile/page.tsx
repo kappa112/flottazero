@@ -25,7 +25,7 @@ export default async function ProfilePage({
   return (
     <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text)]">
       <div className="mx-auto max-w-2xl">
-        <Link href="/dashboard" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">
+        <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
           &larr; Torna alla dashboard
         </Link>
 

@@ -9,7 +9,7 @@ export default function NotFound() {
         Il link può essere vecchio oppure il mezzo è stato eliminato.
       </p>
       <div className="mt-8 flex gap-3">
-        <Link href="/dashboard" className="rounded-xl bg-white px-5 py-2.5 font-semibold text-neutral-950 hover:bg-neutral-200">
+        <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
           Vai alla dashboard
         </Link>
         <Link href="/" className="rounded-xl border border-[var(--border)] px-5 py-2.5 font-medium text-[var(--text)] hover:bg-[var(--surface)]">
