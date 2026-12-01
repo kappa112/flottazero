@@ -11,9 +11,22 @@ type Doc = {
   vehicles: { id: string; plate: string } | null
 }
 
-export default async function DocumentsPage() {
+export default async function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vehicle?: string }>
+}) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
+  const { vehicle } = await searchParams
+
+  let vq = supabase
+    .from('vehicles')
+    .select('id, plate')
+    .eq('company_id', membership.company_id)
+    .order('plate')
+  if (!isAdmin) vq = vq.eq('assigned_to', user.id)
+  const { data: vehicleList } = await vq
 
   let q = supabase
     .from('documents')
@@ -22,6 +35,7 @@ export default async function DocumentsPage() {
     .order('created_at', { ascending: false })
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
+  if (vehicle) q = q.eq('vehicles.id', vehicle)
 
   const { data, error } = await q
   const docs = (data ?? []) as unknown as Doc[]
@@ -44,6 +58,29 @@ export default async function DocumentsPage() {
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isAdmin ? 'Tutti i documenti del parco mezzi.' : 'I documenti dei mezzi assegnati a te.'}
         </p>
+
+        <form method="get" className="mt-4 flex items-center gap-3">
+          <select
+            name="vehicle"
+            defaultValue={vehicle ?? ''}
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+          >
+            <option value="">Tutti i mezzi</option>
+            {(vehicleList ?? []).map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.plate}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]">
+            Filtra
+          </button>
+          {vehicle && (
+            <Link href="/dashboard/documents" className="text-xs text-[var(--muted)] underline">
+              Azzera
+            </Link>
+          )}
+        </form>
 
         {error && (
           <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
