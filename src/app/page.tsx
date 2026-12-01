@@ -52,7 +52,6 @@ export default function LandingPage() {
             FlottaZero
           </span>
           <nav className="flex items-center gap-3 text-sm">
-            <ThemeToggle />
             <Link href="/login" className="text-[var(--header-muted)] hover:text-[var(--header-text)]">Accedi</Link>
             <Link href="/signup" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110">Prova gratis</Link>
           </nav>
