@@ -126,7 +126,7 @@ export default async function DocumentsPage({
                     href={d.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded border border-[var(--border)] px-2 py-1 text-xs"
+                    className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
                   >
                     Apri
                   </a>
@@ -136,7 +136,7 @@ export default async function DocumentsPage({
                   <input type="hidden" name="path" value={d.file_path} />
                   <input type="hidden" name="vehicle_id" value={d.vehicles?.id ?? ''} />
                   <input type="hidden" name="back" value="/dashboard/documents" />
-                  <button type="submit" className="text-xs text-[var(--muted)] hover:text-red-500">
+                  <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-1 text-xs text-red-400 hover:bg-red-400/10">
                     Elimina
                   </button>
                 </form>

@@ -204,7 +204,7 @@ export default async function VehiclePage({
                       href={d.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-medium text-blue-600"
+                      className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
                     >
                       Apri
                     </a>
