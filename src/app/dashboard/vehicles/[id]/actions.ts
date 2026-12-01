@@ -119,12 +119,17 @@ export async function deleteDocument(formData: FormData) {
   const vehicleId = String(formData.get('vehicle_id') ?? '')
   const id = String(formData.get('id') ?? '')
   const path = String(formData.get('path') ?? '')
+  const back = String(formData.get('back') ?? '')
 
   await supabase.storage.from('documenti').remove([path])
   await supabase.from('documents').delete().eq('id', id)
   await logActivity(supabase, membership.company_id, user.id, 'documento', 'Eliminato documento')
 
   revalidatePath('/dashboard/vehicles/' + vehicleId)
+  if (back) {
+    revalidatePath(back)
+    redirect(back)
+  }
   redirect('/dashboard/vehicles/' + vehicleId)
 }
 

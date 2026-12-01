@@ -166,6 +166,7 @@ export default async function DashboardPage({
               <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg">
                 <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Piano</Link>
                 <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Spese</Link>
+            <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
                 <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Utenti</Link>
                 <Link href="/dashboard/profile" className="block truncate rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">{user.email}</Link>
               </div>
