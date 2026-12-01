@@ -148,3 +148,42 @@ export async function deleteVehicle(formData: FormData) {
   revalidatePath('/dashboard')
   redirect('/dashboard')
 }
+export async function uploadPhoto(formData: FormData) {
+  const { supabase, user, membership } = await requireCompany()
+  const vehicleId = String(formData.get('vehicle_id') ?? '')
+  const file = formData.get('photo') as File | null
+
+  if (!file || file.size === 0) fail(vehicleId, 'Seleziona una foto')
+  if (file.size > 5 * 1024 * 1024) fail(vehicleId, 'Foto troppo grande: massimo 5 MB')
+
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+  if (!['jpg', 'jpeg', 'png', 'webp'].includes(ext)) fail(vehicleId, 'Formato non ammesso: usa JPG, PNG o WEBP')
+
+  const path = membership.company_id + '/' + vehicleId + '/foto-' + crypto.randomUUID() + '.' + ext
+
+  const { error: upErr } = await supabase.storage.from('documenti').upload(path, file, { contentType: file.type || 'image/jpeg' })
+  if (upErr) fail(vehicleId, upErr.message)
+
+  const { data: old } = await supabase.from('vehicles').select('photo_path').eq('id', vehicleId).maybeSingle()
+  if (old?.photo_path) await supabase.storage.from('documenti').remove([old.photo_path])
+
+  const { error } = await supabase.from('vehicles').update({ photo_path: path }).eq('id', vehicleId)
+  if (error) fail(vehicleId, error.message)
+
+  await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Aggiornata foto veicolo')
+  revalidatePath('/dashboard/vehicles/' + vehicleId)
+  revalidatePath('/dashboard')
+  redirect('/dashboard/vehicles/' + vehicleId)
+}
+
+export async function deletePhoto(formData: FormData) {
+  const { supabase, user, membership } = await requireCompany()
+  const vehicleId = String(formData.get('vehicle_id') ?? '')
+  const { data: v } = await supabase.from('vehicles').select('photo_path').eq('id', vehicleId).maybeSingle()
+  if (v?.photo_path) await supabase.storage.from('documenti').remove([v.photo_path])
+  await supabase.from('vehicles').update({ photo_path: null }).eq('id', vehicleId)
+  await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Rimossa foto veicolo')
+  revalidatePath('/dashboard/vehicles/' + vehicleId)
+  revalidatePath('/dashboard')
+  redirect('/dashboard/vehicles/' + vehicleId)
+}

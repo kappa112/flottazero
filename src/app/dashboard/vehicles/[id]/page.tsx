@@ -8,6 +8,8 @@ import {
   uploadDocument,
   deleteDocument,
   deleteVehicle,
+  uploadPhoto,
+  deletePhoto,
 } from './actions'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
@@ -42,6 +44,10 @@ export default async function VehiclePage({
 
   const { data: vehicle } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle()
   if (!vehicle) notFound()
+
+  const photoUrl = vehicle.photo_path
+    ? (await supabase.storage.from('documenti').createSignedUrl(vehicle.photo_path, 3600)).data?.signedUrl ?? null
+    : null
 
   const { data: deadlinesData } = await supabase
     .from('deadlines')
@@ -87,7 +93,10 @@ export default async function VehiclePage({
 
         <div className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
+              {photoUrl && (
+                <img src={photoUrl} alt="" className="mb-3 h-48 w-full rounded-xl object-cover" />
+              )}
               <h1 className="text-2xl font-bold tracking-wide text-[var(--text)]">
                 {vehicle.plate}
               </h1>
@@ -122,6 +131,23 @@ export default async function VehiclePage({
               <span className="rounded-full bg-[var(--bg)] text-[var(--text)] px-3 py-1 text-[var(--muted)]">
                 {vehicle.odometer} km
               </span>
+            )}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <form action={uploadPhoto} className="flex items-center gap-2">
+              <input type="hidden" name="vehicle_id" value={vehicle.id} />
+              <input name="photo" type="file" accept="image/*" className="text-xs text-[var(--muted)]" />
+              <button type="submit" className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10">
+                {vehicle.photo_path ? 'Cambia foto' : 'Carica foto'}
+              </button>
+            </form>
+            {vehicle.photo_path && (
+              <form action={deletePhoto}>
+                <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-1 text-xs text-red-400 hover:bg-red-400/10">
+                  Rimuovi foto
+                </button>
+              </form>
             )}
           </div>
         </div>
