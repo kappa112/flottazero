@@ -95,6 +95,7 @@ export default async function VehiclePage({
                 {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
               </p>
             </div>
+            <div className="flex shrink-0 flex-col items-end gap-2">
             <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-medium text-[var(--text)] hover:brightness-110">Modifica</Link>
             <form action={deleteVehicle}>
               <input type="hidden" name="id" value={vehicle.id} />
@@ -105,6 +106,7 @@ export default async function VehiclePage({
                 Elimina
               </button>
             </form>
+            </div>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
