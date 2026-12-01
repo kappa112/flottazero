@@ -135,10 +135,13 @@ export default async function DashboardPage({
       <header className="border-b border-[var(--header-border)]" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-cyan-400">FlottaZero</p>
-            <h1 className="font-semibold text-[var(--header-text)]">
-              {membership.companies?.name ?? 'Azienda'}
-            </h1>
+            <div className="flex items-center gap-2.5">
+              <img src="/icon-192.png" alt="FlottaZero" width={34} height={34} className="rounded-lg" />
+              <div>
+                <p className="text-sm font-bold leading-tight tracking-tight text-[var(--header-text)]">FlottaZero</p>
+                <p className="text-xs text-[var(--header-muted)]">{membership.companies?.name ?? 'Azienda'}</p>
+              </div>
+            </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
