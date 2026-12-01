@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
-import { stripe } from '@/utils/stripe'
+import { getStripe } from '@/utils/stripe'
 
 function admin() {
   return createClient(
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   let event: Stripe.Event
 
   try {
-    event = stripe.webhooks.constructEvent(body, signature ?? '', process.env.STRIPE_WEBHOOK_SECRET ?? '')
+    event = getStripe().webhooks.constructEvent(body, signature ?? '', process.env.STRIPE_WEBHOOK_SECRET ?? '')
   } catch {
     return NextResponse.json({ error: 'firma non valida' }, { status: 400 })
   }

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { requireCompany } from '@/utils/context'
-import { stripe } from '@/utils/stripe'
+import { getStripe } from '@/utils/stripe'
 
 const PRICES: Record<string, { amount: number; name: string }> = {
   privato: { amount: 900, name: 'FlottaZero Privato' },
@@ -34,8 +34,16 @@ export async function createCheckout(formData: FormData) {
 
   let customerId = company?.stripe_customer_id ?? null
 
+  if (customerId) {
+    try {
+      await getStripe().customers.retrieve(customerId)
+    } catch {
+      customerId = null
+    }
+  }
+
   if (!customerId) {
-    const customer = await stripe.customers.create({
+    const customer = await getStripe().customers.create({
       email: user.email ?? undefined,
       name: company?.name ?? undefined,
       metadata: { company_id: membership.company_id },
@@ -47,7 +55,7 @@ export async function createCheckout(formData: FormData) {
       .eq('id', membership.company_id)
   }
 
-  const session = await stripe.checkout.sessions.create({
+  const session = await getStripe().checkout.sessions.create({
     mode: 'subscription',
     customer: customerId,
     line_items: [
@@ -86,7 +94,7 @@ export async function openPortal() {
     redirect('/dashboard/plan?error=' + encodeURIComponent('Nessun abbonamento attivo'))
   }
 
-  const portal = await stripe.billingPortal.sessions.create({
+  const portal = await getStripe().billingPortal.sessions.create({
     customer: company.stripe_customer_id,
     return_url: origin + '/dashboard/plan',
   })
