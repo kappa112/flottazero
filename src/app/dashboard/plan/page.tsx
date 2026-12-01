@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
-import { setPlan } from './actions'
+import { createCheckout, openPortal } from './actions'
 
 const plans = [
   { id: 'privato', name: 'Privato', price: '9', limit: '3 mezzi', features: ['Scadenze e avvisi', 'Archivio documenti', 'Registro spese', '1 utente'] },
@@ -53,7 +53,7 @@ export default async function PlanPage() {
                     <li key={f}>+ {f}</li>
                   ))}
                 </ul>
-                <form action={setPlan} className="mt-5">
+                <form action={createCheckout} className="mt-5">
                   <input type="hidden" name="plan" value={p.id} />
                   <button
                     type="submit"
