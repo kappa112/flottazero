@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 
 export async function signIn(formData: FormData) {
@@ -23,14 +24,24 @@ export async function signUp(formData: FormData) {
   const planRaw = String(formData.get('plan') ?? 'privato')
   const plan = ['privato', 'azienda', 'pro'].includes(planRaw) ? planRaw : 'privato'
 
-  const { error } = await supabase.auth.signUp({
+  const h = await headers()
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://' + (h.get('host') ?? 'localhost:3000')
+
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, plan } },
+    options: {
+      data: { full_name: fullName, plan },
+      emailRedirectTo: origin + '/auth/callback?next=/onboarding',
+    },
   })
 
   if (error)
     redirect('/signup?plan=' + plan + '&error=' + encodeURIComponent(error.message))
+
+  if (!data.session) {
+    redirect('/verifica-email?email=' + encodeURIComponent(email))
+  }
 
   redirect('/onboarding')
 }
