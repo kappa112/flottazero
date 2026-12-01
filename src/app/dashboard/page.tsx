@@ -150,8 +150,9 @@ export default async function DashboardPage({
               <Link href="/dashboard/expenses" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Spese</Link>
               <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
               <details className="relative">
-                <summary className="cursor-pointer list-none rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
-                  {user.email}
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
+                  <span className="max-w-[140px] truncate">{user.email}</span>
+                  <span aria-hidden className="text-[10px] opacity-70">▾</span>
                 </summary>
                 <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-[var(--border)] bg-[var(--menu-bg)] p-2 shadow-xl">
                   <Link href="/dashboard/profile" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Profilo</Link>
