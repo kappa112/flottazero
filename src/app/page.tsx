@@ -46,7 +46,7 @@ export default function LandingPage() {
         <div className="absolute right-[-10%] top-1/3 h-[380px] w-[380px] rounded-full bg-cyan-500/20 blur-[120px]" />
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[var(--header-border)] backdrop-blur" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
             <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
@@ -54,7 +54,7 @@ export default function LandingPage() {
           </span>
           <nav className="flex items-center gap-3 text-sm">
             <ThemeToggle />
-            <Link href="/login" className="text-[var(--muted)] hover:text-[var(--text)]">Accedi</Link>
+            <Link href="/login" className="text-[var(--header-muted)] hover:text-[var(--header-text)]">Accedi</Link>
             <Link href="/signup" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110">Prova gratis</Link>
           </nav>
         </div>

@@ -126,31 +126,31 @@ export default async function DashboardPage({
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+      <header className="border-b border-[var(--header-border)]" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-cyan-400">FlottaZero</p>
-            <h1 className="font-semibold text-[var(--text)]">
+            <h1 className="font-semibold text-[var(--header-text)]">
               {membership.companies?.name ?? 'Azienda'}
             </h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/dashboard/plan" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">Piano</Link>
+            <Link href="/dashboard/plan" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Piano</Link>
             {dueSoon > 0 && (
               <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
                 {dueSoon} in scadenza
               </Link>
             )}
             {isAdmin && (
-              <Link href="/dashboard/activity" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">
+              <Link href="/dashboard/activity" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">
                 Registro
               </Link>
             )}
-            <Link href="/dashboard/team" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">
+            <Link href="/dashboard/team" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">
               Utenti
             </Link>
-            <Link href="/dashboard/profile" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">{user.email}</Link>
+            <Link href="/dashboard/profile" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">{user.email}</Link>
             </div>
             <ThemeToggle />
             <details className="relative sm:hidden">
@@ -167,7 +167,7 @@ export default async function DashboardPage({
             <form action={signOut}>
               <button
                 type="submit"
-                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
+                className="rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)] hover:bg-[var(--header-bg)]"
               >
                 Esci
               </button>
