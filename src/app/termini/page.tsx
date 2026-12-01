@@ -4,14 +4,14 @@ export const metadata = { title: 'Termini di servizio - FlottaZero' }
 
 export default function TerminiPage() {
   return (
-    <main className="min-h-screen bg-[#08090b] px-6 py-16 text-neutral-200">
+    <main className="min-h-screen bg-app px-6 py-16 text-app">
       <div className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed">
-        <Link href="/" className="text-neutral-400">
+        <Link href="/" className="muted">
           &larr; FlottaZero
         </Link>
 
         <h1 className="text-2xl font-bold text-white">Termini di servizio</h1>
-        <p className="text-neutral-400">Ultimo aggiornamento: 1 dicembre 2026</p>
+        <p className="muted">Ultimo aggiornamento: 1 dicembre 2026</p>
 
         <h2 className="pt-4 font-semibold text-white">Oggetto</h2>
         <p>

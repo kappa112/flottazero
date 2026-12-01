@@ -8,32 +8,32 @@ export default async function ResetPage({
   const { error } = await searchParams
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#12161c] text-neutral-100 p-6">
-      <div className="w-full max-w-sm rounded-xl bg-white/[0.06] p-8 shadow">
+    <main className="flex min-h-screen items-center justify-center bg-app text-app p-6">
+      <div className="w-full max-w-sm rounded-xl surface p-8 shadow">
         <h1 className="text-2xl font-bold text-white">Nuova password</h1>
-        <p className="mt-1 text-sm text-neutral-400">Scegli una password diversa dalle precedenti</p>
+        <p className="mt-1 text-sm muted">Scegli una password diversa dalle precedenti</p>
 
         {error && <p className="mt-4 rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
 
         <form action={updatePassword} className="mt-6 space-y-4">
           <div>
-            <label className="text-sm font-medium text-neutral-300">Password</label>
+            <label className="text-sm font-medium muted">Password</label>
             <input
               name="password"
               type="password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-white outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-neutral-300">Ripeti password</label>
+            <label className="text-sm font-medium muted">Ripeti password</label>
             <input
               name="confirm"
               type="password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-white outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500"
             />
           </div>
           <button

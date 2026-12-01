@@ -13,7 +13,7 @@ import {
 type Deadline = { id: string; kind: string; due_date: string; status: string }
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm text-white outline-none focus:border-blue-500'
+  'mt-1 w-full rounded-lg border border-app px-3 py-2 text-sm text-white outline-none focus:border-blue-500'
 
 function daysUntil(dateStr: string) {
   const d = new Date(dateStr + 'T00:00:00')
@@ -75,9 +75,9 @@ export default async function VehiclePage({
   const totalSpent = maintenance.reduce((sum, m) => sum + Number(m.amount ?? 0), 0)
 
   return (
-    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
+    <main className="min-h-screen bg-app text-app p-6">
       <div className="mx-auto max-w-2xl space-y-6">
-        <Link href="/dashboard" className="text-sm text-neutral-400">
+        <Link href="/dashboard" className="text-sm muted">
           &larr; Torna alla dashboard
         </Link>
 
@@ -85,13 +85,13 @@ export default async function VehiclePage({
           <p className="rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
         )}
 
-        <div className="rounded-xl bg-white/[0.06] p-6 shadow-sm">
+        <div className="rounded-xl surface p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold tracking-wide text-white">
                 {vehicle.plate}
               </h1>
-              <p className="mt-1 text-sm text-neutral-400">
+              <p className="mt-1 text-sm muted">
                 {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
               </p>
             </div>
@@ -100,7 +100,7 @@ export default async function VehiclePage({
               <input type="hidden" name="id" value={vehicle.id} />
               <button
                 type="submit"
-                className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-neutral-300 hover:bg-white/[0.06]"
+                className="rounded-lg border border-app px-3 py-1.5 text-sm muted hover:surface"
               >
                 Elimina
               </button>
@@ -108,37 +108,37 @@ export default async function VehiclePage({
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-[#12161c] text-neutral-100 px-3 py-1 capitalize text-neutral-300">
+            <span className="rounded-full bg-app text-app px-3 py-1 capitalize muted">
               {vehicle.type}
             </span>
             {vehicle.year && (
-              <span className="rounded-full bg-[#12161c] text-neutral-100 px-3 py-1 text-neutral-300">
+              <span className="rounded-full bg-app text-app px-3 py-1 muted">
                 {vehicle.year}
               </span>
             )}
             {vehicle.odometer && (
-              <span className="rounded-full bg-[#12161c] text-neutral-100 px-3 py-1 text-neutral-300">
+              <span className="rounded-full bg-app text-app px-3 py-1 muted">
                 {vehicle.odometer} km
               </span>
             )}
           </div>
         </div>
 
-        <section className="rounded-xl bg-white/[0.06] p-6 shadow-sm">
+        <section className="rounded-xl surface p-6 shadow-sm">
           <h2 className="font-semibold text-white">Scadenze</h2>
 
           {active.length === 0 ? (
-            <p className="mt-2 text-sm text-neutral-400">Nessuna scadenza attiva.</p>
+            <p className="mt-2 text-sm muted">Nessuna scadenza attiva.</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {active.map((d) => {
                 const days = daysUntil(d.due_date)
                 return (
-                  <li key={d.id} className="flex items-center gap-3 rounded-lg bg-white/[0.06] p-3">
+                  <li key={d.id} className="flex items-center gap-3 rounded-lg surface p-3">
                     <span className={'h-2.5 w-2.5 shrink-0 rounded-full ' + dotClass(days)} />
                     <div className="flex-1">
                       <p className="text-sm font-medium capitalize text-white">{d.kind}</p>
-                      <p className="text-xs text-neutral-400">
+                      <p className="text-xs muted">
                         {new Date(d.due_date + 'T00:00:00').toLocaleDateString('it-IT')} -{' '}
                         {days < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' giorni'}
                       </p>
@@ -148,7 +148,7 @@ export default async function VehiclePage({
                       <input type="hidden" name="vehicle_id" value={vehicle.id} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-white/15 px-2 py-1 text-xs text-neutral-300 hover:bg-white/[0.06]"
+                        className="rounded-lg border border-app px-2 py-1 text-xs muted hover:surface"
                       >
                         Fatto
                       </button>
@@ -159,10 +159,10 @@ export default async function VehiclePage({
             </ul>
           )}
 
-          <form action={addDeadline} className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-4">
+          <form action={addDeadline} className="mt-4 grid grid-cols-2 gap-3 border-t border-app pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
             <div>
-              <label className="text-xs font-medium text-neutral-300">Tipo</label>
+              <label className="text-xs font-medium muted">Tipo</label>
               <select name="kind" defaultValue="assicurazione" className={inputClass}>
                 <option value="assicurazione">Assicurazione</option>
                 <option value="bollo">Bollo</option>
@@ -172,7 +172,7 @@ export default async function VehiclePage({
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-neutral-300">Data</label>
+              <label className="text-xs font-medium muted">Data</label>
               <input name="due_date" type="date" required className={inputClass} />
             </div>
             <div className="col-span-2">
@@ -186,18 +186,18 @@ export default async function VehiclePage({
           </form>
         </section>
 
-        <section className="rounded-xl bg-white/[0.06] p-6 shadow-sm">
+        <section className="rounded-xl surface p-6 shadow-sm">
           <h2 className="font-semibold text-white">Documenti</h2>
 
           {documents.length === 0 ? (
-            <p className="mt-2 text-sm text-neutral-400">Nessun documento caricato.</p>
+            <p className="mt-2 text-sm muted">Nessun documento caricato.</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {documents.map((d) => (
-                <li key={d.id} className="flex items-center gap-3 rounded-lg bg-white/[0.06] p-3">
+                <li key={d.id} className="flex items-center gap-3 rounded-lg surface p-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-white">{d.file_name ?? 'Documento'}</p>
-                    <p className="text-xs capitalize text-neutral-400">{d.kind}</p>
+                    <p className="text-xs capitalize muted">{d.kind}</p>
                   </div>
                   {d.url && (
                     <a
@@ -213,7 +213,7 @@ export default async function VehiclePage({
                     <input type="hidden" name="id" value={d.id} />
                     <input type="hidden" name="path" value={d.file_path} />
                     <input type="hidden" name="vehicle_id" value={vehicle.id} />
-                    <button type="submit" className="text-xs text-neutral-400 hover:text-red-600">
+                    <button type="submit" className="text-xs muted hover:text-red-600">
                       Elimina
                     </button>
                   </form>
@@ -222,11 +222,11 @@ export default async function VehiclePage({
             </ul>
           )}
 
-          <form action={uploadDocument} className="mt-4 space-y-3 border-t border-white/10 pt-4">
+          <form action={uploadDocument} className="mt-4 space-y-3 border-t border-app pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-neutral-300">Tipo</label>
+                <label className="text-xs font-medium muted">Tipo</label>
                 <select name="kind" defaultValue="assicurazione" className={inputClass}>
                   <option value="assicurazione">Assicurazione</option>
                   <option value="libretto">Libretto</option>
@@ -236,41 +236,41 @@ export default async function VehiclePage({
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-neutral-300">File (PDF o foto, max 10 MB)</label>
+                <label className="text-xs font-medium muted">File (PDF o foto, max 10 MB)</label>
                 <input
                   name="file"
                   type="file"
                   accept="application/pdf,image/*"
-                  className="mt-1 w-full text-xs text-neutral-300"
+                  className="mt-1 w-full text-xs muted"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="w-full rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-neutral-200 hover:bg-white/[0.06]"
+              className="w-full rounded-lg border border-app px-4 py-2 text-sm font-medium text-app hover:surface"
             >
               Carica documento
             </button>
           </form>
         </section>
 
-        <section className="rounded-xl bg-white/[0.06] p-6 shadow-sm">
+        <section className="rounded-xl surface p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-white">Manutenzioni e spese</h2>
-            <p className="text-sm text-neutral-400">
+            <p className="text-sm muted">
               Totale: <span className="font-semibold text-white">{totalSpent.toFixed(2)} EUR</span>
             </p>
           </div>
 
           {maintenance.length === 0 ? (
-            <p className="mt-2 text-sm text-neutral-400">Nessun intervento registrato.</p>
+            <p className="mt-2 text-sm muted">Nessun intervento registrato.</p>
           ) : (
             <ul className="mt-4 divide-y divide-neutral-100">
               {maintenance.map((m) => (
                 <li key={m.id} className="flex items-start justify-between gap-4 py-2">
                   <div>
                     <p className="text-sm text-white">{m.description}</p>
-                    <p className="text-xs text-neutral-400">
+                    <p className="text-xs muted">
                       {new Date(m.performed_on + 'T00:00:00').toLocaleDateString('it-IT')}
                       {m.supplier ? ' - ' + m.supplier : ''}
                     </p>
@@ -283,28 +283,28 @@ export default async function VehiclePage({
             </ul>
           )}
 
-          <form action={addMaintenance} className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-4">
+          <form action={addMaintenance} className="mt-4 grid grid-cols-2 gap-3 border-t border-app pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
             <div className="col-span-2">
-              <label className="text-xs font-medium text-neutral-300">Descrizione</label>
+              <label className="text-xs font-medium muted">Descrizione</label>
               <input name="description" type="text" required className={inputClass} />
             </div>
             <div>
-              <label className="text-xs font-medium text-neutral-300">Data</label>
+              <label className="text-xs font-medium muted">Data</label>
               <input name="performed_on" type="date" className={inputClass} />
             </div>
             <div>
-              <label className="text-xs font-medium text-neutral-300">Importo (EUR)</label>
+              <label className="text-xs font-medium muted">Importo (EUR)</label>
               <input name="amount" type="text" inputMode="decimal" className={inputClass} />
             </div>
             <div className="col-span-2">
-              <label className="text-xs font-medium text-neutral-300">Fornitore (facoltativo)</label>
+              <label className="text-xs font-medium muted">Fornitore (facoltativo)</label>
               <input name="supplier" type="text" className={inputClass} />
             </div>
             <div className="col-span-2">
               <button
                 type="submit"
-                className="w-full rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-neutral-200 hover:bg-white/[0.06]"
+                className="w-full rounded-lg border border-app px-4 py-2 text-sm font-medium text-app hover:surface"
               >
                 Registra intervento
               </button>

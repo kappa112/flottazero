@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { signOut } from '@/app/login/actions'
+import ThemeToggle from '@/components/theme-toggle'
 
 type Deadline = { kind: string; due_date: string; status: string }
 
@@ -124,8 +125,8 @@ export default async function DashboardPage({
   })
 
   return (
-    <main className="min-h-screen bg-[#12161c] text-neutral-100">
-      <header className="border-b border-white/10 bg-[#171c23]">
+    <main className="min-h-screen bg-app text-app">
+      <header className="border-b border-app surface">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-cyan-400">FlottaZero</p>
@@ -135,22 +136,23 @@ export default async function DashboardPage({
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/dashboard/plan" className="text-sm text-neutral-300 hover:text-white">Piano</Link>
+            <Link href="/dashboard/plan" className="text-sm muted hover:text-white">Piano</Link>
             {dueSoon > 0 && (
               <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
                 {dueSoon} in scadenza
               </Link>
             )}
             {isAdmin && (
-              <Link href="/dashboard/activity" className="text-sm text-neutral-300 hover:text-white">
+              <Link href="/dashboard/activity" className="text-sm muted hover:text-white">
                 Registro
               </Link>
             )}
-            <Link href="/dashboard/team" className="text-sm text-neutral-300 hover:text-white">
+            <Link href="/dashboard/team" className="text-sm muted hover:text-white">
               Utenti
             </Link>
-            <Link href="/dashboard/profile" className="text-sm text-neutral-300 hover:text-white">{user.email}</Link>
+            <Link href="/dashboard/profile" className="text-sm muted hover:text-white">{user.email}</Link>
             </div>
+            <ThemeToggle />
             <details className="relative sm:hidden">
               <summary aria-label="Apri il menu" className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
                 Menu
@@ -165,7 +167,7 @@ export default async function DashboardPage({
             <form action={signOut}>
               <button
                 type="submit"
-                className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-neutral-200 hover:bg-white/10"
+                className="rounded-lg border border-app px-3 py-1.5 text-sm text-app hover:surface"
               >
                 Esci
               </button>
@@ -176,11 +178,11 @@ export default async function DashboardPage({
 
       <div className="mx-auto max-w-4xl px-6 py-8">
         <div className="grid grid-cols-3 gap-4">
-          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
-            <p className="text-sm text-neutral-300">Mezzi</p>
+          <div className="rounded-xl border border-app surface p-5">
+            <p className="text-sm muted">Mezzi</p>
             <p className="mt-1 text-2xl font-bold text-white">
               {total}
-              {limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}
+              {limit ? <span className="text-base font-normal muted"> / {limit}</span> : null}
             </p>
             {limit ? (
               <div className="mt-2 h-1.5 w-full rounded-full bg-neutral-200">
@@ -190,16 +192,16 @@ export default async function DashboardPage({
                 />
               </div>
             ) : null}
-            <p className="mt-2 text-xs text-neutral-300">
+            <p className="mt-2 text-xs muted">
               {isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}
             </p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
-            <p className="text-sm text-neutral-300">Scadenze 30 gg</p>
+          <div className="rounded-xl border border-app surface p-5">
+            <p className="text-sm muted">Scadenze 30 gg</p>
             <p className="mt-1 text-2xl font-bold text-orange-400">{dueSoon}</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
-            <p className="text-sm text-neutral-300">Spese mese</p>
+          <div className="rounded-xl border border-app surface p-5">
+            <p className="text-sm muted">Spese mese</p>
             <p className="mt-1 text-2xl font-bold text-white">
               {monthExpenses.toFixed(2)} EUR
             </p>
@@ -212,12 +214,12 @@ export default async function DashboardPage({
             type="search"
             defaultValue={q}
             placeholder="Cerca targa, marca o modello"
-            className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-neutral-100 outline-none focus:border-cyan-400"
+            className="min-w-0 flex-1 rounded-lg border border-app surface px-3 py-2 text-sm text-app outline-none focus:border-cyan-400"
           />
           <select
             name="filter"
             defaultValue={filter}
-            className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-neutral-100"
+            className="rounded-lg border border-app surface px-3 py-2 text-sm text-app"
           >
             <option value="tutte">Tutte le scadenze</option>
             <option value="scadute">Solo scadute</option>
@@ -226,7 +228,7 @@ export default async function DashboardPage({
           </select>
           <button
             type="submit"
-            className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/10"
+            className="rounded-lg border border-app surface px-4 py-2 text-sm text-app hover:surface"
           >
             Filtra
           </button>
@@ -236,10 +238,10 @@ export default async function DashboardPage({
           >
             Aggiungi veicolo
           </Link>
-          <a href="/api/export?type=vehicles" className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/10">
+          <a href="/api/export?type=vehicles" className="rounded-lg border border-app surface px-4 py-2 text-sm text-app hover:surface">
             CSV mezzi
           </a>
-          <a href="/api/export?type=expenses" className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/10">
+          <a href="/api/export?type=expenses" className="rounded-lg border border-app surface px-4 py-2 text-sm text-app hover:surface">
             CSV spese
           </a>
         </form>
@@ -258,7 +260,7 @@ export default async function DashboardPage({
         )}
 
         {vehicles.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-10 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-app surface p-10 text-center">
             <p className="text-neutral-500">
               {allVehicles.length === 0
                 ? isAdmin
@@ -286,14 +288,14 @@ export default async function DashboardPage({
                 <li key={v.id}>
                   <Link
                     href={'/dashboard/vehicles/' + v.id}
-                    className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.06] p-4 hover:bg-white/[0.07]"
+                    className="flex items-center gap-4 rounded-xl border border-app surface p-4 hover:surface"
                   >
                     <span
                       className={'h-3 w-3 shrink-0 rounded-full ' + (days === null ? 'bg-neutral-300' : dotClass(days))}
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold tracking-wide text-white">{v.plate}</p>
-                      <p className="truncate text-sm text-neutral-300">
+                      <p className="truncate text-sm muted">
                         {[v.make, v.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
                         {assignee ? ' - ' + assignee : ''}
                       </p>
@@ -301,13 +303,13 @@ export default async function DashboardPage({
                     <div className="text-right text-sm">
                       {nd ? (
                         <>
-                          <p className="capitalize text-neutral-300">{nd.kind}</p>
+                          <p className="capitalize muted">{nd.kind}</p>
                           <p className="text-neutral-500">
                             {days! < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' gg'}
                           </p>
                         </>
                       ) : (
-                        <p className="text-neutral-400">nessuna scadenza</p>
+                        <p className="muted">nessuna scadenza</p>
                       )}
                     </div>
                   </Link>

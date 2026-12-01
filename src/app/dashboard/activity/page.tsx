@@ -34,30 +34,30 @@ export default async function ActivityPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
+    <main className="min-h-screen bg-app text-app p-6">
       <div className="mx-auto max-w-3xl">
-        <Link href="/dashboard" className="text-sm text-neutral-400">
+        <Link href="/dashboard" className="text-sm muted">
           &larr; Torna alla dashboard
         </Link>
 
         <h1 className="mt-4 text-xl font-bold text-white">Registro attività</h1>
-        <p className="mt-1 text-sm text-neutral-400">Ultime 200 operazioni dell&apos;azienda.</p>
+        <p className="mt-1 text-sm muted">Ultime 200 operazioni dell&apos;azienda.</p>
 
         {entries.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-dashed border-white/15 bg-white/[0.06] p-10 text-center text-neutral-400">
+          <p className="mt-6 rounded-xl border border-dashed border-app surface p-10 text-center muted">
             Nessuna attività registrata.
           </p>
         ) : (
-          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl bg-white/[0.06] shadow-sm">
+          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl surface shadow-sm">
             {entries.map((e) => (
               <li key={e.id} className="flex items-start justify-between gap-4 px-4 py-3">
                 <div>
                   <p className="text-sm text-white">{e.detail ?? e.entity}</p>
-                  <p className="text-xs text-neutral-400">
+                  <p className="text-xs muted">
                     {nameOf(e.user_id)} - <span className="capitalize">{e.entity}</span>
                   </p>
                 </div>
-                <p className="shrink-0 text-xs text-neutral-400">
+                <p className="shrink-0 text-xs muted">
                   {new Date(e.created_at).toLocaleString('it-IT')}
                 </p>
               </li>

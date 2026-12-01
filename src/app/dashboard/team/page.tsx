@@ -20,15 +20,15 @@ export default async function TeamPage({
   const isAdmin = membership.role === 'admin'
 
   return (
-    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
+    <main className="min-h-screen bg-app text-app p-6">
       <div className="mx-auto max-w-2xl">
-        <Link href="/dashboard" className="text-sm text-neutral-400">
+        <Link href="/dashboard" className="text-sm muted">
           &larr; Torna alla dashboard
         </Link>
 
-        <div className="mt-4 rounded-xl bg-white/[0.06] p-8 shadow">
+        <div className="mt-4 rounded-xl surface p-8 shadow">
           <h1 className="text-xl font-bold text-white">Utenti dell&apos;azienda</h1>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm muted">
             Le persone aggiunte possono aggiornare i mezzi loro assegnati.
           </p>
 
@@ -43,16 +43,16 @@ export default async function TeamPage({
                   <p className="truncate text-sm font-medium text-white">
                     {m.full_name || m.email}
                   </p>
-                  <p className="truncate text-xs text-neutral-400">{m.email}</p>
+                  <p className="truncate text-xs muted">{m.email}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  <span className="rounded-full bg-[#12161c] text-neutral-100 px-2 py-0.5 text-xs capitalize text-neutral-300">
+                  <span className="rounded-full bg-app text-app px-2 py-0.5 text-xs capitalize muted">
                     {m.role}
                   </span>
                   {isAdmin && m.user_id !== user.id && (
                     <form action={removeMember}>
                       <input type="hidden" name="user_id" value={m.user_id} />
-                      <button type="submit" className="text-xs text-neutral-400 hover:text-red-600">
+                      <button type="submit" className="text-xs muted hover:text-red-600">
                         Rimuovi
                       </button>
                     </form>
@@ -63,13 +63,13 @@ export default async function TeamPage({
           </ul>
 
           {isAdmin && (
-            <form action={addMember} className="mt-6 flex gap-3 border-t border-white/10 pt-6">
+            <form action={addMember} className="mt-6 flex gap-3 border-t border-app pt-6">
               <input
                 name="email"
                 type="email"
                 required
                 placeholder="email della persona"
-                className="flex-1 rounded-lg border border-white/15 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                className="flex-1 rounded-lg border border-app px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
               />
               <button
                 type="submit"

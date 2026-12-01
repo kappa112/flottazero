@@ -4,7 +4,7 @@ import { requireCompany } from '@/utils/context'
 import { updateVehicle } from './actions'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-white outline-none focus:border-blue-500'
+  'mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500'
 
 type Member = { user_id: string; full_name: string | null; email: string | null }
 
@@ -32,13 +32,13 @@ export default async function EditVehiclePage({
   }))
 
   return (
-    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
+    <main className="min-h-screen bg-app text-app p-6">
       <div className="mx-auto max-w-lg">
-        <Link href={'/dashboard/vehicles/' + id} className="text-sm text-neutral-400">
+        <Link href={'/dashboard/vehicles/' + id} className="text-sm muted">
           &larr; Torna al veicolo
         </Link>
 
-        <div className="mt-4 rounded-xl bg-white/[0.06] p-8 shadow">
+        <div className="mt-4 rounded-xl surface p-8 shadow">
           <h1 className="text-xl font-bold text-white">Modifica veicolo</h1>
 
           {error && (
@@ -55,34 +55,34 @@ export default async function EditVehiclePage({
             <input type="hidden" name="id" value={vehicle.id} />
 
             <div>
-              <label className="text-sm font-medium text-neutral-300">Targa</label>
+              <label className="text-sm font-medium muted">Targa</label>
               <input name="plate" type="text" required defaultValue={vehicle.plate} className={inputClass} />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-neutral-300">Marca</label>
+                <label className="text-sm font-medium muted">Marca</label>
                 <input name="make" type="text" defaultValue={vehicle.make ?? ''} className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium text-neutral-300">Modello</label>
+                <label className="text-sm font-medium muted">Modello</label>
                 <input name="model" type="text" defaultValue={vehicle.model ?? ''} className={inputClass} />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-neutral-300">Anno</label>
+                <label className="text-sm font-medium muted">Anno</label>
                 <input name="year" type="number" defaultValue={vehicle.year ?? ''} className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium text-neutral-300">Km</label>
+                <label className="text-sm font-medium muted">Km</label>
                 <input name="odometer" type="number" defaultValue={vehicle.odometer ?? ''} className={inputClass} />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-neutral-300">Tipo</label>
+              <label className="text-sm font-medium muted">Tipo</label>
               <select name="type" defaultValue={vehicle.type} className={inputClass}>
                 <option value="auto">Auto</option>
                 <option value="furgone">Furgone</option>
@@ -96,7 +96,7 @@ export default async function EditVehiclePage({
             </div>
 
             <div>
-              <label className="text-sm font-medium text-neutral-300">Assegnato a</label>
+              <label className="text-sm font-medium muted">Assegnato a</label>
               <select name="assigned_to" defaultValue={vehicle.assigned_to ?? ''} className={inputClass}>
                 <option value="">Nessuno</option>
                 {members.map((m) => (
@@ -105,11 +105,11 @@ export default async function EditVehiclePage({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-neutral-400">{members.length} utenti in elenco</p>
+              <p className="mt-1 text-xs muted">{members.length} utenti in elenco</p>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-neutral-300">Note</label>
+              <label className="text-sm font-medium muted">Note</label>
               <textarea name="notes" rows={3} defaultValue={vehicle.notes ?? ''} className={inputClass} />
             </div>
 

@@ -3,7 +3,7 @@ import { requireCompany } from '@/utils/context'
 import { createVehicle } from './actions'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-white outline-none focus:border-blue-500'
+  'mt-1 w-full rounded-lg border border-app px-3 py-2 text-white outline-none focus:border-blue-500'
 
 export default async function NewVehiclePage({
   searchParams,
@@ -14,13 +14,13 @@ export default async function NewVehiclePage({
   const { error } = await searchParams
 
   return (
-    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
+    <main className="min-h-screen bg-app text-app p-6">
       <div className="mx-auto max-w-lg">
-        <Link href="/dashboard" className="text-sm text-neutral-400">
+        <Link href="/dashboard" className="text-sm muted">
           &larr; Torna alla dashboard
         </Link>
 
-        <div className="mt-4 rounded-xl bg-white/[0.06] p-8 shadow">
+        <div className="mt-4 rounded-xl surface p-8 shadow">
           <h1 className="text-xl font-bold text-white">Nuovo veicolo</h1>
 
           {error && (
@@ -29,31 +29,31 @@ export default async function NewVehiclePage({
 
           <form action={createVehicle} className="mt-6 space-y-4">
             <div>
-              <label className="text-sm font-medium text-neutral-300">Targa</label>
+              <label className="text-sm font-medium muted">Targa</label>
               <input name="plate" type="text" required className={inputClass} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-neutral-300">Marca</label>
+                <label className="text-sm font-medium muted">Marca</label>
                 <input name="make" type="text" className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium text-neutral-300">Modello</label>
+                <label className="text-sm font-medium muted">Modello</label>
                 <input name="model" type="text" className={inputClass} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-neutral-300">Anno</label>
+                <label className="text-sm font-medium muted">Anno</label>
                 <input name="year" type="number" className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium text-neutral-300">Km</label>
+                <label className="text-sm font-medium muted">Km</label>
                 <input name="odometer" type="number" className={inputClass} />
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium text-neutral-300">Tipo</label>
+              <label className="text-sm font-medium muted">Tipo</label>
               <select name="type" defaultValue="auto" className={inputClass}>
                 <option value="auto">Auto</option>
                 <option value="furgone">Furgone</option>
