@@ -215,15 +215,18 @@ export default async function DashboardPage({
         </div>
 
         {urgent.length > 0 && (
-          <section className="mt-6 rounded-xl border-2 border-red-400/50 bg-red-400/10 p-4">
-            <h2 className="text-sm font-semibold text-red-200">
-              Promemoria ({urgent.length})
-            </h2>
-            <ul className="mt-3 space-y-2">
+          <details className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm">
+              <span className="font-medium text-orange-400">
+                {urgent.length} {urgent.length === 1 ? 'scadenza' : 'scadenze'} entro 7 giorni
+              </span>
+              <span className="text-xs text-[var(--muted)]">apri</span>
+            </summary>
+            <ul className="space-y-2 px-3 pb-3">
               {urgent.slice(0, 5).map((u) => {
                 const d = daysUntil(u.due_date)
                 return (
-                  <li key={u.id} className="flex items-center gap-3 rounded-lg bg-[var(--surface)] p-2.5">
+                  <li key={u.id} className="flex items-center gap-3 rounded-lg border border-[var(--border)] px-3 py-2">
                     <span className="flex-1 text-sm">
                       <span className="font-semibold">{u.vehicle.plate}</span>{' '}
                       <span className="capitalize">{u.kind}</span>{' '}
@@ -246,7 +249,8 @@ export default async function DashboardPage({
                 )
               })}
             </ul>
-          </section>
+          </details>
+        )}
         )}
         <form method="get" className="mt-8 flex flex-wrap items-center gap-3">
           <input
