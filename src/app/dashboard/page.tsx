@@ -161,7 +161,21 @@ export default async function DashboardPage({
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <p className="text-sm text-neutral-500">Mezzi</p>
-            <p className="mt-1 text-2xl font-bold text-neutral-900">{total}{limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}</p>`n            {limit ? <div className="mt-2 h-1.5 w-full rounded-full bg-neutral-200"><div className={'h-1.5 rounded-full ' + (total >= limit ? 'bg-red-500' : 'bg-blue-600')} style={{ width: Math.min(100, (total / limit) * 100) + '%' }} /></div> : null}`n            <p className="mt-2 text-xs text-neutral-400">{isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}</p>
+            <p className="mt-1 text-2xl font-bold text-neutral-900">
+              {total}
+              {limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}
+            </p>
+            {limit ? (
+              <div className="mt-2 h-1.5 w-full rounded-full bg-neutral-200">
+                <div
+                  className={'h-1.5 rounded-full ' + (total >= limit ? 'bg-red-500' : 'bg-blue-600')}
+                  style={{ width: Math.min(100, (total / limit) * 100) + '%' }}
+                />
+              </div>
+            ) : null}
+            <p className="mt-2 text-xs text-neutral-400">
+              {isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}
+            </p>
           </div>
           <div className="rounded-xl bg-white p-5 shadow-sm">
             <p className="text-sm text-neutral-500">Scadenze 30 gg</p>
