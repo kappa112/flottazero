@@ -97,51 +97,43 @@ export default async function VehiclePage({
           <p className="rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
         )}
 
-        <div className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-1 items-start gap-4">
               {photoUrl && (
-                <img src={photoUrl} alt="" className="h-28 w-40 shrink-0 rounded-xl object-cover" />
+                <img src={photoUrl} alt="" className="h-24 w-36 shrink-0 rounded-xl object-cover" />
               )}
               <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-wide text-[var(--text)]">
-                {vehicle.plate}
-              </h1>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
-              </p>
-            </div>
-            </div>
+                <h1 className="text-2xl font-bold tracking-wide">{vehicle.plate}</h1>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  Guidatore:{' '}
+                  <span className="text-[var(--text)]">
+                    {driver ? driver.full_name || driver.email : 'non assegnato'}
+                  </span>
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  <span className="rounded-full bg-[var(--bg)] px-3 py-1 capitalize">{vehicle.type}</span>
+                  {vehicle.year && (
+                    <span className="rounded-full bg-[var(--bg)] px-3 py-1">{vehicle.year}</span>
+                  )}
+                  {vehicle.odometer && (
+                    <span className="rounded-full bg-[var(--bg)] px-3 py-1">{vehicle.odometer} km</span>
+                  )}
+                </div>
+              </div>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
-            <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-medium text-[var(--text)] hover:brightness-110">Modifica</Link>
-            <form action={deleteVehicle}>
-              <input type="hidden" name="id" value={vehicle.id} />
-              <button
-                type="submit"
-                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)]"
-              >
-                Elimina
-              </button>
-            </form>
+              <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-semibold text-neutral-950 hover:brightness-110">Modifica</Link>
+              <form action={deleteVehicle}>
+                <input type="hidden" name="id" value={vehicle.id} />
+                <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-400/10">Elimina</button>
+              </form>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-[var(--bg)] text-[var(--text)] px-3 py-1 capitalize text-[var(--muted)]">
-              {vehicle.type}
-            </span>
-            {vehicle.year && (
-              <span className="rounded-full bg-[var(--bg)] text-[var(--text)] px-3 py-1 text-[var(--muted)]">
-                {vehicle.year}
-              </span>
-            )}
-            {vehicle.odometer && (
-              <span className="rounded-full bg-[var(--bg)] text-[var(--text)] px-3 py-1 text-[var(--muted)]">
-                {vehicle.odometer} km
-              </span>
-            )}
-          </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <form action={uploadPhoto} className="flex items-center gap-2">
               <input type="hidden" name="vehicle_id" value={vehicle.id} />
