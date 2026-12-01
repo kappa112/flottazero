@@ -153,7 +153,7 @@ export default async function DashboardPage({
                 <summary className="cursor-pointer list-none rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
                   {user.email}
                 </summary>
-                <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg">
+                <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-[var(--border)] bg-[var(--menu-bg)] p-2 shadow-xl">
                   <Link href="/dashboard/profile" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Profilo</Link>
                   <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Piano</Link>
                   <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm text-[var(--text)] hover:bg-[var(--bg)]">Utenti</Link>

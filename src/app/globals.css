@@ -11,6 +11,7 @@
   --header-muted: #a3a3a3;
   --header-border: rgba(255, 255, 255, 0.15);
   --header-hover: rgba(255, 255, 255, 0.1);
+  --menu-bg: #1a1f26;
   color-scheme: dark;
 }
 
@@ -25,6 +26,7 @@ html.light {
   --header-muted: rgba(255, 255, 255, 0.9);
   --header-border: rgba(255, 255, 255, 0.4);
   --header-hover: rgba(255, 255, 255, 0.22);
+  --menu-bg: #ffffff;
   color-scheme: light;
 }
 
@@ -51,6 +53,7 @@ option {
   --header-muted: #a3a3a3;
   --header-border: rgba(255, 255, 255, 0.15);
   --header-hover: rgba(255, 255, 255, 0.1);
+  --menu-bg: #1a1f26;
   color-scheme: dark;
 }
 
