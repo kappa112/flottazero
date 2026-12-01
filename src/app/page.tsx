@@ -53,18 +53,18 @@ export default function LandingPage() {
           </span>
           <nav className="flex items-center gap-6 text-sm">
             <Link href="/login" className="text-neutral-400 hover:text-white">Accedi</Link>
-            <Link href="/signup" className="rounded-lg bg-white px-4 py-2 font-medium text-neutral-950 hover:bg-neutral-200">Prova gratis</Link>
+            <Link href="/signup" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110">Prova gratis</Link>
           </nav>
         </div>
       </header>
 
       <section className="relative mx-auto max-w-6xl px-6 pb-16 pt-20">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-neutral-300">
+        <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs text-cyan-200">
           <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
           Gestione parco mezzi per piccole flotte
         </span>
 
-        <h1 className="mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
+        <h1 className="mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-7xl">
           Zero scadenze
           <br />
           <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
@@ -77,15 +77,15 @@ export default function LandingPage() {
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">
-          <Link href="/signup" className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 font-semibold text-neutral-950 hover:brightness-110">
+          <Link href="/signup" className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 font-semibold text-neutral-950 shadow-lg shadow-cyan-500/25 hover:brightness-110">
             Inizia gratis
           </Link>
-          <Link href="/login" className="rounded-xl border border-white/15 px-6 py-3 font-medium text-neutral-200 hover:bg-white/5">
+          <Link href="/login" className="rounded-xl border border-cyan-400/40 px-6 py-3 font-medium text-cyan-200 hover:bg-cyan-400/10">
             Ho già un account
           </Link>
         </div>
         <p className="mt-4 text-sm text-neutral-400">Nessuna carta di credito. Primo mezzo inserito in un minuto.</p>
-        <div className="floaty relative mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-3 shadow-2xl shadow-blue-900/30 backdrop-blur">
+        <div className="floaty relative mt-16 rounded-2xl border border-cyan-400/20 bg-white/[0.04] p-3 shadow-2xl shadow-blue-900/30 backdrop-blur">
           <div className="rounded-xl bg-[#0c0e12] p-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-4">
               <div>
@@ -136,7 +136,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-white/[0.02]">
+      <section className="border-y border-cyan-400/15 bg-cyan-400/[0.04]">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 sm:grid-cols-3">
           <div><p className="text-3xl font-bold text-cyan-300">1</p><p className="mt-1 text-sm text-neutral-400">dashboard per tutto il parco</p></div>
           <div><p className="text-3xl font-bold text-cyan-300">30/15/7</p><p className="mt-1 text-sm text-neutral-400">giorni di preavviso sugli avvisi</p></div>
@@ -149,7 +149,7 @@ export default function LandingPage() {
         </h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
           {features.map((f) => (
-            <div key={f.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:border-cyan-400/40 hover:bg-white/[0.05]">
+            <div key={f.title} className="rounded-2xl border border-cyan-400/15 bg-gradient-to-b from-white/[0.06] to-transparent p-6 hover:border-cyan-400/50">
               <h3 className="font-semibold">{f.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400">{f.text}</p>
             </div>
@@ -157,7 +157,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-white/[0.02] py-20">
+      <section className="border-y border-cyan-400/15 bg-cyan-400/[0.04] py-20">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-3xl font-bold tracking-tight">Tre passi e sei operativo</h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-3">
@@ -201,7 +201,7 @@ export default function LandingPage() {
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-600/25 via-indigo-600/10 to-transparent px-8 py-14 text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Quante scadenze stai gestendo a memoria?</h2>
           <p className="mx-auto mt-3 max-w-xl text-neutral-300">Una multa o un mezzo fermo costano più di un anno di abbonamento.</p>
-          <Link href="/signup" className="mt-8 inline-block rounded-xl bg-white px-6 py-3 font-semibold text-neutral-950 hover:bg-neutral-200">Crea il tuo account</Link>
+          <Link href="/signup" className="mt-8 inline-block rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 font-semibold text-neutral-950 shadow-lg shadow-cyan-500/25 hover:brightness-110">Crea il tuo account</Link>
         </div>
       </section>
 

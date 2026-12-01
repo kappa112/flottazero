@@ -124,32 +124,32 @@ export default async function DashboardPage({
   })
 
   return (
-    <main className="min-h-screen bg-neutral-100">
-      <header className="border-b border-neutral-200 bg-white">
+    <main className="min-h-screen bg-[#08090b] text-neutral-100">
+      <header className="border-b border-white/10 bg-[#0c0e12]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-400">FlottaZero</p>
-            <h1 className="font-semibold text-neutral-900">
+            <p className="text-xs uppercase tracking-wide text-cyan-400">FlottaZero</p>
+            <h1 className="font-semibold text-white">
               {membership.companies?.name ?? 'Azienda'}
             </h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/dashboard/plan" className="text-sm text-neutral-600 hover:text-neutral-900">Piano</Link>
+            <Link href="/dashboard/plan" className="text-sm text-neutral-300 hover:text-white">Piano</Link>
             {dueSoon > 0 && (
-              <Link href="/dashboard?filter=prossime" className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold text-orange-700">
+              <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
                 {dueSoon} in scadenza
               </Link>
             )}
             {isAdmin && (
-              <Link href="/dashboard/activity" className="text-sm text-neutral-600 hover:text-neutral-900">
+              <Link href="/dashboard/activity" className="text-sm text-neutral-300 hover:text-white">
                 Registro
               </Link>
             )}
-            <Link href="/dashboard/team" className="text-sm text-neutral-600 hover:text-neutral-900">
+            <Link href="/dashboard/team" className="text-sm text-neutral-300 hover:text-white">
               Utenti
             </Link>
-            <Link href="/dashboard/profile" className="text-sm text-neutral-600 hover:text-neutral-900">{user.email}</Link>
+            <Link href="/dashboard/profile" className="text-sm text-neutral-300 hover:text-white">{user.email}</Link>
             </div>
             <details className="relative sm:hidden">
               <summary aria-label="Apri il menu" className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
@@ -165,7 +165,7 @@ export default async function DashboardPage({
             <form action={signOut}>
               <button
                 type="submit"
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-50"
+                className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-neutral-200 hover:bg-white/10"
               >
                 Esci
               </button>
@@ -176,9 +176,9 @@ export default async function DashboardPage({
 
       <div className="mx-auto max-w-4xl px-6 py-8">
         <div className="grid grid-cols-3 gap-4">
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-neutral-500">Mezzi</p>
-            <p className="mt-1 text-2xl font-bold text-neutral-900">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+            <p className="text-sm text-neutral-400">Mezzi</p>
+            <p className="mt-1 text-2xl font-bold text-white">
               {total}
               {limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}
             </p>
@@ -194,13 +194,13 @@ export default async function DashboardPage({
               {isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}
             </p>
           </div>
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-neutral-500">Scadenze 30 gg</p>
-            <p className="mt-1 text-2xl font-bold text-orange-600">{dueSoon}</p>
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+            <p className="text-sm text-neutral-400">Scadenze 30 gg</p>
+            <p className="mt-1 text-2xl font-bold text-orange-400">{dueSoon}</p>
           </div>
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-neutral-500">Spese mese</p>
-            <p className="mt-1 text-2xl font-bold text-neutral-900">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+            <p className="text-sm text-neutral-400">Spese mese</p>
+            <p className="mt-1 text-2xl font-bold text-white">
               {monthExpenses.toFixed(2)} EUR
             </p>
           </div>
@@ -212,12 +212,12 @@ export default async function DashboardPage({
             type="search"
             defaultValue={q}
             placeholder="Cerca targa, marca o modello"
-            className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-blue-500"
+            className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-neutral-100 outline-none focus:border-cyan-400"
           />
           <select
             name="filter"
             defaultValue={filter}
-            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900"
+            className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-neutral-100"
           >
             <option value="tutte">Tutte le scadenze</option>
             <option value="scadute">Solo scadute</option>
@@ -226,39 +226,39 @@ export default async function DashboardPage({
           </select>
           <button
             type="submit"
-            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
+            className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/10"
           >
             Filtra
           </button>
           <Link
             href="/dashboard/vehicles/new"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:brightness-110"
           >
             Aggiungi veicolo
           </Link>
-          <a href="/api/export?type=vehicles" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50">
+          <a href="/api/export?type=vehicles" className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/10">
             CSV mezzi
           </a>
-          <a href="/api/export?type=expenses" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50">
+          <a href="/api/export?type=expenses" className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/10">
             CSV spese
           </a>
         </form>
 
         {limit !== null && total >= limit && (
-          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
             Hai raggiunto il limite di {limit} mezzi del piano {plan}.{' '}
             <Link href="/dashboard/plan" className="font-medium underline">Cambia piano</Link>
           </p>
         )}
 
         {expired > 0 && (
-          <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
             {expired} {expired === 1 ? 'mezzo ha' : 'mezzi hanno'} scadenze superate.
           </p>
         )}
 
         {vehicles.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-10 text-center">
             <p className="text-neutral-500">
               {allVehicles.length === 0
                 ? isAdmin
@@ -286,14 +286,14 @@ export default async function DashboardPage({
                 <li key={v.id}>
                   <Link
                     href={'/dashboard/vehicles/' + v.id}
-                    className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm hover:bg-neutral-50"
+                    className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 hover:bg-white/[0.07]"
                   >
                     <span
                       className={'h-3 w-3 shrink-0 rounded-full ' + (days === null ? 'bg-neutral-300' : dotClass(days))}
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold tracking-wide text-neutral-900">{v.plate}</p>
-                      <p className="truncate text-sm text-neutral-500">
+                      <p className="truncate text-sm text-neutral-400">
                         {[v.make, v.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
                         {assignee ? ' - ' + assignee : ''}
                       </p>
@@ -301,7 +301,7 @@ export default async function DashboardPage({
                     <div className="text-right text-sm">
                       {nd ? (
                         <>
-                          <p className="capitalize text-neutral-700">{nd.kind}</p>
+                          <p className="capitalize text-neutral-300">{nd.kind}</p>
                           <p className="text-neutral-500">
                             {days! < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' gg'}
                           </p>
