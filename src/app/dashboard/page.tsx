@@ -136,10 +136,10 @@ export default async function DashboardPage({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <img src="/icon-192.png" alt="FlottaZero" width={34} height={34} className="rounded-lg" />
+              <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
               <div>
-                <p className="text-sm font-bold leading-tight tracking-tight text-[var(--header-text)]">FlottaZero</p>
-                <p className="text-xs text-[var(--header-muted)]">{membership.companies?.name ?? 'Azienda'}</p>
+                <p className="text-lg font-bold leading-tight tracking-tight text-[var(--header-text)]">FlottaZero</p>
+                <p className="text-xs font-medium text-[var(--header-muted)]">{membership.companies?.name ?? 'Azienda'}</p>
               </div>
             </div>
           </div>
