@@ -152,7 +152,7 @@ export default async function DashboardPage({
             <Link href="/dashboard/profile" className="text-sm text-neutral-600 hover:text-neutral-900">{user.email}</Link>
             </div>
             <details className="relative sm:hidden">
-              <summary className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
+              <summary aria-label="Apri il menu" className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
                 Menu
               </summary>
               <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg">

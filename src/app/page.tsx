@@ -84,12 +84,12 @@ export default function LandingPage() {
             Ho già un account
           </Link>
         </div>
-        <p className="mt-4 text-sm text-neutral-500">Nessuna carta di credito. Primo mezzo inserito in un minuto.</p>
+        <p className="mt-4 text-sm text-neutral-400">Nessuna carta di credito. Primo mezzo inserito in un minuto.</p>
         <div className="floaty relative mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-3 shadow-2xl shadow-blue-900/30 backdrop-blur">
           <div className="rounded-xl bg-[#0c0e12] p-5">
             <div className="flex items-center justify-between border-b border-white/5 pb-4">
               <div>
-                <p className="text-xs uppercase tracking-wide text-neutral-500">Parco mezzi</p>
+                <p className="text-xs uppercase tracking-wide text-neutral-400">Parco mezzi</p>
                 <p className="text-sm font-semibold">Trasporti Rossi Srl</p>
               </div>
               <div className="flex gap-2">
@@ -102,33 +102,33 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
                 <div className="flex-1">
                   <p className="text-sm font-semibold tracking-wide">GA 412 KP</p>
-                  <p className="text-xs text-neutral-500">Iveco Daily</p>
+                  <p className="text-xs text-neutral-400">Iveco Daily</p>
                 </div>
                 <div className="text-right text-xs">
                   <p className="text-neutral-300">Assicurazione</p>
-                  <p className="text-neutral-500">tra 4 gg</p>
+                  <p className="text-neutral-400">tra 4 gg</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
                 <div className="flex-1">
                   <p className="text-sm font-semibold tracking-wide">FJ 903 RB</p>
-                  <p className="text-xs text-neutral-500">Fiat Ducato</p>
+                  <p className="text-xs text-neutral-400">Fiat Ducato</p>
                 </div>
                 <div className="text-right text-xs">
                   <p className="text-neutral-300">Revisione</p>
-                  <p className="text-neutral-500">tra 21 gg</p>
+                  <p className="text-neutral-400">tra 21 gg</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
                 <div className="flex-1">
                   <p className="text-sm font-semibold tracking-wide">GH 118 ZT</p>
-                  <p className="text-xs text-neutral-500">Ford Transit</p>
+                  <p className="text-xs text-neutral-400">Ford Transit</p>
                 </div>
                 <div className="text-right text-xs">
                   <p className="text-neutral-300">Tagliando</p>
-                  <p className="text-neutral-500">tra 64 gg</p>
+                  <p className="text-neutral-400">tra 64 gg</p>
                 </div>
               </div>
             </div>
@@ -182,8 +182,8 @@ export default function LandingPage() {
                 <span className="absolute -top-3 left-6 rounded-full bg-cyan-400 px-2.5 py-0.5 text-xs font-semibold text-neutral-950">Più scelto</span>
               )}
               <p className="text-sm font-medium text-neutral-400">{p.name}</p>
-              <p className="mt-2 text-4xl font-bold">{p.price}<span className="text-base font-normal text-neutral-500"> EUR/mese</span></p>
-              <p className="text-xs text-neutral-500">{p.note}</p>
+              <p className="mt-2 text-4xl font-bold">{p.price}<span className="text-base font-normal text-neutral-400"> EUR/mese</span></p>
+              <p className="text-xs text-neutral-400">{p.note}</p>
               <ul className="mt-5 space-y-2 text-sm text-neutral-300">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-2"><span className="text-cyan-400">+</span>{f}</li>
@@ -206,7 +206,7 @@ export default function LandingPage() {
       </section>
 
       <footer className="border-t border-white/10 py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-sm text-neutral-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-sm text-neutral-400">
           <span>FlottaZero</span>
           <div className="flex gap-6">
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
