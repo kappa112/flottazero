@@ -48,7 +48,7 @@ export default async function ActivityPage() {
             Nessuna attività registrata.
           </p>
         ) : (
-          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl bg-[var(--surface)] shadow-sm">
+          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
             {entries.map((e) => (
               <li key={e.id} className="flex items-start justify-between gap-4 px-4 py-3">
                 <div>

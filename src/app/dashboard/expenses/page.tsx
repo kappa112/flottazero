@@ -88,11 +88,11 @@ export default async function ExpensesPage({
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl bg-[var(--surface)] p-5 shadow-sm">
+          <div className="border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-5 shadow-sm">
             <p className="text-sm text-[var(--muted)]">Totale mese</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(monthTotal)}</p>
           </div>
-          <div className="rounded-xl bg-[var(--surface)] p-5 shadow-sm">
+          <div className="border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-5 shadow-sm">
             <p className="text-sm text-[var(--muted)]">Totale anno {y}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(yearTotal)}</p>
           </div>
@@ -132,7 +132,7 @@ export default async function ExpensesPage({
             {rowsError ? rowsError.message : 'Nessuna spesa registrata in questo mese.'}
           </p>
         ) : (
-          <div className="mt-6 overflow-hidden rounded-xl bg-[var(--surface)] shadow-sm">
+          <div className="mt-6 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
             <table className="w-full text-sm">
               <thead className="bg-[var(--surface)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
                 <tr>

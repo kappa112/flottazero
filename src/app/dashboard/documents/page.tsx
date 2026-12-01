@@ -56,7 +56,7 @@ export default async function DocumentsPage({
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold">Documenti</h1>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">Documenti</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isAdmin ? 'Tutti i documenti del parco mezzi.' : 'I documenti dei mezzi assegnati a te.'}
         </p>
@@ -102,7 +102,7 @@ export default async function DocumentsPage({
             {term || vehicle ? 'Nessun documento corrisponde al filtro.' : 'Nessun documento caricato.'}
           </p>
         ) : (
-          <ul className="mt-6 divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <ul className="mt-6 divide-y divide-[var(--border)] overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             {withUrl.map((d) => (
               <li key={d.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">

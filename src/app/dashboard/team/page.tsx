@@ -26,7 +26,7 @@ export default async function TeamPage({
           &larr; Torna alla dashboard
         </Link>
 
-        <div className="mt-4 rounded-xl bg-[var(--surface)] p-8 shadow">
+        <div className="mt-4 border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-8 shadow">
           <h1 className="text-xl font-bold text-[var(--text)]">Utenti dell&apos;azienda</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Le persone aggiunte possono aggiornare i mezzi loro assegnati.

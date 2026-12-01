@@ -28,19 +28,12 @@ export default async function PlanPage() {
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-[var(--text)]">Piano</h1>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">Piano</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isOwner
             ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
             : 'Solo il titolare dell’azienda può cambiare piano.'}
         </p>
-
-        {data?.cancel_at_period_end && data?.current_period_end && (
-          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            Abbonamento disdetto: resta attivo fino al{' '}
-            {new Date(data.current_period_end).toLocaleDateString('it-IT')}, poi torna al piano Privato.
-          </p>
-        )}
 
         {data?.cancel_at_period_end && data?.current_period_end && (
           <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
@@ -66,7 +59,7 @@ export default async function PlanPage() {
             return (
               <div
                 key={p.id}
-                className={'rounded-xl border p-5 ' + (active ? 'border-blue-600 bg-[var(--surface)] shadow' : 'border-[var(--border)] bg-[var(--surface)]')}
+                className={'rounded-xl border border-t-2 border-t-cyan-400/70 p-5 ' + (active ? 'border-blue-600 bg-[var(--surface)] shadow' : 'border-[var(--border)] bg-[var(--surface)]')}
               >
                 <p className="text-sm font-medium text-[var(--muted)]">{p.name}</p>
                 <p className="mt-2 text-3xl font-bold text-[var(--text)]">
