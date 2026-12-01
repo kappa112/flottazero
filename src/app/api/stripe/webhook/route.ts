@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     const periodEnd = (sub as unknown as { current_period_end?: number }).current_period_end
 
     if (companyId) {
-      const update: Record<string, unknown> = { subscription_status: sub.status }
+      const update: Record<string, unknown> = { subscription_status: sub.status, cancel_at_period_end: sub.cancel_at_period_end }
       if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString()
       if (['canceled', 'unpaid', 'incomplete_expired'].includes(sub.status)) update.plan = 'privato'
 

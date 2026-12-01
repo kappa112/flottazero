@@ -13,7 +13,7 @@ export default async function PlanPage() {
 
   const { data } = await supabase
     .from('companies')
-    .select('plan, created_by, stripe_customer_id, subscription_status')
+    .select('plan, created_by, stripe_customer_id, subscription_status, cancel_at_period_end, current_period_end')
     .eq('id', membership.company_id)
     .single()
 
@@ -33,6 +33,13 @@ export default async function PlanPage() {
             ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
             : 'Solo il titolare dell’azienda può cambiare piano.'}
         </p>
+
+        {data?.cancel_at_period_end && data?.current_period_end && (
+          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            Abbonamento disdetto: resta attivo fino al{' '}
+            {new Date(data.current_period_end).toLocaleDateString('it-IT')}, poi torna al piano Privato.
+          </p>
+        )}
 
         {data?.stripe_customer_id && (
           <form action={openPortal} className="mt-4">
