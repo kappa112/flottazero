@@ -143,6 +143,8 @@ export default async function DashboardPage({
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden items-center gap-4 sm:flex">
             <Link href="/dashboard/plan" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Piano</Link>
+            <Link href="/dashboard/expenses" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Spese</Link>
+            <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
             {dueSoon > 0 && (
               <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
                 {dueSoon} in scadenza
@@ -166,7 +168,7 @@ export default async function DashboardPage({
               <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg">
                 <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Piano</Link>
                 <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Spese</Link>
-            <Link href="/dashboard/documents" className="text-sm text-[var(--header-muted)] hover:text-[var(--header-text)]">Documenti</Link>
+                <Link href="/dashboard/documents" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Documenti</Link>
                 <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Utenti</Link>
                 <Link href="/dashboard/profile" className="block truncate rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">{user.email}</Link>
               </div>
