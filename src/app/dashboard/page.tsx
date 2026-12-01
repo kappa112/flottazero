@@ -2,8 +2,9 @@ import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { signOut } from '@/app/login/actions'
 import ThemeToggle from '@/components/theme-toggle'
+import { completeDeadline } from '@/app/dashboard/vehicles/[id]/actions'
 
-type Deadline = { kind: string; due_date: string; status: string }
+type Deadline = { id: string; kind: string; due_date: string; status: string }
 
 type Vehicle = {
   id: string
@@ -64,7 +65,7 @@ export default async function DashboardPage({
 
   let query = supabase
     .from('vehicles')
-    .select('id, plate, make, model, type, assigned_to, deadlines(kind, due_date, status)')
+    .select('id, plate, make, model, type, assigned_to, deadlines(id, kind, due_date, status)')
     .eq('company_id', companyId)
     .order('plate')
 
@@ -103,6 +104,11 @@ export default async function DashboardPage({
     const nd = nextDeadline(v)
     return nd ? daysUntil(nd.due_date) < 0 : false
   }).length
+
+  const urgent = allVehicles
+    .flatMap((v) => v.deadlines.filter((d) => d.status === 'attiva').map((d) => ({ ...d, vehicle: v })))
+    .filter((d) => daysUntil(d.due_date) <= 7)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date))
 
   const term = q.trim().toLowerCase()
 
@@ -208,6 +214,40 @@ export default async function DashboardPage({
           </div>
         </div>
 
+        {urgent.length > 0 && (
+          <section className="mt-6 rounded-xl border-2 border-red-400/50 bg-red-400/10 p-4">
+            <h2 className="text-sm font-semibold text-red-200">
+              Promemoria ({urgent.length})
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {urgent.slice(0, 5).map((u) => {
+                const d = daysUntil(u.due_date)
+                return (
+                  <li key={u.id} className="flex items-center gap-3 rounded-lg bg-[var(--surface)] p-2.5">
+                    <span className="flex-1 text-sm">
+                      <span className="font-semibold">{u.vehicle.plate}</span>{' '}
+                      <span className="capitalize">{u.kind}</span>{' '}
+                      <span className="text-[var(--muted)]">
+                        {d < 0 ? 'scaduta' : d === 0 ? 'oggi' : 'tra ' + d + ' gg'}
+                      </span>
+                    </span>
+                    <form action={completeDeadline}>
+                      <input type="hidden" name="id" value={u.id} />
+                      <input type="hidden" name="vehicle_id" value={u.vehicle.id} />
+                      <input type="hidden" name="back" value="/dashboard" />
+                      <button
+                        type="submit"
+                        className="rounded border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--surface)]"
+                      >
+                        Fatto
+                      </button>
+                    </form>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
         <form method="get" className="mt-8 flex flex-wrap items-center gap-3">
           <input
             name="q"

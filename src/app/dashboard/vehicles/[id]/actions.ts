@@ -34,10 +34,16 @@ export async function completeDeadline(formData: FormData) {
   const vehicleId = String(formData.get('vehicle_id') ?? '')
   const id = String(formData.get('id') ?? '')
 
+  const back = String(formData.get('back') ?? '')
+
   await supabase.from('deadlines').update({ status: 'completata' }).eq('id', id)
   await logActivity(supabase, membership.company_id, user.id, 'scadenza', 'Scadenza segnata come completata')
 
   revalidatePath('/dashboard/vehicles/' + vehicleId)
+  if (back) {
+    revalidatePath(back)
+    redirect(back)
+  }
   redirect('/dashboard/vehicles/' + vehicleId)
 }
 
