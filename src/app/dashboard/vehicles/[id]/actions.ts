@@ -86,6 +86,7 @@ export async function uploadDocument(formData: FormData) {
   if (!ALLOWED.includes(ext)) {
     redirect('/dashboard/vehicles/' + vehicleId + '?error=' + encodeURIComponent('Formato non ammesso: usa PDF, JPG, PNG, WEBP o HEIC'))
   }
+
   const path = membership.company_id + '/' + vehicleId + '/' + crypto.randomUUID() + '.' + ext
 
   const { error: uploadError } = await supabase.storage
@@ -128,6 +129,10 @@ export async function deleteDocument(formData: FormData) {
 export async function deleteVehicle(formData: FormData) {
   const { supabase } = await requireCompany()
   const id = String(formData.get('id') ?? '')
+
+  const { data: docs } = await supabase.from('documents').select('file_path').eq('vehicle_id', id)
+  const paths = (docs ?? []).map((d) => d.file_path)
+  if (paths.length > 0) await supabase.storage.from('documenti').remove(paths)
 
   await supabase.from('vehicles').delete().eq('id', id)
 
