@@ -48,8 +48,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-[var(--header-border)] backdrop-blur" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
-            <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
-            FlottaZero
+            <img src="/icon-192.png" alt="" width={44} height={44} className="rounded-xl" />
+            <span className="text-xl font-bold tracking-tight">FlottaZero</span>
           </span>
           <nav className="flex items-center gap-3 text-sm">
             <Link href="/login" className="text-[var(--header-muted)] hover:text-[var(--header-text)]">Accedi</Link>
