@@ -5,10 +5,12 @@ export async function logActivity(
   entity: string,
   detail: string
 ) {
-  await supabase.from('activity_log').insert({
+  const { error } = await supabase.from('activity_log').insert({
     company_id: companyId,
     user_id: userId,
     entity,
     detail,
   })
+
+  if (error) console.error('activity_log:', error.message)
 }
