@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 body {
   background: #f5f5f5;
@@ -6,5 +6,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
-
+:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
