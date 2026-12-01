@@ -45,6 +45,12 @@ export default async function VehiclePage({
   const { data: vehicle } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle()
   if (!vehicle) notFound()
 
+  const { data: membersData } = await supabase.rpc('list_company_members', {
+    p_company_id: vehicle.company_id,
+  })
+  const members = (membersData ?? []) as { user_id: string; full_name: string | null; email: string | null }[]
+  const driver = members.find((m) => m.user_id === vehicle.assigned_to)
+
   const photoUrl = vehicle.photo_path
     ? (await supabase.storage.from('documenti').createSignedUrl(vehicle.photo_path, 3600)).data?.signedUrl ?? null
     : null
