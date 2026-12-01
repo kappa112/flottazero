@@ -11,6 +11,7 @@ import {
   uploadPhoto,
   deletePhoto,
 } from './actions'
+import DocUpload from '@/components/doc-upload'
 import PhotoUpload from '@/components/photo-upload'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
@@ -246,36 +247,7 @@ export default async function VehiclePage({
             </ul>
           )}
 
-          <form action={uploadDocument} className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
-            <input type="hidden" name="vehicle_id" value={vehicle.id} />
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-[var(--muted)]">Tipo</label>
-                <select name="kind" defaultValue="assicurazione" className={inputClass}>
-                  <option value="assicurazione">Assicurazione</option>
-                  <option value="libretto">Libretto</option>
-                  <option value="revisione">Revisione</option>
-                  <option value="fattura">Fattura</option>
-                  <option value="altro">Altro</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-[var(--muted)]">File (PDF o foto, max 10 MB)</label>
-                <input
-                  name="file"
-                  type="file"
-                  accept="application/pdf,image/*"
-                  className="mt-1 w-full text-xs text-[var(--muted)]"
-                />
-              </div>
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)]"
-            >
-              Carica documento
-            </button>
-          </form>
+          <DocUpload vehicleId={vehicle.id} />
         </section>
 
         <section className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
