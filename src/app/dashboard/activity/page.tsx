@@ -40,7 +40,7 @@ export default async function ActivityPage() {
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-cyan-500">Registro attività</h1>
+        <h1 className="mt-4 text-xl font-bold">Registro attività</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">Ultime 200 operazioni dell&apos;azienda.</p>
 
         {entries.length === 0 ? (

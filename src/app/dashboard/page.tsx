@@ -168,10 +168,10 @@ export default async function DashboardPage({
                     <Link href="/dashboard/profile" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Profilo</Link>
                     <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Piano e abbonamento</Link>
                     <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Utenti</Link>
-                    <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm text-cyan-500 hover:bg-[var(--bg)]">Spese</Link>
+                    <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Spese</Link>
                     <Link href="/dashboard/documents" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Documenti</Link>
                     {isAdmin && (
-                      <Link href="/dashboard/activity" className="block rounded px-3 py-2 text-sm text-cyan-500 hover:bg-[var(--bg)]">Registro attività</Link>
+                      <Link href="/dashboard/activity" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Registro attività</Link>
                     )}
                   </div>
                   <div className="border-t border-[var(--border)] p-2">
