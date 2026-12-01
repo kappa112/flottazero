@@ -62,12 +62,12 @@ option {
   outline-offset: 2px;
 }
 /* Effetto coerente sui pulsanti */
-button:not([class*="from-cyan"]),
+button:not([class*="from-cyan"]):not(.menu-exit),
 a[class*="border"][class*="px-"] {
   border-radius: 9999px;
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
-button:not([class*="from-cyan"]):not([class*="border-red"]):hover,
+button:not([class*="from-cyan"]):not([class*="border-red"]):not(.menu-exit):hover,
 a[class*="border"][class*="px-"]:hover {
   border-color: rgba(34, 211, 238, 0.6);
   background-color: rgba(34, 211, 238, 0.1);
