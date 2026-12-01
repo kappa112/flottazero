@@ -9,40 +9,49 @@ export default async function ForgotPage({
   const { error, sent } = await searchParams
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text)] p-6">
-      <div className="w-full max-w-sm rounded-xl bg-[var(--surface)] p-8 shadow">
-        <h1 className="text-2xl font-bold text-[var(--text)]">Password dimenticata</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Ti mandiamo un link per impostarne una nuova
-        </p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--bg)] p-6 text-[var(--text)]">
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-cyan-500/20 blur-[120px]" />
 
-        {error && <p className="mt-4 rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
-        {sent && (
-          <p className="mt-4 rounded-lg bg-green-400/10 p-3 text-sm text-green-200">
-            Se l'indirizzo esiste, il link è in viaggio. Controlla anche lo spam.
-          </p>
-        )}
+      <div className="relative w-full max-w-sm">
+        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
+          <img src="/icon-192.png" alt="" width={40} height={40} className="rounded-xl" />
+          <span className="text-lg font-bold tracking-tight">FlottaZero</span>
+        </Link>
 
-        <form action={sendReset} className="mt-6 space-y-4">
-          <div>
-            <label className="text-sm font-medium text-[var(--muted)]">Email</label>
-            <input
-              name="email"
-              type="email"
-              required
-              className="mt-1 w-full rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--text)] outline-none focus:border-blue-500"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110"
-          >
-            Invia link
-          </button>
-        </form>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-2xl shadow-black/20">
+          <h1 className="text-xl font-bold">Password dimenticata</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">Ti mandiamo un link per impostarne una nuova</p>
+
+          {error && (
+            <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
+          )}
+          {sent && (
+            <p className="mt-4 rounded-lg border border-green-400/30 bg-green-400/10 p-3 text-sm text-green-200">
+              Se l'indirizzo esiste, il link è in viaggio. Controlla anche lo spam.
+            </p>
+          )}
+
+          <form action={sendReset} className="mt-6 space-y-4">
+            <div>
+              <label className="text-sm font-medium">Email</label>
+              <input
+                name="email"
+                type="email"
+                required
+                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 font-semibold text-neutral-950 shadow-lg shadow-cyan-500/20 hover:brightness-110"
+            >
+              Invia link
+            </button>
+          </form>
+        </div>
 
         <p className="mt-6 text-center text-sm text-[var(--muted)]">
-          <Link href="/login" className="font-medium text-blue-600">
+          <Link href="/login" className="font-medium text-cyan-500">
             Torna al login
           </Link>
         </p>
