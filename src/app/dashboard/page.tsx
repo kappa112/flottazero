@@ -52,8 +52,8 @@ export default async function DashboardPage({
     .eq('id', companyId)
     .single()
   const plan = (planData?.plan as string) ?? 'privato'
-  const limits: Record<string, number | null> = { privato: 3, azienda: 20, pro: null }
-  const limit = limits[plan] ?? 3
+  const limits: Record<string, number> = { privato: 3, azienda: 20 }
+  const limit = plan === 'pro' ? null : limits[plan] ?? 3
 
   const { count: companyTotal } = await supabase
     .from('vehicles')
