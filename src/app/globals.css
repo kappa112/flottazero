@@ -40,6 +40,20 @@ option {
   color: var(--text);
 }
 
+.landing-dark {
+  --bg: #12161c;
+  --surface: rgba(255, 255, 255, 0.06);
+  --text: #f5f5f5;
+  --muted: #a3a3a3;
+  --border: rgba(255, 255, 255, 0.15);
+  --header-bg: rgba(255, 255, 255, 0.06);
+  --header-text: #f5f5f5;
+  --header-muted: #a3a3a3;
+  --header-border: rgba(255, 255, 255, 0.15);
+  --header-hover: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
+
 :focus-visible {
   outline: 2px solid #22d3ee;
   outline-offset: 2px;

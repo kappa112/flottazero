@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import ThemeToggle from '@/components/theme-toggle'
 
 const features = [
   {
@@ -34,7 +33,7 @@ const plans = [
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <main className="landing-dark min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <style>{`
         @keyframes glow { 0%,100% { opacity: .35 } 50% { opacity: .7 } }
         @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
