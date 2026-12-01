@@ -141,7 +141,11 @@ export default async function DashboardPage({
                 {dueSoon} in scadenza
               </Link>
             )}
-            <Link href="/dashboard/expenses" className="text-sm text-neutral-600 hover:text-neutral-900">Spese</Link>
+            {isAdmin && (
+              <Link href="/dashboard/activity" className="text-sm text-neutral-600 hover:text-neutral-900">
+                Registro
+              </Link>
+            )}
             <Link href="/dashboard/team" className="text-sm text-neutral-600 hover:text-neutral-900">
               Utenti
             </Link>

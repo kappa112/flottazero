@@ -2,9 +2,10 @@
 
 import { redirect } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
+import { logActivity } from '@/utils/activity'
 
 export async function createVehicle(formData: FormData) {
-  const { supabase, membership } = await requireCompany()
+  const { supabase, user, membership } = await requireCompany()
 
   const plate = String(formData.get('plate') ?? '').trim().toUpperCase()
   if (!plate) {
@@ -30,6 +31,8 @@ export async function createVehicle(formData: FormData) {
       : error.message
     redirect('/dashboard/vehicles/new?error=' + encodeURIComponent(msg))
   }
+
+  await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Creato veicolo ' + plate)
 
   redirect('/dashboard')
 }
