@@ -1,0 +1,104 @@
+import Link from 'next/link'
+import { requireCompany } from '@/utils/context'
+import { deleteDocument } from '@/app/dashboard/vehicles/[id]/actions'
+
+type Doc = {
+  id: string
+  kind: string
+  file_name: string | null
+  file_path: string
+  created_at: string
+  vehicles: { id: string; plate: string } | null
+}
+
+export default async function DocumentsPage() {
+  const { supabase, user, membership } = await requireCompany()
+  const isAdmin = membership.role === 'admin'
+
+  let q = supabase
+    .from('documents')
+    .select('id, kind, file_name, file_path, created_at, vehicles!inner(id, plate, company_id, assigned_to)')
+    .eq('vehicles.company_id', membership.company_id)
+    .order('created_at', { ascending: false })
+
+  if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
+
+  const { data, error } = await q
+  const docs = (data ?? []) as unknown as Doc[]
+
+  const withUrl = await Promise.all(
+    docs.map(async (d) => {
+      const { data: signed } = await supabase.storage.from('documenti').createSignedUrl(d.file_path, 3600)
+      return { ...d, url: signed?.signedUrl ?? null }
+    })
+  )
+
+  return (
+    <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text)]">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/dashboard" className="text-sm text-[var(--muted)]">
+          &larr; Torna alla dashboard
+        </Link>
+
+        <h1 className="mt-4 text-xl font-bold">Documenti</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {isAdmin ? 'Tutti i documenti del parco mezzi.' : 'I documenti dei mezzi assegnati a te.'}
+        </p>
+
+        {error && (
+          <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
+            {error.message}
+          </p>
+        )}
+
+        {withUrl.length === 0 ? (
+          <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
+            Nessun documento caricato.
+          </p>
+        ) : (
+          <ul className="mt-6 divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            {withUrl.map((d) => (
+              <li key={d.id} className="flex items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{d.file_name ?? 'Documento'}</p>
+                  <p className="text-xs text-[var(--muted)]">
+                    <span className="capitalize">{d.kind}</span>
+                    {d.vehicles ? (
+                      <>
+                        {' - '}
+                        <Link href={'/dashboard/vehicles/' + d.vehicles.id} className="underline">
+                          {d.vehicles.plate}
+                        </Link>
+                      </>
+                    ) : null}
+                    {' - '}
+                    {new Date(d.created_at).toLocaleDateString('it-IT')}
+                  </p>
+                </div>
+                {d.url && (
+                  <a
+                    href={d.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded border border-[var(--border)] px-2 py-1 text-xs"
+                  >
+                    Apri
+                  </a>
+                )}
+                <form action={deleteDocument}>
+                  <input type="hidden" name="id" value={d.id} />
+                  <input type="hidden" name="path" value={d.file_path} />
+                  <input type="hidden" name="vehicle_id" value={d.vehicles?.id ?? ''} />
+                  <input type="hidden" name="back" value="/dashboard/documents" />
+                  <button type="submit" className="text-xs text-[var(--muted)] hover:text-red-500">
+                    Elimina
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </main>
+  )
+}
