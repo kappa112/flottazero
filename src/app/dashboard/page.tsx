@@ -124,8 +124,8 @@ export default async function DashboardPage({
   })
 
   return (
-    <main className="min-h-screen bg-[#08090b] text-neutral-100">
-      <header className="border-b border-white/10 bg-[#0c0e12]">
+    <main className="min-h-screen bg-[#12161c] text-neutral-100">
+      <header className="border-b border-white/10 bg-[#171c23]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-cyan-400">FlottaZero</p>
@@ -176,8 +176,8 @@ export default async function DashboardPage({
 
       <div className="mx-auto max-w-4xl px-6 py-8">
         <div className="grid grid-cols-3 gap-4">
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <p className="text-sm text-neutral-400">Mezzi</p>
+          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
+            <p className="text-sm text-neutral-300">Mezzi</p>
             <p className="mt-1 text-2xl font-bold text-white">
               {total}
               {limit ? <span className="text-base font-normal text-neutral-400"> / {limit}</span> : null}
@@ -190,16 +190,16 @@ export default async function DashboardPage({
                 />
               </div>
             ) : null}
-            <p className="mt-2 text-xs text-neutral-400">
+            <p className="mt-2 text-xs text-neutral-300">
               {isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}
             </p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <p className="text-sm text-neutral-400">Scadenze 30 gg</p>
+          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
+            <p className="text-sm text-neutral-300">Scadenze 30 gg</p>
             <p className="mt-1 text-2xl font-bold text-orange-400">{dueSoon}</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            <p className="text-sm text-neutral-400">Spese mese</p>
+          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-5">
+            <p className="text-sm text-neutral-300">Spese mese</p>
             <p className="mt-1 text-2xl font-bold text-white">
               {monthExpenses.toFixed(2)} EUR
             </p>
@@ -286,14 +286,14 @@ export default async function DashboardPage({
                 <li key={v.id}>
                   <Link
                     href={'/dashboard/vehicles/' + v.id}
-                    className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 hover:bg-white/[0.07]"
+                    className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.06] p-4 hover:bg-white/[0.07]"
                   >
                     <span
                       className={'h-3 w-3 shrink-0 rounded-full ' + (days === null ? 'bg-neutral-300' : dotClass(days))}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold tracking-wide text-neutral-900">{v.plate}</p>
-                      <p className="truncate text-sm text-neutral-400">
+                      <p className="font-semibold tracking-wide text-white">{v.plate}</p>
+                      <p className="truncate text-sm text-neutral-300">
                         {[v.make, v.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
                         {assignee ? ' - ' + assignee : ''}
                       </p>
