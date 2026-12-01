@@ -82,7 +82,7 @@ export default async function ExpensesPage({
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold">Spese</h1>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">Spese</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isAdmin ? 'Tutte le spese del parco mezzi.' : 'Le spese dei mezzi assegnati a te.'}
         </p>
