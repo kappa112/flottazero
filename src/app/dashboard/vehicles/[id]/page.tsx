@@ -149,8 +149,8 @@ export default async function VehiclePage({
           </div>
         </div>
 
-        <section className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
-          <h2 className="font-semibold text-[var(--text)]">Scadenze</h2>
+        <section className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
+          <h2 className="font-semibold text-cyan-500">Scadenze</h2>
 
           {active.length === 0 ? (
             <p className="mt-2 text-sm text-[var(--muted)]">Nessuna scadenza attiva.</p>
@@ -211,8 +211,8 @@ export default async function VehiclePage({
           </form>
         </section>
 
-        <section className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
-          <h2 className="font-semibold text-[var(--text)]">Documenti</h2>
+        <section className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
+          <h2 className="font-semibold text-cyan-500">Documenti</h2>
 
           {documents.length === 0 ? (
             <p className="mt-2 text-sm text-[var(--muted)]">Nessun documento caricato.</p>
@@ -250,9 +250,9 @@ export default async function VehiclePage({
           <DocUpload vehicleId={vehicle.id} />
         </section>
 
-        <section className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
+        <section className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-[var(--text)]">Manutenzioni e spese</h2>
+            <h2 className="font-semibold text-cyan-500">Manutenzioni e spese</h2>
             <p className="text-sm text-[var(--muted)]">
               Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR</span>
             </p>
