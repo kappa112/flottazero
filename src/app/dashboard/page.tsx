@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { signOut } from '@/app/login/actions'
 import ThemeToggle from '@/components/theme-toggle'
@@ -132,7 +132,15 @@ export default async function DashboardPage({
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="border-b border-[var(--header-border)]" style={{ background: "var(--header-bg)" }}>
+      <header className="relative border-b border-[var(--header-border)]" style={{ background: "var(--header-bg)" }}>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-cyan-400/35 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-cyan-400 shadow-[0_0_14px_2px_rgba(34,211,238,0.7)]"
+        />
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <div className="flex items-center gap-2.5">
