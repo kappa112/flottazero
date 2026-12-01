@@ -22,14 +22,14 @@ export default async function PlanPage() {
   const subscribed = data?.subscription_status === 'active' || data?.subscription_status === 'trialing'
 
   return (
-    <main className="min-h-screen bg-neutral-100 p-6">
+    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
       <div className="mx-auto max-w-4xl">
-        <Link href="/dashboard" className="text-sm text-neutral-500">
+        <Link href="/dashboard" className="text-sm text-neutral-400">
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-neutral-900">Piano</h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <h1 className="mt-4 text-xl font-bold text-white">Piano</h1>
+        <p className="mt-1 text-sm text-neutral-400">
           {isOwner
             ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
             : 'Solo il titolare dell’azienda può cambiare piano.'}
@@ -53,7 +53,7 @@ export default async function PlanPage() {
           <form action={openPortal} className="mt-4">
             <button
               type="submit"
-              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
+              className="rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-neutral-200 hover:bg-white/[0.06]"
             >
               Gestisci abbonamento
             </button>
@@ -66,15 +66,15 @@ export default async function PlanPage() {
             return (
               <div
                 key={p.id}
-                className={'rounded-xl border p-5 ' + (active ? 'border-blue-600 bg-white shadow' : 'border-neutral-200 bg-white')}
+                className={'rounded-xl border p-5 ' + (active ? 'border-blue-600 bg-white/[0.06] shadow' : 'border-white/10 bg-white/[0.06]')}
               >
-                <p className="text-sm font-medium text-neutral-500">{p.name}</p>
-                <p className="mt-2 text-3xl font-bold text-neutral-900">
+                <p className="text-sm font-medium text-neutral-400">{p.name}</p>
+                <p className="mt-2 text-3xl font-bold text-white">
                   {p.price}
                   <span className="text-sm font-normal text-neutral-400"> EUR/mese</span>
                 </p>
-                <p className="text-xs text-neutral-500">{p.limit}</p>
-                <ul className="mt-4 space-y-1 text-sm text-neutral-700">
+                <p className="text-xs text-neutral-400">{p.limit}</p>
+                <ul className="mt-4 space-y-1 text-sm text-neutral-300">
                   {p.features.map((f) => (
                     <li key={f}>+ {f}</li>
                   ))}
@@ -84,7 +84,7 @@ export default async function PlanPage() {
                   <button
                     type="submit"
                     disabled={active || !isOwner}
-                    className={'w-full rounded-lg px-4 py-2 text-sm font-semibold ' + (active ? 'bg-neutral-200 text-neutral-500' : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50')}
+                    className={'w-full rounded-lg px-4 py-2 text-sm font-semibold ' + (active ? 'bg-neutral-200 text-neutral-400' : 'bg-gradient-to-r from-cyan-400 to-blue-500 text-white hover:brightness-110 disabled:opacity-50')}
                   >
                     {active ? 'Piano attuale' : 'Scegli ' + p.name}
                   </button>

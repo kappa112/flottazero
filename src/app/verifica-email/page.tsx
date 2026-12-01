@@ -8,10 +8,10 @@ export default async function VerifyPage({
   const { email } = await searchParams
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-100 p-6">
-      <div className="w-full max-w-sm rounded-xl bg-white p-8 text-center shadow">
-        <h1 className="text-2xl font-bold text-neutral-900">Controlla la posta</h1>
-        <p className="mt-2 text-sm text-neutral-500">
+    <main className="flex min-h-screen items-center justify-center bg-[#12161c] text-neutral-100 p-6">
+      <div className="w-full max-w-sm rounded-xl bg-white/[0.06] p-8 text-center shadow">
+        <h1 className="text-2xl font-bold text-white">Controlla la posta</h1>
+        <p className="mt-2 text-sm text-neutral-400">
           Abbiamo inviato un link di conferma{email ? ' a ' + email : ''}. Aprilo per attivare
           l&apos;account, poi torni qui.
         </p>

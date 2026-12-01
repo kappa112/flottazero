@@ -1,10 +1,10 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
 import { updateVehicle } from './actions'
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 outline-none focus:border-blue-500'
+  'mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-white outline-none focus:border-blue-500'
 
 type Member = { user_id: string; full_name: string | null; email: string | null }
 
@@ -32,17 +32,17 @@ export default async function EditVehiclePage({
   }))
 
   return (
-    <main className="min-h-screen bg-neutral-100 p-6">
+    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
       <div className="mx-auto max-w-lg">
-        <Link href={'/dashboard/vehicles/' + id} className="text-sm text-neutral-500">
+        <Link href={'/dashboard/vehicles/' + id} className="text-sm text-neutral-400">
           &larr; Torna al veicolo
         </Link>
 
-        <div className="mt-4 rounded-xl bg-white p-8 shadow">
-          <h1 className="text-xl font-bold text-neutral-900">Modifica veicolo</h1>
+        <div className="mt-4 rounded-xl bg-white/[0.06] p-8 shadow">
+          <h1 className="text-xl font-bold text-white">Modifica veicolo</h1>
 
           {error && (
-            <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
+            <p className="mt-4 rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
           )}
 
           {membersError && (
@@ -55,34 +55,34 @@ export default async function EditVehiclePage({
             <input type="hidden" name="id" value={vehicle.id} />
 
             <div>
-              <label className="text-sm font-medium text-neutral-700">Targa</label>
+              <label className="text-sm font-medium text-neutral-300">Targa</label>
               <input name="plate" type="text" required defaultValue={vehicle.plate} className={inputClass} />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-neutral-700">Marca</label>
+                <label className="text-sm font-medium text-neutral-300">Marca</label>
                 <input name="make" type="text" defaultValue={vehicle.make ?? ''} className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium text-neutral-700">Modello</label>
+                <label className="text-sm font-medium text-neutral-300">Modello</label>
                 <input name="model" type="text" defaultValue={vehicle.model ?? ''} className={inputClass} />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-neutral-700">Anno</label>
+                <label className="text-sm font-medium text-neutral-300">Anno</label>
                 <input name="year" type="number" defaultValue={vehicle.year ?? ''} className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium text-neutral-700">Km</label>
+                <label className="text-sm font-medium text-neutral-300">Km</label>
                 <input name="odometer" type="number" defaultValue={vehicle.odometer ?? ''} className={inputClass} />
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-neutral-700">Tipo</label>
+              <label className="text-sm font-medium text-neutral-300">Tipo</label>
               <select name="type" defaultValue={vehicle.type} className={inputClass}>
                 <option value="auto">Auto</option>
                 <option value="furgone">Furgone</option>
@@ -96,7 +96,7 @@ export default async function EditVehiclePage({
             </div>
 
             <div>
-              <label className="text-sm font-medium text-neutral-700">Assegnato a</label>
+              <label className="text-sm font-medium text-neutral-300">Assegnato a</label>
               <select name="assigned_to" defaultValue={vehicle.assigned_to ?? ''} className={inputClass}>
                 <option value="">Nessuno</option>
                 {members.map((m) => (
@@ -105,17 +105,17 @@ export default async function EditVehiclePage({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-neutral-500">{members.length} utenti in elenco</p>
+              <p className="mt-1 text-xs text-neutral-400">{members.length} utenti in elenco</p>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-neutral-700">Note</label>
+              <label className="text-sm font-medium text-neutral-300">Note</label>
               <textarea name="notes" rows={3} defaultValue={vehicle.notes ?? ''} className={inputClass} />
             </div>
 
             <button
               type="submit"
-              className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+              className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110"
             >
               Salva modifiche
             </button>

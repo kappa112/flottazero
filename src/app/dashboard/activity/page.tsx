@@ -34,26 +34,26 @@ export default async function ActivityPage() {
   }
 
   return (
-    <main className="min-h-screen bg-neutral-100 p-6">
+    <main className="min-h-screen bg-[#12161c] text-neutral-100 p-6">
       <div className="mx-auto max-w-3xl">
-        <Link href="/dashboard" className="text-sm text-neutral-500">
+        <Link href="/dashboard" className="text-sm text-neutral-400">
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-neutral-900">Registro attività</h1>
-        <p className="mt-1 text-sm text-neutral-500">Ultime 200 operazioni dell&apos;azienda.</p>
+        <h1 className="mt-4 text-xl font-bold text-white">Registro attività</h1>
+        <p className="mt-1 text-sm text-neutral-400">Ultime 200 operazioni dell&apos;azienda.</p>
 
         {entries.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-neutral-500">
+          <p className="mt-6 rounded-xl border border-dashed border-white/15 bg-white/[0.06] p-10 text-center text-neutral-400">
             Nessuna attività registrata.
           </p>
         ) : (
-          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl bg-white shadow-sm">
+          <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden rounded-xl bg-white/[0.06] shadow-sm">
             {entries.map((e) => (
               <li key={e.id} className="flex items-start justify-between gap-4 px-4 py-3">
                 <div>
-                  <p className="text-sm text-neutral-900">{e.detail ?? e.entity}</p>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-sm text-white">{e.detail ?? e.entity}</p>
+                  <p className="text-xs text-neutral-400">
                     {nameOf(e.user_id)} - <span className="capitalize">{e.entity}</span>
                   </p>
                 </div>
