@@ -251,7 +251,6 @@ export default async function DashboardPage({
             </ul>
           </details>
         )}
-        )}
         <form method="get" className="mt-8 flex flex-wrap items-center gap-3">
           <input
             name="q"
