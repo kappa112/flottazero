@@ -173,18 +173,18 @@ export default async function DashboardPage({
                     <p className="truncate text-xs text-[var(--muted)]">{user.email}</p>
                   </div>
                   <div className="p-2">
-                    <Link href="/dashboard/profile" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Profilo</Link>
-                    <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Piano e abbonamento</Link>
-                    <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Utenti</Link>
-                    <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Spese</Link>
-                    <Link href="/dashboard/documents" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Documenti</Link>
+                    <Link href="/dashboard/profile" className="menu-item block rounded px-3 py-2 text-sm">Profilo</Link>
+                    <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm">Piano e abbonamento</Link>
+                    <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm">Utenti</Link>
+                    <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm">Spese</Link>
+                    <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm">Documenti</Link>
                     {isAdmin && (
-                      <Link href="/dashboard/activity" className="block rounded px-3 py-2 text-sm hover:bg-[var(--bg)]">Registro attività</Link>
+                      <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">Registro attività</Link>
                     )}
                   </div>
                   <div className="border-t border-[var(--border)] p-2">
                     <form action={signOut}>
-                      <button type="submit" className="w-full rounded px-3 py-2 text-left text-sm text-red-400 hover:bg-red-400/10">
+                      <button type="submit" className="menu-exit w-full rounded px-3 py-2 text-left text-sm text-red-400">
                         Esci
                       </button>
                     </form>
@@ -198,11 +198,11 @@ export default async function DashboardPage({
                 Menu
               </summary>
               <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg">
-                <Link href="/dashboard/plan" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Piano</Link>
-                <Link href="/dashboard/expenses" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Spese</Link>
-                <Link href="/dashboard/documents" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Documenti</Link>
-                <Link href="/dashboard/team" className="block rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">Utenti</Link>
-                <Link href="/dashboard/profile" className="block truncate rounded px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">{user.email}</Link>
+                <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Piano</Link>
+                <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Spese</Link>
+                <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Documenti</Link>
+                <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Utenti</Link>
+                <Link href="/dashboard/profile" className="menu-item block truncate rounded px-3 py-2 text-sm text-neutral-700">{user.email}</Link>
               </div>
             </details>
           </div>
