@@ -99,16 +99,19 @@ export default async function VehiclePage({
 
         <div className="rounded-xl bg-[var(--surface)] p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-1 items-start gap-4">
               {photoUrl && (
-                <img src={photoUrl} alt="" className="mb-3 h-48 w-full rounded-xl object-cover" />
+                <img src={photoUrl} alt="" className="h-28 w-40 shrink-0 rounded-xl object-cover" />
               )}
+              <div className="min-w-0">
               <h1 className="text-2xl font-bold tracking-wide text-[var(--text)]">
                 {vehicle.plate}
               </h1>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
               </p>
+            </div>
+            </div>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
             <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-medium text-[var(--text)] hover:brightness-110">Modifica</Link>
