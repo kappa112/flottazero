@@ -2,6 +2,7 @@
 import { requireCompany } from '@/utils/context'
 import { signOut } from '@/app/login/actions'
 import ThemeToggle from '@/components/theme-toggle'
+import SelectMenu from '@/components/select-menu'
 import { completeDeadline } from '@/app/dashboard/vehicles/[id]/actions'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
@@ -286,16 +287,16 @@ export default async function DashboardPage({
             placeholder="Cerca targa, marca o modello"
             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] outline-none focus:border-cyan-400"
           />
-          <select
+          <SelectMenu
             name="filter"
             defaultValue={filter}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
-          >
-            <option value="tutte">Tutte le scadenze</option>
-            <option value="scadute">Solo scadute</option>
-            <option value="prossime">Entro 30 giorni</option>
-            <option value="senza">Senza scadenze</option>
-          </select>
+            options={[
+              { value: 'tutte', label: 'Tutte le scadenze' },
+              { value: 'scadute', label: 'Solo scadute' },
+              { value: 'prossime', label: 'Entro 30 giorni' },
+              { value: 'senza', label: 'Senza scadenze' },
+            ]}
+          />
           <button
             type="submit"
             className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
