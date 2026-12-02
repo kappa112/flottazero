@@ -1,5 +1,6 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
+import SelectMenu from '@/components/select-menu'
 
 type Row = {
   id: string
@@ -17,11 +18,11 @@ function money(n: number) {
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>
+  searchParams: Promise<{ month?: string; m?: string; y?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { month: monthParam } = await searchParams
+  const { month: monthParam, m: mParam, y: yParam } = await searchParams
 
   const now = new Date()
   const current = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
@@ -34,11 +35,19 @@ export default async function ExpensesPage({
   if (!isAdmin) latestQ = latestQ.eq('vehicles.assigned_to', user.id)
   const { data: latest } = await latestQ.maybeSingle()
   const fallback = latest?.performed_on ? latest.performed_on.slice(0, 7) : current
-  const month = /^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam! : fallback
+  const composed = /^\d{4}$/.test(yParam ?? '') && /^\d{2}$/.test(mParam ?? '') ? yParam + '-' + mParam : ''
+  const month = composed || (/^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam! : fallback)
   const [y, m] = month.split('-').map(Number)
   const from = month + '-01'
   const lastDay = new Date(y, m, 0).getDate()
   const to = month + '-' + String(lastDay).padStart(2, '0')
+  const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre']
+  const monthOptions = monthNames.map((name, i) => ({ value: String(i + 1).padStart(2, '0'), label: name }))
+  const yearOptions = Array.from(
+    new Set([...Array.from({ length: 5 }, (_, i) => now.getFullYear() - i), Number(month.slice(0, 4))])
+  )
+    .sort((a, b) => b - a)
+    .map((v) => ({ value: String(v), label: String(v) }))
 
   let q = supabase
     .from('maintenance_records')
@@ -99,12 +108,8 @@ export default async function ExpensesPage({
         </div>
 
         <form method="get" className="mt-6 flex items-center gap-3">
-          <input
-            name="month"
-            type="month"
-            defaultValue={month}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
-          />
+          <SelectMenu name="m" defaultValue={String(m).padStart(2, '0')} options={monthOptions} />
+          <SelectMenu name="y" defaultValue={String(y)} options={yearOptions} />
           <button
             type="submit"
             className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"

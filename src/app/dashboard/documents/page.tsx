@@ -1,6 +1,7 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { deleteDocument } from '@/app/dashboard/vehicles/[id]/actions'
+import SelectMenu from '@/components/select-menu'
 
 type Doc = {
   id: string
@@ -69,18 +70,14 @@ export default async function DocumentsPage({
             placeholder="Cerca nome o tipo"
             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
           />
-          <select
+          <SelectMenu
             name="vehicle"
             defaultValue={vehicle ?? ''}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
-          >
-            <option value="">Tutti i mezzi</option>
-            {(vehicleList ?? []).map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.plate}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Tutti i mezzi' },
+              ...(vehicleList ?? []).map((v) => ({ value: v.id, label: v.plate })),
+            ]}
+          />
           <button type="submit" className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]">
             Filtra
           </button>
