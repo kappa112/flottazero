@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf
 import { requireCompany } from '@/utils/context'
 
 const MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre']
+const SIZE: [number, number] = [595.28, 841.89]
 
 type Row = {
   performed_on: string
@@ -53,19 +54,37 @@ export async function GET(request: Request) {
   const rows = (data ?? []) as unknown as Row[]
   const total = rows.reduce((s, r) => s + Number(r.amount ?? 0), 0)
 
+  const { data: company } = await supabase
+    .from('companies')
+    .select('name, vat, address, zip, city, province')
+    .eq('id', membership.company_id)
+    .maybeSingle()
+
   const pdf = await PDFDocument.create()
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
+
   const dark = rgb(0.07, 0.09, 0.11)
-  const muted = rgb(0.42, 0.45, 0.5)
   const cyan = rgb(0.13, 0.85, 0.93)
+  const muted = rgb(0.42, 0.45, 0.5)
+  const line = rgb(0.88, 0.9, 0.92)
+  const zebra = rgb(0.968, 0.976, 0.984)
+  const white = rgb(1, 1, 1)
+
+  let logo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
+  try {
+    const res = await fetch(new URL('/icon-192.png', request.url))
+    if (res.ok) logo = await pdf.embedPng(new Uint8Array(await res.arrayBuffer()))
+  } catch {
+    logo = null
+  }
 
   const cols = [
-    { label: 'Data', x: 48, w: 66 },
-    { label: 'Mezzo', x: 114, w: 70 },
-    { label: 'Tipo', x: 184, w: 78 },
-    { label: 'Intervento', x: 262, w: 196 },
-    { label: 'Importo', x: 458, w: 90 },
+    { label: 'DATA', x: 48, w: 62, align: 'left' as const },
+    { label: 'MEZZO', x: 110, w: 66, align: 'left' as const },
+    { label: 'TIPO', x: 176, w: 74, align: 'left' as const },
+    { label: 'INTERVENTO', x: 250, w: 210, align: 'left' as const },
+    { label: 'IMPORTO', x: 460, w: 87, align: 'right' as const },
   ]
 
   function fit(text: string, width: number, size: number, f: PDFFont) {
@@ -74,26 +93,58 @@ export async function GET(request: Request) {
     return t
   }
 
-  let page: PDFPage = pdf.addPage([595.28, 841.89])
-  let cursor = 0
-
-  function newPage() {
-    page = pdf.addPage([595.28, 841.89])
-    page.drawRectangle({ x: 0, y: 838, width: 595.28, height: 4, color: cyan })
-    page.drawText('FlottaZero', { x: 48, y: 812, size: 13, font: bold, color: cyan })
-    page.drawText('Riepilogo spese', { x: 48, y: 796, size: 11, font: bold, color: dark })
-    page.drawText(MONTHS[mm - 1] + ' ' + yy, { x: 48, y: 781, size: 9, font, color: muted })
-    page.drawRectangle({ x: 48, y: 750, width: 500, height: 16, color: rgb(0.94, 0.97, 0.98) })
-    for (const c of cols) {
-      page.drawText(c.label, { x: c.x, y: 755, size: 8, font: bold, color: rgb(0.25, 0.35, 0.4) })
-    }
-    cursor = 740
+  function right(text: string, size: number, f: PDFFont, xEnd: number, y: number, color = dark) {
+    page.drawText(text, { x: xEnd - f.widthOfTextAtSize(text, size), y, size, font: f, color })
   }
 
-  newPage()
+  let page: PDFPage = pdf.addPage(SIZE)
+  let cursor = 0
 
-  for (const r of rows) {
-    if (cursor < 70) newPage()
+  function newPage(first: boolean) {
+    page = pdf.addPage(SIZE)
+    page.drawRectangle({ x: 0, y: 781.89, width: 595.28, height: 60, color: dark })
+    page.drawRectangle({ x: 0, y: 779.89, width: 595.28, height: 2, color: cyan })
+    if (logo) page.drawImage(logo, { x: 48, y: 797, width: 29, height: 29 })
+    page.drawText('FlottaZero', { x: logo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
+    page.drawText('Gestione parco mezzi', { x: logo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.68, 0.73, 0.78) })
+
+    page.drawText('Riepilogo spese', { x: 48, y: 752, size: 18, font: bold, color: dark })
+    page.drawText(MONTHS[mm - 1] + ' ' + yy + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
+      x: 48, y: 738, size: 9, font, color: muted,
+    })
+
+    if (first) {
+      const lines = [
+        { text: fit(company?.name ?? 'Azienda', 210, 9, bold), size: 9, font: bold, color: dark },
+        ...(company?.vat ? [{ text: 'P. IVA ' + company.vat, size: 7.5, font, color: muted }] : []),
+        ...(company?.address ? [{ text: company.address, size: 7.5, font, color: muted }] : []),
+        ...(company?.zip || company?.city
+          ? [{ text: [(company?.zip ?? ''), (company?.city ?? '')].filter(Boolean).join(' '), size: 7.5, font, color: muted }]
+          : []),
+        ...(company?.province ? [{ text: '(' + company.province + ')', size: 7.5, font, color: muted }] : []),
+        { text: user.email ?? '', size: 7.5, font, color: muted },
+        { text: now.toLocaleDateString('it-IT'), size: 7.5, font, color: muted },
+      ]
+      let ly = 760
+      for (const l of lines) {
+        right(l.text, l.size, l.font, 548, ly, l.color)
+        ly -= 9
+      }
+    }
+
+    page.drawRectangle({ x: 48, y: 668, width: 499.28, height: 18, color: dark })
+    for (const c of cols) {
+      if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, white)
+      else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
+    }
+    cursor = 656
+  }
+
+  newPage(true)
+
+  rows.forEach((r, i) => {
+    if (cursor < 95) newPage(false)
+    if (i % 2 === 1) page.drawRectangle({ x: 48, y: cursor - 5, width: 499.28, height: 18, color: zebra })
     const values = [
       r.performed_on,
       r.vehicles?.plate ?? '-',
@@ -101,24 +152,33 @@ export async function GET(request: Request) {
       [r.description, r.supplier].filter(Boolean).join(' - ') || '-',
       money(Number(r.amount ?? 0)),
     ]
-    values.forEach((v, i) => {
-      const c = cols[i]
-      page.drawText(fit(v, c.w, 8.5, font), { x: c.x, y: cursor, size: 8.5, font, color: i === 4 ? dark : muted })
+    values.forEach((v, ci) => {
+      const c = cols[ci]
+      const text = fit(v, c.w, 8.5, ci === 4 ? bold : font)
+      if (c.align === 'right') right(text, 8.5, ci === 4 ? bold : font, c.x + c.w, cursor, ci === 4 ? dark : muted)
+      else page.drawText(text, { x: c.x, y: cursor, size: 8.5, font: ci === 4 ? bold : font, color: muted })
     })
-    page.drawLine({ start: { x: 48, y: cursor - 4 }, end: { x: 548, y: cursor - 4 }, thickness: 0.5, color: rgb(0.9, 0.92, 0.94) })
-    cursor -= 17
-  }
+    page.drawLine({ start: { x: 48, y: cursor - 6 }, end: { x: 547.28, y: cursor - 6 }, thickness: 0.4, color: line })
+    cursor -= 18
+  })
 
   if (rows.length === 0) {
     page.drawText('Nessuna spesa per i filtri selezionati.', { x: 48, y: cursor, size: 9, font, color: muted })
-    cursor -= 24
+    cursor -= 26
   }
 
-  if (cursor < 70) newPage()
-  page.drawLine({ start: { x: 48, y: cursor + 6 }, end: { x: 548, y: cursor + 6 }, thickness: 1, color: cyan })
-  page.drawText(rows.length + ' voci', { x: 48, y: cursor - 8, size: 9, font, color: muted })
-  page.drawText('Totale', { x: 458, y: cursor - 8, size: 10, font: bold, color: dark })
-  page.drawText(money(total), { x: 458, y: cursor - 22, size: 10, font: bold, color: dark })
+  if (cursor < 120) newPage(false)
+  page.drawRectangle({ x: 348, y: cursor - 34, width: 199.28, height: 36, color: zebra })
+  page.drawText('Totale', { x: 360, y: cursor - 14, size: 9, font: bold, color: muted })
+  right(money(total), 12, bold, 536, cursor - 28, dark)
+
+  const pages = pdf.getPages()
+  pages.forEach((p, i) => {
+    p.drawLine({ start: { x: 48, y: 52 }, end: { x: 547.28, y: 52 }, thickness: 0.5, color: line })
+    p.drawText('FlottaZero - documento generato il ' + now.toLocaleString('it-IT'), { x: 48, y: 40, size: 7, font, color: muted })
+    const label = 'Pagina ' + (i + 1) + ' di ' + pages.length
+    p.drawText(label, { x: 547.28 - font.widthOfTextAtSize(label, 7), y: 40, size: 7, font, color: muted })
+  })
 
   const bytes = await pdf.save()
   return new NextResponse(new Uint8Array(bytes), {
