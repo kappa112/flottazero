@@ -161,11 +161,11 @@ export default async function DashboardPage({
               <Link href="/dashboard/expenses" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Spese</Link>
               <Link href="/dashboard/documents" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Documenti</Link>
               <details className="relative">
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
+                <summary className="menu-trigger flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
                   <span className="max-w-[140px] truncate text-cyan-400">{user.email}</span>
                   <span aria-hidden className="text-[10px] opacity-70">▾</span>
                 </summary>
-                <div className="absolute right-0 z-20 mt-2 w-60 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--menu-bg)] shadow-xl">
+                <div className="dropdown-panel absolute right-0 z-20 mt-2 w-60 overflow-hidden border border-[var(--border)] bg-[var(--menu-bg)]">
                   <div className="border-b border-[var(--border)] px-3 py-2.5">
                     <p className="truncate text-sm font-semibold text-cyan-500">
                       {(user.user_metadata?.full_name as string) || 'Account'}
@@ -194,10 +194,10 @@ export default async function DashboardPage({
             </div>
             <ThemeToggle />
             <details className="relative sm:hidden">
-              <summary aria-label="Apri il menu" className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
+              <summary aria-label="Apri il menu" className="menu-trigger cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
                 Menu
               </summary>
-              <div className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg">
+              <div className="dropdown-panel absolute right-0 z-20 mt-2 w-48 border border-neutral-200 bg-white p-2">
                 <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Piano</Link>
                 <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Spese</Link>
                 <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Documenti</Link>

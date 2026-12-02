@@ -91,3 +91,22 @@ a[class*="border"][class*="px-"]:hover {
   border-color: rgba(34, 211, 238, 0.55);
   background-color: rgba(34, 211, 238, 0.08);
 }
+
+/* Pannelli a tendina */
+.dropdown-panel {
+  border-radius: 14px;
+  border-color: rgba(34, 211, 238, 0.25);
+  box-shadow: 0 20px 45px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.12);
+  animation: dropdown-in 0.16s ease-out;
+}
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.menu-trigger {
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.menu-trigger:hover {
+  border-color: rgba(34, 211, 238, 0.6);
+  background-color: rgba(34, 211, 238, 0.1);
+}
