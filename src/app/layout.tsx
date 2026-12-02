@@ -1,8 +1,10 @@
-import type { Metadata, Viewport } from 'next'
+﻿import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import RegisterServiceWorker from '@/components/register-sw'
 import ThemeToggle from '@/components/theme-toggle'
+
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://flottazero.vercel.app'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -17,7 +19,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'FlottaZero',
   description: 'Gestione scadenze, documenti e spese del parco mezzi.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://flottazero.vercel.app'),
+  metadataBase: new URL(base),
   openGraph: {
     type: 'website',
     locale: 'it_IT',
@@ -49,6 +51,37 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{
             __html:
               "try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}",
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  name: 'FlottaZero',
+                  url: base,
+                  logo: base + '/icon-512.png',
+                  areaServed: { '@type': 'Country', name: 'Italia' },
+                },
+                {
+                  '@type': 'SoftwareApplication',
+                  name: 'FlottaZero',
+                  applicationCategory: 'BusinessApplication',
+                  operatingSystem: 'Web',
+                  url: base,
+                  description:
+                    'Software per gestire scadenze, documenti e spese del parco mezzi aziendale, con avvisi a 30, 15 e 7 giorni.',
+                  offers: [
+                    { '@type': 'Offer', name: 'Privato', price: '9', priceCurrency: 'EUR' },
+                    { '@type': 'Offer', name: 'Azienda', price: '29', priceCurrency: 'EUR' },
+                    { '@type': 'Offer', name: 'Pro', price: '59', priceCurrency: 'EUR' },
+                  ],
+                },
+              ],
+            }),
           }}
         />
       </head>
