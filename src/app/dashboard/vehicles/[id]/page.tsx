@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
 import {
@@ -13,6 +13,7 @@ import {
 } from './actions'
 import DocUpload from '@/components/doc-upload'
 import PhotoUpload from '@/components/photo-upload'
+import SelectMenu from '@/components/select-menu'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
 
@@ -188,13 +189,20 @@ export default async function VehiclePage({
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
             <div>
               <label className="text-xs font-medium text-[var(--muted)]">Tipo</label>
-              <select name="kind" defaultValue="assicurazione" className={inputClass}>
-                <option value="assicurazione">Assicurazione</option>
-                <option value="bollo">Bollo</option>
-                <option value="revisione">Revisione</option>
-                <option value="tagliando">Tagliando</option>
-                <option value="altro">Altro</option>
-              </select>
+              <div className="mt-1">
+                <SelectMenu
+                  name="kind"
+                  defaultValue="assicurazione"
+                  className="w-full justify-between"
+                  options={[
+                    { value: 'assicurazione', label: 'Assicurazione' },
+                    { value: 'bollo', label: 'Bollo' },
+                    { value: 'revisione', label: 'Revisione' },
+                    { value: 'tagliando', label: 'Tagliando' },
+                    { value: 'altro', label: 'Altro' },
+                  ]}
+                />
+              </div>
             </div>
             <div>
               <label className="text-xs font-medium text-[var(--muted)]">Data</label>

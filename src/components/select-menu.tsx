@@ -8,10 +8,12 @@ export default function SelectMenu({
   name,
   options,
   defaultValue,
+  className,
 }: {
   name: string
   options: Option[]
   defaultValue: string
+  className?: string
 }) {
   const [value, setValue] = useState(defaultValue)
   const [open, setOpen] = useState(false)
@@ -42,7 +44,7 @@ export default function SelectMenu({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+        className={'flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] ' + (className ?? '')}
       >
         <span>{current.label}</span>
         <span aria-hidden className="text-[10px] opacity-60">▾</span>

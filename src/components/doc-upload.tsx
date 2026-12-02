@@ -1,10 +1,8 @@
-'use client'
+﻿'use client'
 
 import { useRef, useState } from 'react'
 import { uploadDocument } from '@/app/dashboard/vehicles/[id]/actions'
-
-const inputClass =
-  'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] outline-none focus:border-cyan-400'
+import SelectMenu from '@/components/select-menu'
 
 export default function DocUpload({ vehicleId }: { vehicleId: string }) {
   const input = useRef<HTMLInputElement>(null)
@@ -16,13 +14,20 @@ export default function DocUpload({ vehicleId }: { vehicleId: string }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="text-xs font-medium text-[var(--muted)]">Tipo</label>
-          <select name="kind" defaultValue="assicurazione" className={inputClass}>
-            <option value="assicurazione">Assicurazione</option>
-            <option value="libretto">Libretto</option>
-            <option value="revisione">Revisione</option>
-            <option value="fattura">Fattura</option>
-            <option value="altro">Altro</option>
-          </select>
+          <div className="mt-1">
+            <SelectMenu
+              name="kind"
+              defaultValue="assicurazione"
+              className="w-full justify-between"
+              options={[
+                { value: 'assicurazione', label: 'Assicurazione' },
+                { value: 'libretto', label: 'Libretto' },
+                { value: 'revisione', label: 'Revisione' },
+                { value: 'fattura', label: 'Fattura' },
+                { value: 'altro', label: 'Altro' },
+              ]}
+            />
+          </div>
         </div>
         <div>
           <label className="text-xs font-medium text-[var(--muted)]">File (PDF o foto, max 10 MB)</label>
