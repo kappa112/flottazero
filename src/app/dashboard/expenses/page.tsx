@@ -18,11 +18,11 @@ function money(n: number) {
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; m?: string; y?: string }>
+  searchParams: Promise<{ month?: string; m?: string; y?: string; vehicle?: string; q?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { month: monthParam, m: mParam, y: yParam } = await searchParams
+  const { month: monthParam, m: mParam, y: yParam, vehicle, q: search = '' } = await searchParams
 
   const now = new Date()
   const current = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
@@ -41,6 +41,11 @@ export default async function ExpensesPage({
   const from = month + '-01'
   const lastDay = new Date(y, m, 0).getDate()
   const to = month + '-' + String(lastDay).padStart(2, '0')
+
+  let vq = supabase.from('vehicles').select('id, plate').eq('company_id', membership.company_id).order('plate')
+  if (!isAdmin) vq = vq.eq('assigned_to', user.id)
+  const { data: vehicleList } = await vq
+  const term = search.trim().replace(/,/g, ' ')
   const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre']
   const monthOptions = monthNames.map((name, i) => ({ value: String(i + 1).padStart(2, '0'), label: name }))
   const yearOptions = Array.from(
@@ -58,6 +63,8 @@ export default async function ExpensesPage({
     .order('performed_on', { ascending: false })
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
+  if (vehicle) q = q.eq('vehicles.id', vehicle)
+  if (term) q = q.or('description.ilike.%' + term + '%,supplier.ilike.%' + term + '%')
 
   const { data, error: rowsError } = await q
   const rows = (data ?? []) as unknown as Row[]
@@ -107,7 +114,22 @@ export default async function ExpensesPage({
           </div>
         </div>
 
-        <form method="get" className="mt-6 flex items-center gap-3">
+        <form method="get" className="mt-6 flex flex-wrap items-center gap-3">
+          <input
+            name="q"
+            type="search"
+            defaultValue={search}
+            placeholder="Cerca intervento o fornitore"
+            className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+          />
+          <SelectMenu
+            name="vehicle"
+            defaultValue={vehicle ?? ''}
+            options={[
+              { value: '', label: 'Tutti i mezzi' },
+              ...(vehicleList ?? []).map((v) => ({ value: v.id, label: v.plate })),
+            ]}
+          />
           <SelectMenu name="m" defaultValue={String(m).padStart(2, '0')} options={monthOptions} />
           <SelectMenu name="y" defaultValue={String(y)} options={yearOptions} />
           <button
@@ -116,6 +138,11 @@ export default async function ExpensesPage({
           >
             Vai
           </button>
+          {(vehicle || term) && (
+            <Link href={'/dashboard/expenses?month=' + month} className="text-xs text-[var(--muted)] underline">
+              Azzera
+            </Link>
+          )}
         </form>
 
         {perVehicle.size > 0 && (
@@ -134,7 +161,7 @@ export default async function ExpensesPage({
 
         {rows.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
-            {rowsError ? rowsError.message : 'Nessuna spesa registrata in questo mese.'}
+            {rowsError ? rowsError.message : term || vehicle ? 'Nessuna spesa corrisponde al filtro.' : 'Nessuna spesa registrata in questo mese.'}
           </p>
         ) : (
           <div className="mt-6 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
