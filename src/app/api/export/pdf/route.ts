@@ -65,12 +65,12 @@ export async function GET(request: Request) {
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
 
   const dark = rgb(0.07, 0.09, 0.11)
-  const cyan = rgb(0.13, 0.85, 0.93)
+  const cyan = rgb(0.13, 0.39, 0.78)
   const muted = rgb(0.42, 0.45, 0.5)
   const line = rgb(0.88, 0.9, 0.92)
-  const zebra = rgb(0.93, 0.985, 0.99)
+  const zebra = rgb(0.955, 0.975, 1)
   const white = rgb(1, 1, 1)
-  const deep = rgb(0.02, 0.55, 0.65)
+  const deep = rgb(0.12, 0.25, 0.55)
 
   let logo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
   try {
@@ -106,8 +106,8 @@ export async function GET(request: Request) {
     page.drawRectangle({ x: 0, y: 781.89, width: 595.28, height: 60, color: cyan })
     page.drawRectangle({ x: 0, y: 779.89, width: 595.28, height: 2, color: dark })
     if (logo) page.drawImage(logo, { x: 48, y: 797, width: 29, height: 29 })
-    page.drawText('FlottaZero', { x: logo ? 85 : 48, y: 810, size: 14, font: bold, color: dark })
-    page.drawText('Gestione parco mezzi', { x: logo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.05, 0.33, 0.38) })
+    page.drawText('FlottaZero', { x: logo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
+    page.drawText('Gestione parco mezzi', { x: logo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
 
     page.drawText('Riepilogo spese', { x: 48, y: 752, size: 18, font: bold, color: dark })
     page.drawText(MONTHS[mm - 1] + ' ' + yy + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
@@ -135,8 +135,8 @@ export async function GET(request: Request) {
 
     page.drawRectangle({ x: 48, y: 668, width: 499.28, height: 18, color: cyan })
     for (const c of cols) {
-      if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, dark)
-      else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: dark })
+      if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, white)
+      else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
     }
     cursor = 656
   }
@@ -159,7 +159,7 @@ export async function GET(request: Request) {
       if (c.align === 'right') right(text, 8.5, ci === 4 ? bold : font, c.x + c.w, cursor, ci === 4 ? deep : muted)
       else page.drawText(text, { x: c.x, y: cursor, size: 8.5, font: ci === 4 ? bold : font, color: muted })
     })
-    page.drawLine({ start: { x: 48, y: cursor - 6 }, end: { x: 547.28, y: cursor - 6 }, thickness: 0.4, color: rgb(0.85, 0.95, 0.97) })
+    page.drawLine({ start: { x: 48, y: cursor - 6 }, end: { x: 547.28, y: cursor - 6 }, thickness: 0.4, color: rgb(0.87, 0.91, 0.98) })
     cursor -= 18
   })
 
@@ -170,7 +170,7 @@ export async function GET(request: Request) {
 
   if (cursor < 120) newPage(false)
   page.drawLine({ start: { x: 348, y: cursor + 4 }, end: { x: 547.28, y: cursor + 4 }, thickness: 1, color: cyan })
-  page.drawRectangle({ x: 348, y: cursor - 34, width: 199.28, height: 36, color: rgb(0.88, 0.97, 0.98) })
+  page.drawRectangle({ x: 348, y: cursor - 34, width: 199.28, height: 36, color: rgb(0.9, 0.94, 1) })
   page.drawText('Totale', { x: 360, y: cursor - 14, size: 9, font: bold, color: muted })
   right(money(total), 12, bold, 536, cursor - 28, deep)
 
