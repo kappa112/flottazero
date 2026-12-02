@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { requireUser } from '@/utils/context'
+import { requireUser, requireCompany } from '@/utils/context'
 
 export async function updateProfile(formData: FormData) {
   const { supabase, user } = await requireUser()
@@ -32,4 +32,31 @@ export async function changePassword(formData: FormData) {
   if (error) redirect('/dashboard/profile?error=' + encodeURIComponent(error.message))
 
   redirect('/dashboard/profile?ok=' + encodeURIComponent('Password aggiornata'))
+}
+
+export async function updateCompany(formData: FormData) {
+  const { supabase, membership } = await requireCompany()
+  if (membership.role !== 'admin') {
+    redirect('/dashboard/profile?error=' + encodeURIComponent('Solo il titolare può modificare i dati azienda'))
+  }
+
+  const name = String(formData.get('name') ?? '').trim()
+  if (!name) redirect('/dashboard/profile?error=' + encodeURIComponent('Inserisci la ragione sociale'))
+
+  const { error } = await supabase
+    .from('companies')
+    .update({
+      name,
+      vat: String(formData.get('vat') ?? '').trim() || null,
+      address: String(formData.get('address') ?? '').trim() || null,
+      zip: String(formData.get('zip') ?? '').trim() || null,
+      city: String(formData.get('city') ?? '').trim() || null,
+      province: String(formData.get('province') ?? '').trim().toUpperCase() || null,
+    })
+    .eq('id', membership.company_id)
+
+  if (error) redirect('/dashboard/profile?error=' + encodeURIComponent(error.message))
+
+  revalidatePath('/dashboard/profile')
+  redirect('/dashboard/profile?ok=' + encodeURIComponent('Dati azienda aggiornati'))
 }

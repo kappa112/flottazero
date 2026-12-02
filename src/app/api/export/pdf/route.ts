@@ -83,11 +83,11 @@ export async function GET(request: Request) {
     page.drawText('FlottaZero', { x: 48, y: 812, size: 13, font: bold, color: cyan })
     page.drawText('Riepilogo spese', { x: 48, y: 796, size: 11, font: bold, color: dark })
     page.drawText(MONTHS[mm - 1] + ' ' + yy, { x: 48, y: 781, size: 9, font, color: muted })
-    page.drawRectangle({ x: 48, y: 762, width: 500, height: 16, color: rgb(0.94, 0.97, 0.98) })
+    page.drawRectangle({ x: 48, y: 750, width: 500, height: 16, color: rgb(0.94, 0.97, 0.98) })
     for (const c of cols) {
-      page.drawText(c.label, { x: c.x, y: 767, size: 8, font: bold, color: rgb(0.25, 0.35, 0.4) })
+      page.drawText(c.label, { x: c.x, y: 755, size: 8, font: bold, color: rgb(0.25, 0.35, 0.4) })
     }
-    cursor = 752
+    cursor = 740
   }
 
   newPage()

@@ -1,6 +1,6 @@
-import Link from 'next/link'
-import { requireUser } from '@/utils/context'
-import { updateProfile, changePassword } from './actions'
+﻿import Link from 'next/link'
+import { requireCompany } from '@/utils/context'
+import { updateProfile, changePassword, updateCompany } from './actions'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400'
@@ -11,7 +11,14 @@ export default async function ProfilePage({
   searchParams: Promise<{ error?: string; ok?: string }>
 }) {
   const { error, ok } = await searchParams
-  const { supabase, user } = await requireUser()
+  const { supabase, user, membership } = await requireCompany()
+  const isAdmin = membership.role === 'admin'
+
+  const { data: company } = await supabase
+    .from('companies')
+    .select('name, vat, address, zip, city, province')
+    .eq('id', membership.company_id)
+    .maybeSingle()
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -67,6 +74,44 @@ export default async function ProfilePage({
             </button>
           </form>
         </section>
+
+        {isAdmin && (
+          <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <h2 className="font-semibold">Dati azienda</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">Compaiono nell&apos;intestazione dei PDF.</p>
+            <form action={updateCompany} className="mt-5 space-y-4">
+              <div>
+                <label className="text-sm font-medium">Ragione sociale</label>
+                <input name="name" type="text" required defaultValue={company?.name ?? ''} className={inputClass} />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Partita IVA</label>
+                <input name="vat" type="text" defaultValue={company?.vat ?? ''} className={inputClass} />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Indirizzo</label>
+                <input name="address" type="text" defaultValue={company?.address ?? ''} className={inputClass} />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="text-sm font-medium">CAP</label>
+                  <input name="zip" type="text" defaultValue={company?.zip ?? ''} className={inputClass} />
+                </div>
+                <div className="col-span-2">
+                  <label className="text-sm font-medium">Città</label>
+                  <input name="city" type="text" defaultValue={company?.city ?? ''} className={inputClass} />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium">Provincia</label>
+                <input name="province" type="text" maxLength={2} defaultValue={company?.province ?? ''} className={inputClass} />
+              </div>
+              <button type="submit" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-lg shadow-cyan-500/20 hover:brightness-110">
+                Salva dati azienda
+              </button>
+            </form>
+          </section>
+        )}
 
         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <h2 className="font-semibold">Sicurezza</h2>
