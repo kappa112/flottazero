@@ -358,7 +358,7 @@ export default async function DashboardPage({
                 <li key={v.id}>
                   <Link
                     href={'/dashboard/vehicles/' + v.id}
-                    className="flex items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 hover:bg-[var(--surface)]"
+                    className="flex items-center gap-4 vehicle-row rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
                   >
                     <span
                       className={'h-3 w-3 shrink-0 rounded-full ' + (days === null ? 'bg-neutral-300' : dotClass(days))}

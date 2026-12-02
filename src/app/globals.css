@@ -82,3 +82,12 @@ a[class*="border"][class*="px-"]:hover {
   background-color: rgba(248, 113, 113, 0.12);
   color: #f87171;
 }
+
+/* Riga veicolo */
+.vehicle-row {
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.vehicle-row:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  background-color: rgba(34, 211, 238, 0.08);
+}
