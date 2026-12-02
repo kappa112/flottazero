@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 
 const features = [
   {
@@ -209,6 +209,8 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-sm text-[var(--muted)]">
           <span>FlottaZero</span>
           <div className="flex gap-6">
+            <Link href="/guide" className="hover:text-[var(--text)]">Guide</Link>
+            <Link href="/guide" className="hover:text-[var(--text)]">Guide</Link>
             <Link href="/privacy" className="hover:text-[var(--text)]">Privacy</Link>
             <Link href="/termini" className="hover:text-[var(--text)]">Termini</Link>
           </div>
