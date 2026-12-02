@@ -1,7 +1,7 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { headers } from 'next/headers'
 import { requireCompany } from '@/utils/context'
-import { addMember, removeMember, removeInvitation } from './actions'
+import { inviteMember, removeMember, revokeInvite } from './actions'
 
 type Member = { user_id: string; full_name: string | null; email: string | null; role: string }
 
@@ -24,7 +24,7 @@ export default async function TeamPage({
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://' + (h.get('host') ?? 'localhost:3000')
 
   const { data: inviteRows } = await supabase
-    .from('invitations')
+    .from('company_invites')
     .select('id, email, token')
     .eq('company_id', membership.company_id)
     .is('accepted_at', null)
@@ -105,7 +105,7 @@ export default async function TeamPage({
                       <p className="truncate text-sm">{i.email}</p>
                       <p className="truncate text-xs text-[var(--muted)]">{origin + '/invito/' + i.token}</p>
                     </div>
-                    <form action={removeInvitation}>
+                    <form action={revokeInvite}>
                       <input type="hidden" name="id" value={i.id} />
                       <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-1 text-xs text-red-400">
                         Annulla
@@ -118,7 +118,7 @@ export default async function TeamPage({
           )}
 
           {isAdmin && (
-            <form action={addMember} className="mt-6 border-t border-[var(--border)] pt-5">
+            <form action={inviteMember} className="mt-6 border-t border-[var(--border)] pt-5">
               <label className="text-sm font-medium">Aggiungi una persona</label>
               <div className="mt-2 flex gap-2">
                 <input

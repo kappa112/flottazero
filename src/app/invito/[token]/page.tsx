@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { createClient } from '@/utils/supabase/server'
 import { acceptInvitation } from './actions'
 
@@ -15,7 +15,7 @@ export default async function InvitoPage({
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  const { data } = await supabase.rpc('get_invitation', { p_token: token })
+  const { data } = await supabase.rpc('get_invite', { p_token: token })
   const inv = (data ?? [])[0] as { email: string; company_name: string; role: string } | undefined
 
   return (
@@ -44,7 +44,7 @@ export default async function InvitoPage({
 
             {error && (
               <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
-                {error === 'email_diversa' ? 'Sei connesso con un indirizzo diverso da quello invitato.' : 'Invito non valido.'}
+                {error}
               </p>
             )}
             {!user ? (
