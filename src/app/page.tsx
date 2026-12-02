@@ -210,7 +210,7 @@ export default function LandingPage() {
           <span>FlottaZero</span>
           <div className="flex gap-6">
             <Link href="/guide" className="hover:text-[var(--text)]">Guide</Link>
-            <Link href="/guide" className="hover:text-[var(--text)]">Guide</Link>
+
             <Link href="/privacy" className="hover:text-[var(--text)]">Privacy</Link>
             <Link href="/termini" className="hover:text-[var(--text)]">Termini</Link>
           </div>
