@@ -7,6 +7,7 @@ type Row = {
   performed_on: string
   description: string | null
   supplier: string | null
+  doc_kind: string | null
   amount: number | null
   vehicles: { id: string; plate: string } | null
 }
@@ -18,11 +19,11 @@ function money(n: number) {
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; m?: string; y?: string; vehicle?: string; q?: string }>
+  searchParams: Promise<{ month?: string; m?: string; y?: string; vehicle?: string; kind?: string; q?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { month: monthParam, m: mParam, y: yParam, vehicle, q: search = '' } = await searchParams
+  const { month: monthParam, m: mParam, y: yParam, vehicle, kind, q: search = '' } = await searchParams
 
   const now = new Date()
   const current = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
@@ -56,7 +57,7 @@ export default async function ExpensesPage({
 
   let q = supabase
     .from('maintenance_records')
-    .select('id, performed_on, description, supplier, amount, vehicles!inner(id, plate, company_id, assigned_to)')
+    .select('id, performed_on, description, supplier, doc_kind, amount, vehicles!inner(id, plate, company_id, assigned_to)')
     .eq('vehicles.company_id', membership.company_id)
     .gte('performed_on', from)
     .lte('performed_on', to)
@@ -64,7 +65,8 @@ export default async function ExpensesPage({
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
   if (vehicle) q = q.eq('vehicles.id', vehicle)
-  if (term) q = q.or('description.ilike.%' + term + '%,supplier.ilike.%' + term + '%')
+  if (kind) q = q.eq('doc_kind', kind)
+  if (term) q = q.or('description.ilike.%' + term + '%,supplier.ilike.%' + term + '%,doc_kind.ilike.%' + term + '%')
 
   const { data, error: rowsError } = await q
   const rows = (data ?? []) as unknown as Row[]
@@ -130,6 +132,19 @@ export default async function ExpensesPage({
               ...(vehicleList ?? []).map((v) => ({ value: v.id, label: v.plate })),
             ]}
           />
+          <SelectMenu
+            name="kind"
+            defaultValue={kind ?? ''}
+            options={[
+              { value: '', label: 'Tutti i tipi' },
+              { value: 'fattura', label: 'Fattura' },
+              { value: 'assicurazione', label: 'Assicurazione' },
+              { value: 'revisione', label: 'Revisione' },
+              { value: 'tagliando', label: 'Tagliando' },
+              { value: 'carburante', label: 'Carburante' },
+              { value: 'altro', label: 'Altro' },
+            ]}
+          />
           <SelectMenu name="m" defaultValue={String(m).padStart(2, '0')} options={monthOptions} />
           <SelectMenu name="y" defaultValue={String(y)} options={yearOptions} />
           <button
@@ -138,7 +153,7 @@ export default async function ExpensesPage({
           >
             Vai
           </button>
-          {(vehicle || term) && (
+          {(vehicle || term || kind) && (
             <Link href={'/dashboard/expenses?month=' + month} className="text-xs text-[var(--muted)] underline">
               Azzera
             </Link>
@@ -161,7 +176,7 @@ export default async function ExpensesPage({
 
         {rows.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
-            {rowsError ? rowsError.message : term || vehicle ? 'Nessuna spesa corrisponde al filtro.' : 'Nessuna spesa registrata in questo mese.'}
+            {rowsError ? rowsError.message : term || vehicle || kind ? 'Nessuna spesa corrisponde al filtro.' : 'Nessuna spesa registrata in questo mese.'}
           </p>
         ) : (
           <div className="mt-6 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
@@ -191,6 +206,11 @@ export default async function ExpensesPage({
                       )}
                     </td>
                     <td className="px-4 py-3 text-[var(--muted)]">
+                      {r.doc_kind && (
+                        <span className="mr-2 rounded-full bg-[var(--bg)] px-2 py-0.5 text-xs capitalize text-[var(--text)]">
+                          {r.doc_kind}
+                        </span>
+                      )}
                       {[r.description, r.supplier].filter(Boolean).join(' - ') || '-'}
                     </td>
                     <td className="px-4 py-3 text-right font-medium text-[var(--text)]">

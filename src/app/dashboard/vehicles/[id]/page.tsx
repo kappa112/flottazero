@@ -294,6 +294,24 @@ export default async function VehiclePage({
               <input name="description" type="text" required className={inputClass} />
             </div>
             <div>
+              <label className="text-xs font-medium text-[var(--muted)]">Tipo documento</label>
+              <div className="mt-1">
+                <SelectMenu
+                  name="doc_kind"
+                  defaultValue="fattura"
+                  className="w-full justify-between"
+                  options={[
+                    { value: 'fattura', label: 'Fattura' },
+                    { value: 'assicurazione', label: 'Assicurazione' },
+                    { value: 'revisione', label: 'Revisione' },
+                    { value: 'tagliando', label: 'Tagliando' },
+                    { value: 'carburante', label: 'Carburante' },
+                    { value: 'altro', label: 'Altro' },
+                  ]}
+                />
+              </div>
+            </div>
+            <div>
               <label className="text-xs font-medium text-[var(--muted)]">Data</label>
               <input name="performed_on" type="date" className={inputClass} />
             </div>

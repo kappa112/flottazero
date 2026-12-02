@@ -1,4 +1,4 @@
-'use server'
+﻿'use server'
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -54,6 +54,7 @@ export async function addMaintenance(formData: FormData) {
   const performedOn = String(formData.get('performed_on') ?? '')
   const amountRaw = String(formData.get('amount') ?? '0').replace(',', '.')
   const supplier = String(formData.get('supplier') ?? '').trim()
+  const docKind = String(formData.get('doc_kind') ?? '').trim()
 
   if (!description) fail(vehicleId, 'Inserisci la descrizione')
 
@@ -63,6 +64,7 @@ export async function addMaintenance(formData: FormData) {
     performed_on: performedOn || undefined,
     amount: Number(amountRaw) || 0,
     supplier: supplier || null,
+    doc_kind: docKind || null,
   })
 
   if (error) fail(vehicleId, error.message)
