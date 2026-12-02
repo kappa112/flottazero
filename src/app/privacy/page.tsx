@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 
 export const metadata = { title: 'Informativa privacy - FlottaZero' }
 
@@ -55,8 +55,9 @@ export default function PrivacyPage() {
 
         <h2 className="pt-4 font-semibold text-[var(--text)]">Cookie</h2>
         <p>
-          Sono usati solo cookie tecnici di sessione e una cache locale per il funzionamento offline.
-          Nessun cookie pubblicitario.
+          Sono usati cookie tecnici di sessione e una cache locale per il funzionamento offline. Con il
+          consenso vengono usati cookie di misurazione di Meta per capire quali annunci portano
+          registrazioni. Il consenso si presta dal banner e si conserva nel browser.
         </p>
       </div>
     </main>
