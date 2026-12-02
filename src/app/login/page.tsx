@@ -1,12 +1,12 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { signIn } from './actions'
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; next?: string }>
 }) {
-  const { error } = await searchParams
+  const { error, next } = await searchParams
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--bg)] p-6 text-[var(--text)]">
@@ -30,6 +30,7 @@ export default async function LoginPage({
           )}
 
           <form action={signIn} className="mt-6 space-y-4">
+            <input type="hidden" name="next" value={next ?? ''} />
             <div>
               <label className="text-sm font-medium">Email</label>
               <input

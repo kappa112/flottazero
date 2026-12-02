@@ -1,4 +1,4 @@
-'use server'
+﻿'use server'
 
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
@@ -8,12 +8,14 @@ export async function signIn(formData: FormData) {
   const supabase = await createClient()
   const email = String(formData.get('email') ?? '')
   const password = String(formData.get('password') ?? '')
+  const next = String(formData.get('next') ?? '')
+  const target = next.startsWith('/') ? next : '/dashboard'
 
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) redirect('/login?error=' + encodeURIComponent(error.message))
 
-  redirect('/dashboard')
+  redirect(target)
 }
 
 export async function signUp(formData: FormData) {
@@ -23,6 +25,8 @@ export async function signUp(formData: FormData) {
   const fullName = String(formData.get('full_name') ?? '')
   const planRaw = String(formData.get('plan') ?? 'privato')
   const plan = ['privato', 'azienda', 'pro'].includes(planRaw) ? planRaw : 'privato'
+  const next = String(formData.get('next') ?? '')
+  const target = next.startsWith('/') ? next : '/onboarding'
 
   const h = await headers()
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://' + (h.get('host') ?? 'localhost:3000')
@@ -32,18 +36,17 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       data: { full_name: fullName, plan },
-      emailRedirectTo: origin + '/auth/callback?next=/onboarding',
+      emailRedirectTo: origin + '/auth/callback?next=' + encodeURIComponent(target),
     },
   })
 
-  if (error)
-    redirect('/signup?plan=' + plan + '&error=' + encodeURIComponent(error.message))
+  if (error) redirect('/signup?plan=' + plan + '&error=' + encodeURIComponent(error.message))
 
   if (!data.session) {
     redirect('/verifica-email?email=' + encodeURIComponent(email))
   }
 
-  redirect('/onboarding')
+  redirect(target)
 }
 
 export async function signOut() {

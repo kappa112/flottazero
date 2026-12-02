@@ -1,12 +1,12 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { signUp } from '../login/actions'
 
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; plan?: string }>
+  searchParams: Promise<{ error?: string; plan?: string; next?: string; email?: string }>
 }) {
-  const { error, plan: planParam } = await searchParams
+  const { error, plan: planParam, next, email } = await searchParams
   const plan = planParam && ['privato', 'azienda', 'pro'].includes(planParam) ? planParam : 'privato'
   const planLabels: Record<string, string> = {
     privato: 'Privato - fino a 3 mezzi',
@@ -41,6 +41,7 @@ export default async function SignupPage({
 
           <form action={signUp} className="mt-6 space-y-4">
             <input type="hidden" name="plan" value={plan} />
+            <input type="hidden" name="next" value={next ?? ''} />
             <div>
               <label className="text-sm font-medium">Nome</label>
               <input
@@ -55,6 +56,7 @@ export default async function SignupPage({
                 name="email"
                 type="email"
                 required
+                defaultValue={email ?? ''}
                 className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400"
               />
             </div>

@@ -1,15 +1,16 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
+import { headers } from 'next/headers'
 import { requireCompany } from '@/utils/context'
-import { addMember, removeMember } from './actions'
+import { addMember, removeMember, removeInvitation } from './actions'
 
 type Member = { user_id: string; full_name: string | null; email: string | null; role: string }
 
 export default async function TeamPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; ok?: string }>
 }) {
-  const { error } = await searchParams
+  const { error, ok } = await searchParams
   const { supabase, user, membership } = await requireCompany()
 
   const { data } = await supabase.rpc('list_company_members', {
@@ -19,6 +20,16 @@ export default async function TeamPage({
   const members = (data ?? []) as Member[]
   const isAdmin = membership.role === 'admin'
 
+  const h = await headers()
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://' + (h.get('host') ?? 'localhost:3000')
+
+  const { data: inviteRows } = await supabase
+    .from('invitations')
+    .select('id, email, token')
+    .eq('company_id', membership.company_id)
+    .is('accepted_at', null)
+    .order('created_at', { ascending: false })
+  const invites = (inviteRows ?? []) as { id: string; email: string; token: string }[]
   return (
     <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text)]">
       <div className="mx-auto max-w-2xl">
@@ -38,6 +49,12 @@ export default async function TeamPage({
           {error && (
             <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
               {error}
+            </p>
+          )}
+
+          {ok && (
+            <p className="mt-4 rounded-lg border border-green-400/30 bg-green-400/10 p-3 text-sm text-green-200">
+              {ok}
             </p>
           )}
 
@@ -78,6 +95,27 @@ export default async function TeamPage({
               )
             })}
           </ul>
+          {isAdmin && invites.length > 0 && (
+            <div className="mt-6 border-t border-[var(--border)] pt-5">
+              <p className="text-sm font-medium">Inviti in attesa</p>
+              <ul className="mt-2 space-y-2">
+                {invites.map((i) => (
+                  <li key={i.id} className="flex items-center gap-3 rounded-lg border border-dashed border-[var(--border)] px-3 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm">{i.email}</p>
+                      <p className="truncate text-xs text-[var(--muted)]">{origin + '/invito/' + i.token}</p>
+                    </div>
+                    <form action={removeInvitation}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-1 text-xs text-red-400">
+                        Annulla
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {isAdmin && (
             <form action={addMember} className="mt-6 border-t border-[var(--border)] pt-5">
@@ -94,11 +132,11 @@ export default async function TeamPage({
                   type="submit"
                   className="shrink-0 rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:brightness-110"
                 >
-                  Aggiungi
+                  Invita
                 </button>
               </div>
               <p className="mt-2 text-xs text-[var(--muted)]">
-                La persona deve avere già un account FlottaZero con quella email.
+                Se la persona ha già un account viene aggiunta subito, altrimenti riceve un invito via email.
               </p>
             </form>
           )}
