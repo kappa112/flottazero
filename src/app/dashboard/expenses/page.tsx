@@ -153,6 +153,14 @@ export default async function ExpensesPage({
           >
             Vai
           </button>
+          <a
+            href={'/api/export/pdf?month=' + month + '&vehicle=' + (vehicle ?? '') + '&kind=' + (kind ?? '') + '&q=' + encodeURIComponent(term)}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg border border-cyan-400/40 px-4 py-2 text-sm font-medium text-cyan-500"
+          >
+            PDF
+          </a>
           {(vehicle || term || kind) && (
             <Link href={'/dashboard/expenses?month=' + month} className="text-xs text-[var(--muted)] underline">
               Azzera
