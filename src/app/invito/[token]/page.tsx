@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { acceptInvitation } from './actions'
 
@@ -18,6 +19,13 @@ export default async function InvitoPage({
   const { data } = await supabase.rpc('get_invite', { p_token: token })
   const inv = (data ?? [])[0] as { email: string; company_name: string; role: string } | undefined
 
+  if (inv && !user) {
+    const { data: existing, error: lookErr } = await supabase.rpc('find_user_by_email', { p_email: inv.email })
+    if (!lookErr && !existing) {
+      redirect('/signup?email=' + encodeURIComponent(inv.email) + '&next=/invito/' + token)
+    }
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-6 text-[var(--text)]">
       <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-2xl shadow-black/20">
@@ -29,7 +37,7 @@ export default async function InvitoPage({
           <>
             <h1 className="text-xl font-bold">Invito non valido</h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Il link è scaduto oppure è già stato usato.
+              Il link Ã¨ scaduto oppure Ã¨ giÃ  stato usato.
             </p>
             <Link href="/login" className="mt-5 block rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 text-center font-semibold text-neutral-950">
               Vai al login
