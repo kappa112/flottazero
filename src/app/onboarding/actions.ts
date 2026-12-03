@@ -21,16 +21,18 @@ export async function createCompany(formData: FormData) {
 
   const trial = plan !== 'privato'
 
-  const { error } = await supabase.from('companies').insert({
+  const { data: created, error } = await supabase.from('companies').insert({
     name,
     vat: vat || null,
     created_by: user.id,
     plan,
     subscription_status: trial ? 'trialing' : null,
     trial_ends_at: trial ? new Date(Date.now() + 14 * 86400000).toISOString() : null,
-  })
+  }).select('id').single()
 
-  if (error) redirect('/onboarding?error=' + encodeURIComponent(error.message))
+  if (error || !created) redirect('/onboarding?error=' + encodeURIComponent(error?.message ?? 'Azienda non creata'))
+
+  await supabase.from('profiles').update({ active_company_id: created.id }).eq('id', user.id)
 
   redirect('/dashboard')
 }

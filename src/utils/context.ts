@@ -21,16 +21,24 @@ export async function requireUser() {
 export async function requireCompany() {
   const { supabase, user } = await requireUser()
 
+  const { data: prof } = await supabase
+    .from('profiles')
+    .select('active_company_id')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  const active = prof?.active_company_id ?? null
+
   const { data } = await supabase
     .from('company_members')
     .select('company_id, role, companies(name)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle()
 
-  const membership = data as Membership | null
-  if (!membership) redirect('/onboarding')
+  const rows = (data ?? []) as unknown as Membership[]
+  if (rows.length === 0) redirect('/onboarding')
 
-  return { supabase, user, membership }
+  const membership = (active && rows.find((r) => r.company_id === active)) || rows[0]
+
+  return { supabase, user, membership, memberships: rows }
 }
