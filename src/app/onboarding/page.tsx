@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation'
 import { createCompany } from './actions'
+import { requireUser } from '@/utils/context'
 
 export default async function OnboardingPage({
   searchParams,
@@ -6,6 +8,18 @@ export default async function OnboardingPage({
   searchParams: Promise<{ error?: string }>
 }) {
   const { error } = await searchParams
+
+  const { supabase, user } = await requireUser()
+  const { data: pending } = await supabase
+    .from('company_invites')
+    .select('token')
+    .ilike('email', user.email ?? '')
+    .is('accepted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (pending?.token) redirect('/invito/' + pending.token)
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text)] p-6">
