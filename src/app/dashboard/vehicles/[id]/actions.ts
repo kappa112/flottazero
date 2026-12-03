@@ -132,6 +132,18 @@ export async function deleteDocument(formData: FormData) {
   redirect(back || '/dashboard/vehicles/' + vehicleId)
 }
 
+export async function restoreVehicle(formData: FormData) {
+  const { supabase, user, membership } = await requireCompany()
+  const id = String(formData.get('id') ?? '')
+
+  const { error } = await supabase.from('vehicles').update({ deleted_at: null }).eq('id', id)
+  if (error) fail(id, 'Non puoi ripristinare questo veicolo')
+
+  await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Ripristinato veicolo')
+  revalidatePath('/dashboard')
+  redirect('/dashboard/vehicles/' + id)
+}
+
 export async function deleteVehicle(formData: FormData) {
   const { supabase, user, membership } = await requireCompany()
   const id = String(formData.get('id') ?? '')

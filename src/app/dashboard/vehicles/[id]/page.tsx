@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
 import {
@@ -8,6 +8,7 @@ import {
   uploadDocument,
   deleteDocument,
   deleteVehicle,
+  restoreVehicle,
   uploadPhoto,
   deletePhoto,
 } from './actions'
@@ -43,7 +44,8 @@ export default async function VehiclePage({
 }) {
   const { id } = await params
   const { error } = await searchParams
-  const { supabase } = await requireCompany()
+  const { supabase, user, membership } = await requireCompany()
+  const isAdmin = membership.role === 'admin'
 
   const { data: vehicle } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle()
   if (!vehicle) notFound()
@@ -69,7 +71,7 @@ export default async function VehiclePage({
 
   const { data: docsData } = await supabase
     .from('documents')
-    .select('id, kind, file_name, file_path, created_at')
+    .select('id, kind, file_name, file_path, uploaded_by, created_at')
     .eq('vehicle_id', id)
     .order('created_at', { ascending: false })
 
@@ -118,6 +120,9 @@ export default async function VehiclePage({
                   </span>
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  {vehicle.deleted_at && (
+                    <span className="rounded-full bg-amber-400/15 px-3 py-1 text-amber-300">archiviato</span>
+                  )}
                   <span className="rounded-full bg-[var(--bg)] px-3 py-1 capitalize">{vehicle.type}</span>
                   {vehicle.year && (
                     <span className="rounded-full bg-[var(--bg)] px-3 py-1">{vehicle.year}</span>
@@ -130,10 +135,17 @@ export default async function VehiclePage({
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
               <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-semibold text-neutral-950 hover:brightness-110">Modifica</Link>
-              <form action={deleteVehicle}>
-                <input type="hidden" name="id" value={vehicle.id} />
-                <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-400/10">Elimina</button>
-              </form>
+              {isAdmin && (vehicle.deleted_at ? (
+                <form action={restoreVehicle}>
+                  <input type="hidden" name="id" value={vehicle.id} />
+                  <button type="submit" className="rounded-lg border border-cyan-400/40 px-3 py-1.5 text-sm text-cyan-500">Ripristina</button>
+                </form>
+              ) : (
+                <form action={deleteVehicle}>
+                  <input type="hidden" name="id" value={vehicle.id} />
+                  <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-400/10">Archivia</button>
+                </form>
+              ))}
             </div>
           </div>
 
