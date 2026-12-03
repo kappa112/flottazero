@@ -1,10 +1,10 @@
-﻿import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 
 export const dynamic = 'force-dynamic'
 
-const OFFSETS = [30, 15, 7]
+const OFFSETS = [30, 15, 7, 0]
 
 function isoDate(d: Date) {
   return d.toISOString().slice(0, 10)
@@ -15,7 +15,12 @@ export async function GET(request: NextRequest) {
     const secret =
       request.headers.get('x-cron-secret') ?? request.nextUrl.searchParams.get('secret')
 
-    if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+    const bearer = request.headers.get('authorization')
+    const authorized =
+      Boolean(process.env.CRON_SECRET) &&
+      (secret === process.env.CRON_SECRET || bearer === 'Bearer ' + process.env.CRON_SECRET)
+
+    if (!authorized) {
       return NextResponse.json({ error: 'Non autorizzato' }, { status: 401 })
     }
 
@@ -47,8 +52,9 @@ export async function GET(request: NextRequest) {
 
     const { data: deadlines, error } = await supabase
       .from('deadlines')
-      .select('id, kind, due_date, vehicles(id, plate, make, model, company_id, assigned_to)')
+      .select('id, kind, due_date, vehicles!inner(id, plate, make, model, company_id, assigned_to, deleted_at)')
       .eq('status', 'attiva')
+      .is('vehicles.deleted_at', null)
       .in('due_date', targets.map((t) => t.date))
 
     if (error) {
@@ -64,7 +70,7 @@ export async function GET(request: NextRequest) {
     for (const deadline of deadlines ?? []) {
       const vehicle = deadline.vehicles as any
       const offset = offsetByDate.get(deadline.due_date)
-      if (!vehicle || !offset) continue
+      if (!vehicle || offset === undefined) continue
 
       const { data: already } = await supabase
         .from('reminders_log')
@@ -101,7 +107,7 @@ export async function GET(request: NextRequest) {
       }
 
       const label = [vehicle.make, vehicle.model].filter(Boolean).join(' ')
-      const when = 'tra ' + offset + ' giorni'
+      const when = offset === 0 ? 'oggi' : 'tra ' + offset + ' giorni'
 
       const html =
         '<div style="font-family:Arial,sans-serif;line-height:1.6">' +
