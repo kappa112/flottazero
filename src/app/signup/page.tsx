@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { signUp } from '../login/actions'
 
 export default async function SignupPage({
@@ -29,9 +29,11 @@ export default async function SignupPage({
           <h1 className="text-xl font-bold">Crea account</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">Inizia a usare FlottaZero</p>
 
-          <p className="mt-3 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-sm font-medium text-cyan-500">
-            Piano scelto: {planLabels[plan]}
-          </p>
+          {!(next ?? '').startsWith('/invito/') && (
+            <p className="mt-3 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-sm font-medium text-cyan-500">
+              Piano scelto: {planLabels[plan]}
+            </p>
+          )}
 
           {error && (
             <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
