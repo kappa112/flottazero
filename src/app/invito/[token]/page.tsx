@@ -37,7 +37,7 @@ export default async function InvitoPage({
           <>
             <h1 className="text-xl font-bold">Invito non valido</h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Il link Ã¨ scaduto oppure Ã¨ giÃ  stato usato.
+              Il link è scaduto oppure è già stato usato.
             </p>
             <Link href="/login" className="mt-5 block rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 text-center font-semibold text-neutral-950">
               Vai al login

@@ -31,8 +31,8 @@ export default async function PlanPage() {
         <h1 className="mt-4 text-xl font-bold text-cyan-500">Piano</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isOwner
-            ? 'Il cambio ÃƒÂ¨ immediato. Il limite vale sui nuovi inserimenti.'
-            : 'Solo il titolare dellÃ¢â‚¬â„¢azienda puÃƒÂ² cambiare piano.'}
+            ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
+            : 'Solo il titolare dell’azienda può cambiare piano.'}
         </p>
 
         {data?.cancel_at_period_end && data?.current_period_end && (

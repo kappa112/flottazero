@@ -168,7 +168,7 @@ export default async function DashboardPage({
               <details className="relative">
                 <summary className="menu-trigger flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
                   <span className="max-w-[140px] truncate text-cyan-400">{user.email}</span>
-                  <span aria-hidden className="text-[10px] opacity-70">Ã¢â€“Â¾</span>
+                  <span aria-hidden className="text-[10px] opacity-70">▾</span>
                 </summary>
                 <div className="dropdown-panel absolute right-0 z-20 mt-2 w-60 overflow-hidden border border-[var(--border)] bg-[var(--menu-bg)]">
                   <div className="border-b border-[var(--border)] px-3 py-2.5">
@@ -184,7 +184,7 @@ export default async function DashboardPage({
                     <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm">Spese</Link>
                     <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm">Documenti</Link>
                     {isAdmin && (
-                      <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">Registro attivitÃƒÂ </Link>
+                      <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">Registro attività</Link>
                     )}
                   </div>
                   {memberships.length > 1 && (

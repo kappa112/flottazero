@@ -144,7 +144,7 @@ export default async function TeamPage({
                 </button>
               </div>
               <p className="mt-2 text-xs text-[var(--muted)]">
-                Se la persona ha giÃ  un account viene aggiunta subito, altrimenti riceve un invito via email.
+                Se la persona ha già un account viene aggiunta subito, altrimenti riceve un invito via email.
               </p>
             </form>
           )}

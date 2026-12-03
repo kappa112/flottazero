@@ -8,7 +8,7 @@ import { requireCompany } from '@/utils/context'
 export async function inviteMember(formData: FormData) {
   const { supabase, user, membership } = await requireCompany()
   if (membership.role !== 'admin') {
-    redirect('/dashboard/team?error=' + encodeURIComponent('Solo il titolare puÃƒÂ² invitare'))
+    redirect('/dashboard/team?error=' + encodeURIComponent('Solo il titolare può invitare'))
   }
 
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
