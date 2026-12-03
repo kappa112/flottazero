@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
 
 type Entry = {
@@ -13,6 +14,7 @@ type Member = { user_id: string; full_name: string | null; email: string | null 
 
 export default async function ActivityPage() {
   const { supabase, membership } = await requireCompany()
+  if (membership.role !== 'admin') redirect('/dashboard')
 
   const { data } = await supabase
     .from('activity_log')
@@ -40,12 +42,12 @@ export default async function ActivityPage() {
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-cyan-500">Registro attività</h1>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">Registro attivitÃ </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">Ultime 200 operazioni dell&apos;azienda.</p>
 
         {entries.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
-            Nessuna attività registrata.
+            Nessuna attivitÃ  registrata.
           </p>
         ) : (
           <ul className="mt-6 divide-y divide-neutral-100 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
