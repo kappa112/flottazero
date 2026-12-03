@@ -8,7 +8,7 @@ import { requireCompany } from '@/utils/context'
 export async function inviteMember(formData: FormData) {
   const { supabase, user, membership } = await requireCompany()
   if (membership.role !== 'admin') {
-    redirect('/dashboard/team?error=' + encodeURIComponent('Solo il titolare puÃ² invitare'))
+    redirect('/dashboard/team?error=' + encodeURIComponent('Solo il titolare puÃƒÂ² invitare'))
   }
 
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
@@ -23,6 +23,7 @@ export async function inviteMember(formData: FormData) {
     const { error } = await supabase.rpc('add_company_member', {
       p_company_id: membership.company_id,
       p_email: email,
+      p_role: role,
     })
     if (error) redirect('/dashboard/team?error=' + encodeURIComponent(error.message))
     revalidatePath('/dashboard/team')
