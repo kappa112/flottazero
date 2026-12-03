@@ -1,6 +1,6 @@
-﻿import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://flottazero.vercel.app'
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.flottazero.it'
 
 const cities = ['milano','roma','torino','napoli','bologna','firenze','genova','bari','palermo','verona','padova','bergamo','brescia','modena','parma','trieste','catania','cagliari']
 const guides = ['revisione-auto-scadenza', 'bollo-auto-aziendale', 'documenti-obbligatori-mezzo-aziendale']

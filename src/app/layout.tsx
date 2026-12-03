@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import RegisterServiceWorker from '@/components/register-sw'
@@ -6,7 +6,7 @@ import ThemeToggle from '@/components/theme-toggle'
 import MetaPixel from '@/components/meta-pixel'
 import CookieBanner from '@/components/cookie-banner'
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://flottazero.vercel.app'
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.flottazero.it'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

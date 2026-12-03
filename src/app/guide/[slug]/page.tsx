@@ -1,9 +1,9 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ARTICLES } from '../data'
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://flottazero.vercel.app'
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.flottazero.it'
 
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }))

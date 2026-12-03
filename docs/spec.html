@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>FlottaZero - Specifica di progetto</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: #14181c; font-size: 10.5pt; line-height: 1.55; margin: 0; padding: 18mm 16mm; }
+  .head { display: flex; align-items: center; gap: 10px; border-bottom: 3px solid #0b6ea8; padding-bottom: 10px; }
+  .head img { width: 34px; height: 34px; border-radius: 8px; }
+  .brand { font-size: 15pt; font-weight: 700; letter-spacing: -.3px; }
+  .brand small { display: block; font-size: 8pt; font-weight: 400; color: #5b6670; letter-spacing: .04em; }
+  .meta { margin-left: auto; text-align: right; font-size: 8pt; color: #5b6670; }
+  h1 { font-size: 17pt; margin: 22px 0 4px; letter-spacing: -.3px; }
+  h2 { font-size: 11pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dde3e8; }
+  p, li { margin: 0 0 7px; }
+  ul { padding-left: 16px; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; background: #f1f4f6; padding: 1px 3px; border-radius: 3px; }
+  .note { background: #f1f7fb; border-left: 3px solid #0b6ea8; padding: 9px 12px; margin: 12px 0; font-size: 9.5pt; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .box { border: 1px solid #dde3e8; border-radius: 6px; padding: 9px 11px; font-size: 9.5pt; }
+  .box b { display: block; margin-bottom: 3px; }
+  .muted { color: #5b6670; }
+  .foot { position: fixed; bottom: 8mm; left: 16mm; right: 16mm; border-top: 1px solid #dde3e8; padding-top: 5px; font-size: 7.5pt; color: #77828c; display: flex; justify-content: space-between; }
+  h2, .box { break-inside: avoid; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <img src="../public/icon-192.png" alt="">
+    <div class="brand">FlottaZero<small>gestione parco mezzi</small></div>
+    <div class="meta">Documento di progetto v3<br>3 dicembre 2026</div>
+  </div>
+
+  <h1>Specifica e stato del progetto</h1>
+  <p class="muted">Documento interno di ripresa. Da leggere prima di toccare qualsiasi cosa.</p>
+
+  <div class="note">Salvato in <code>/docs/SPEC.md</code> e versionato con il codice. Va aggiornato a ogni decisione.</div>
+
+  <h2>1. Prodotto</h2>
+  <p>SaaS italiano per la gestione del parco mezzi di piccole flotte: scadenze, documenti, spese, assegnazione ai dipendenti. Promessa: "Zero scadenze dimenticate. Chi guida aggiorna, tu controlli."</p>
+  <p>Piani: Privato 9 €/3 mezzi/1 utente, Azienda 29 €/20 mezzi/utenti illimitati, Pro 59 €/illimitato con supporto, formazione ed export. Mensile, disdetta libera.</p>
+
+  <h2>2. Stack</h2>
+  <p>Next.js 16 su Vercel, Supabase per database, auth e storage, Resend per le email, Stripe per gli abbonamenti (in modalità test), PowerShell su Windows. Repository <code>kappa112/flottazero</code>.</p>
+
+  <h2>3. Ruoli</h2>
+  <div class="cols">
+    <div class="box"><b>admin</b>Crea e archivia mezzi, assegna, vede tutto il parco, invita anche altri admin, elimina documenti, legge il registro attività, modifica i dati azienda.</div>
+    <div class="box"><b>member</b>Vede solo i mezzi assegnati, aggiorna chilometraggio e note, carica documenti e li elimina se è l'autore, registra interventi e completa scadenze.</div>
+  </div>
+  <p style="margin-top:8px">L'isolamento è imposto dalla RLS e dalla funzione <code>can_see_vehicle()</code>, non dall'interfaccia. Chi appartiene a più aziende sceglie quella attiva dal menu, salvata in <code>profiles.active_company_id</code>.</p>
+
+  <h2>4. Modello dati</h2>
+  <p>Tabelle: <code>companies, profiles, company_members, company_invites, vehicles, deadlines, documents, maintenance_records, reminders_log, activity_log</code>.</p>
+  <ul>
+    <li><code>vehicles.deleted_at</code> archivia senza perdere storico; la targa si libera con un indice unico parziale.</li>
+    <li><code>deadlines.recurrence_months</code> per le scadenze periodiche.</li>
+    <li><code>documents.mime</code> e <code>size_bytes</code>; percorso storage <code>company_id/vehicle_id/uuid.ext</code>.</li>
+    <li><code>companies.trial_ends_at</code> per la prova; limiti di piano imposti dal trigger <code>vehicles_enforce_limit</code>.</li>
+  </ul>
+
+  <h2>5. Sicurezza</h2>
+  <ul>
+    <li>RLS attiva su tutte le tabelle, funzioni di supporto <code>security definer</code> per evitare ricorsione.</li>
+    <li>Bucket <code>documenti</code> privato, URL firmati a un'ora, limite 10 MB, soli PDF/JPG/PNG/WEBP/HEIC.</li>
+    <li><code>SUPABASE_SERVICE_ROLE_KEY</code> solo lato server; cron protetto da <code>CRON_SECRET</code> come bearer.</li>
+    <li>Webhook Stripe con verifica della firma.</li>
+    <li>Inviti legati all'indirizzo: il token vale solo per l'email invitata.</li>
+  </ul>
+
+  <h2>6. Avvisi e prova</h2>
+  <p>Cron giornaliero alle 07:00 UTC su <code>/api/cron/reminders</code>: soglie 30, 15, 7 e giorno stesso, idempotenti per unicità su <code>(deadline_id, offset_days)</code>, destinatari titolari e assegnatario. Lo stesso job avvisa a tre giorni dalla fine della prova e a scadenza riporta l'azienda a Privato.</p>
+  <p class="muted">Il piano scelto al signup attiva 14 giorni di prova, con banner in dashboard. Il pagamento passa da Stripe e dal webhook.</p>
+
+  <h2>7. Convenzioni di sviluppo</h2>
+  <ul>
+    <li><b>Codifica:</b> rileggere sempre con <code>Get-Content -Raw -Encoding UTF8</code>, altrimenti accenti e simboli si doppio-codificano.</li>
+    <li><b>Percorsi con quadre:</b> usare <code>-LiteralPath</code>.</li>
+    <li><b>Scrittura file:</b> <code>[System.IO.File]::WriteAllText</code> vuole percorso assoluto.</li>
+    <li><b>Stringhe con escape:</b> per blocchi multiriga usare here-string <code>@" ... "@</code>.</li>
+    <li><b>Ancoraggi:</b> sostituzioni su una riga sola, i file hanno fine riga Windows.</li>
+    <li><b>Prima di ogni push:</b> <code>npm run build</code> deve passare, poi verificare le sostituzioni con <code>Select-String</code>.</li>
+  </ul>
+
+  <h2>8. Fatto il 3 dicembre</h2>
+  <p class="muted">Backup completo; controllo indirizzo e ruolo negli inviti con unificazione su <code>company_invites</code> ed eliminazione dei doppioni; archiviazione mezzi; metadati e limiti documenti; policy storage per mezzo; visibilità ristretta per i dipendenti; gestione errori su documenti e archiviazione; esclusione degli archiviati da elenchi, totali ed export; cron riparato; prova 14 giorni; selettore azienda; registro attività riservato; correzione mojibake.</p>
+
+  <h2>9. Aperto</h2>
+  <ul>
+    <li><b>Dominio</b> da acquistare e verificare su Resend.</li>
+    <li>Chiavi Stripe live, nuovo endpoint webhook e nuovo segreto.</li>
+    <li>Paginazione documenti e URL firmati su richiesta.</li>
+    <li>Export PDF riservato al piano Pro.</li>
+    <li>Cambio email dal profilo.</li>
+    <li>Notifiche push PWA.</li>
+    <li>GDPR: informativa, nomina a responsabile, retention.</li>
+  </ul>
+
+  <div class="foot"><span>FlottaZero - documento interno</span><span>flottazero.vercel.app</span></div>
+</body>
+</html>
