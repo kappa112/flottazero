@@ -13,7 +13,7 @@ export default async function PlanPage() {
 
   const { data } = await supabase
     .from('companies')
-    .select('plan, created_by, stripe_customer_id, subscription_status, cancel_at_period_end, current_period_end')
+    .select('plan, created_by, stripe_customer_id, stripe_subscription_id, subscription_status, cancel_at_period_end, current_period_end')
     .eq('id', membership.company_id)
     .single()
 
@@ -31,8 +31,8 @@ export default async function PlanPage() {
         <h1 className="mt-4 text-xl font-bold text-cyan-500">Piano</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isOwner
-            ? 'Il cambio Ã¨ immediato. Il limite vale sui nuovi inserimenti.'
-            : 'Solo il titolare dellâ€™azienda puÃ² cambiare piano.'}
+            ? 'Il cambio ÃƒÂ¨ immediato. Il limite vale sui nuovi inserimenti.'
+            : 'Solo il titolare dellÃ¢â‚¬â„¢azienda puÃƒÂ² cambiare piano.'}
         </p>
 
         {data?.cancel_at_period_end && data?.current_period_end && (
