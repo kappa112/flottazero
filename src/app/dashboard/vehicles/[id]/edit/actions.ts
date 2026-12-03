@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -15,7 +15,8 @@ export async function updateVehicle(formData: FormData) {
 
   const yearRaw = String(formData.get('year') ?? '').trim()
   const odoRaw = String(formData.get('odometer') ?? '').trim()
-  const assigned = String(formData.get('assigned_to') ?? '').trim()
+  const assignedRaw = formData.get('assigned_to')
+  const assigned = assignedRaw === null ? undefined : String(assignedRaw).trim() || null
 
   const { error } = await supabase
     .from('vehicles')
@@ -26,7 +27,7 @@ export async function updateVehicle(formData: FormData) {
       year: yearRaw ? Number(yearRaw) : null,
       odometer: odoRaw ? Number(odoRaw) : null,
       type: String(formData.get('type') ?? 'auto'),
-      assigned_to: assigned || null,
+      assigned_to: assigned,
       notes: String(formData.get('notes') ?? '').trim() || null,
     })
     .eq('id', id)

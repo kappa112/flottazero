@@ -18,6 +18,7 @@ export default async function EditVehiclePage({
   const { id } = await params
   const { error } = await searchParams
   const { supabase, membership } = await requireCompany()
+  const isAdmin = membership.role === 'admin'
 
   const { data: vehicle } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle()
   if (!vehicle) notFound()
@@ -34,7 +35,7 @@ export default async function EditVehiclePage({
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
       <div className="mx-auto max-w-lg">
-        <Link href={'/dashboard/vehicles/' + id} className="text-sm text-[var(--muted)]">
+        <Link href={'/dashboard/vehicles/' + id} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
           &larr; Torna al veicolo
         </Link>
 
@@ -97,7 +98,7 @@ export default async function EditVehiclePage({
 
             <div>
               <label className="text-sm font-medium text-[var(--muted)]">Assegnato a</label>
-              <select name="assigned_to" defaultValue={vehicle.assigned_to ?? ''} className={inputClass}>
+              <select name="assigned_to" defaultValue={vehicle.assigned_to ?? ''} disabled={!isAdmin} className={inputClass}>
                 <option value="">Nessuno</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -105,7 +106,7 @@ export default async function EditVehiclePage({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-[var(--muted)]">{members.length} utenti in elenco</p>
+              <p className="mt-1 text-xs text-[var(--muted)]">{isAdmin ? members.length + ' utenti in elenco' : 'Solo il titolare può riassegnare'}</p>
             </div>
 
             <div>
