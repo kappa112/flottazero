@@ -1,4 +1,4 @@
-﻿import { redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 
 export type Membership = {
@@ -25,6 +25,7 @@ export async function requireCompany() {
     .from('company_members')
     .select('company_id, role, companies(name)')
     .eq('user_id', user.id)
+    .order('created_at', { ascending: true })
     .limit(1)
     .maybeSingle()
 

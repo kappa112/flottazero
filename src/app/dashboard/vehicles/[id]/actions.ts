@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -123,12 +123,11 @@ export async function deleteDocument(formData: FormData) {
   const path = String(formData.get('path') ?? '')
   const back = String(formData.get('back') ?? '')
 
-  await Promise.all([
-    supabase.from('documents').delete().eq('id', id),
-    supabase.storage.from('documenti').remove([path]),
-  ])
+  const { error } = await supabase.from('documents').delete().eq('id', id)
+  if (error) fail(vehicleId, 'Non puoi eliminare questo documento')
 
-  void logActivity(supabase, membership.company_id, user.id, 'documento', 'Eliminato documento')
+  await supabase.storage.from('documenti').remove([path])
+  await logActivity(supabase, membership.company_id, user.id, 'documento', 'Eliminato documento')
 
   redirect(back || '/dashboard/vehicles/' + vehicleId)
 }
@@ -138,12 +137,15 @@ export async function deleteVehicle(formData: FormData) {
   const id = String(formData.get('id') ?? '')
 
   const { data: vehicle } = await supabase.from('vehicles').select('plate').eq('id', id).maybeSingle()
-  const { data: docs } = await supabase.from('documents').select('file_path').eq('vehicle_id', id)
-  const paths = (docs ?? []).map((d) => d.file_path)
-  if (paths.length > 0) await supabase.storage.from('documenti').remove(paths)
 
-  await supabase.from('vehicles').delete().eq('id', id)
-  await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Eliminato veicolo ' + (vehicle?.plate ?? ''))
+  const { error } = await supabase
+    .from('vehicles')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id)
+
+  if (error) fail(id, 'Non puoi archiviare questo veicolo')
+
+  await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Archiviato veicolo ' + (vehicle?.plate ?? ''))
 
   revalidatePath('/dashboard')
   redirect('/dashboard')

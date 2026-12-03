@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { deleteDocument } from '@/app/dashboard/vehicles/[id]/actions'
 import SelectMenu from '@/components/select-menu'
@@ -8,6 +8,7 @@ type Doc = {
   kind: string
   file_name: string | null
   file_path: string
+  uploaded_by: string | null
   created_at: string
   vehicles: { id: string; plate: string } | null
 }
@@ -26,14 +27,16 @@ export default async function DocumentsPage({
     .from('vehicles')
     .select('id, plate')
     .eq('company_id', membership.company_id)
+    .is('deleted_at', null)
     .order('plate')
   if (!isAdmin) vq = vq.eq('assigned_to', user.id)
   const { data: vehicleList } = await vq
 
   let q = supabase
     .from('documents')
-    .select('id, kind, file_name, file_path, created_at, vehicles!inner(id, plate, company_id, assigned_to)')
+    .select('id, kind, file_name, file_path, uploaded_by, created_at, vehicles!inner(id, plate, company_id, assigned_to)')
     .eq('vehicles.company_id', membership.company_id)
+    .is('vehicles.deleted_at', null)
     .order('created_at', { ascending: false })
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
@@ -128,6 +131,7 @@ export default async function DocumentsPage({
                     Apri
                   </a>
                 )}
+                {(isAdmin || d.uploaded_by === user.id) && (
                 <form action={deleteDocument}>
                   <input type="hidden" name="id" value={d.id} />
                   <input type="hidden" name="path" value={d.file_path} />
@@ -137,6 +141,7 @@ export default async function DocumentsPage({
                     Elimina
                   </button>
                 </form>
+                )}
               </li>
             ))}
           </ul>
