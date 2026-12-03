@@ -3,9 +3,9 @@ import Link from 'next/link'
 export default async function VerifyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string }>
+  searchParams: Promise<{ email?: string; next?: string }>
 }) {
-  const { email } = await searchParams
+  const { email, next } = await searchParams
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text)] p-6">
@@ -18,7 +18,7 @@ export default async function VerifyPage({
         <p className="mt-4 text-xs text-[var(--muted)]">
           Se non arriva in qualche minuto, guarda nello spam.
         </p>
-        <Link href="/login" className="mt-6 inline-block text-sm font-medium text-blue-600">
+        <Link href={'/login?next=' + encodeURIComponent(next ?? '')} className="mt-6 inline-block text-sm font-medium text-blue-600">
           Vai al login
         </Link>
       </div>

@@ -1,4 +1,4 @@
-﻿'use server'
+'use server'
 
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
@@ -40,10 +40,10 @@ export async function signUp(formData: FormData) {
     },
   })
 
-  if (error) redirect('/signup?plan=' + plan + '&error=' + encodeURIComponent(error.message))
+  if (error) redirect('/signup?plan=' + plan + '&error=' + encodeURIComponent(error.message) + '&next=' + encodeURIComponent(next))
 
   if (!data.session) {
-    redirect('/verifica-email?email=' + encodeURIComponent(email))
+    redirect('/verifica-email?email=' + encodeURIComponent(email) + '&next=' + encodeURIComponent(target))
   }
 
   redirect(target)
