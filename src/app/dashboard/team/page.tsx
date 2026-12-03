@@ -128,6 +128,14 @@ export default async function TeamPage({
                   placeholder="email della persona"
                   className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400"
                 />
+                <select
+                  name="role"
+                  defaultValue="member"
+                  className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-2 text-sm text-[var(--text)] outline-none focus:border-cyan-400"
+                >
+                  <option value="member">Dipendente</option>
+                  <option value="admin">Titolare</option>
+                </select>
                 <button
                   type="submit"
                   className="shrink-0 rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:brightness-110"
@@ -136,7 +144,7 @@ export default async function TeamPage({
                 </button>
               </div>
               <p className="mt-2 text-xs text-[var(--muted)]">
-                Se la persona ha già un account viene aggiunta subito, altrimenti riceve un invito via email.
+                Se la persona ha giÃ  un account viene aggiunta subito, altrimenti riceve un invito via email.
               </p>
             </form>
           )}

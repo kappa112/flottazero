@@ -8,13 +8,15 @@ import { requireCompany } from '@/utils/context'
 export async function inviteMember(formData: FormData) {
   const { supabase, user, membership } = await requireCompany()
   if (membership.role !== 'admin') {
-    redirect('/dashboard/team?error=' + encodeURIComponent('Solo il titolare può invitare'))
+    redirect('/dashboard/team?error=' + encodeURIComponent('Solo il titolare puÃ² invitare'))
   }
 
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
   if (!email.includes('@')) {
     redirect('/dashboard/team?error=' + encodeURIComponent('Inserisci una email valida'))
   }
+
+  const role = String(formData.get('role') ?? 'member') === 'admin' ? 'admin' : 'member'
 
   const { data: existing } = await supabase.rpc('find_user_by_email', { p_email: email })
   if (existing) {
@@ -36,7 +38,7 @@ export async function inviteMember(formData: FormData) {
 
   const { data: invite, error } = await supabase
     .from('company_invites')
-    .insert({ company_id: membership.company_id, email, invited_by: user.id })
+    .insert({ company_id: membership.company_id, email, role, invited_by: user.id })
     .select('token')
     .single()
 
