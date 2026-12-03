@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { signOut } from '@/app/login/actions'
 import ThemeToggle from '@/components/theme-toggle'
@@ -51,12 +51,15 @@ export default async function DashboardPage({
 
   const { data: planData } = await supabase
     .from('companies')
-    .select('plan')
+    .select('plan, subscription_status, trial_ends_at')
     .eq('id', companyId)
     .single()
   const plan = (planData?.plan as string) ?? 'privato'
   const limits: Record<string, number> = { privato: 3, azienda: 20 }
   const limit = plan === 'pro' ? null : limits[plan] ?? 3
+  const trialEnds = (planData as { trial_ends_at?: string | null } | null)?.trial_ends_at ?? null
+  const onTrial = (planData as { subscription_status?: string | null } | null)?.subscription_status === 'trialing' && trialEnds
+  const trialDays = trialEnds ? Math.ceil((new Date(trialEnds).getTime() - Date.now()) / 86400000) : 0
 
   const { count: companyTotal } = await supabase
     .from('vehicles')
@@ -211,6 +214,12 @@ export default async function DashboardPage({
       </header>
 
       <div className="mx-auto max-w-4xl px-6 py-8">
+        {onTrial && (
+          <p className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
+            Prova del piano {plan}: {trialDays > 0 ? 'ti restano ' + trialDays + ' giorni' : 'scade oggi'}.
+            {' '}<Link href="/dashboard/plan" className="font-medium underline">Attiva l'abbonamento</Link>
+          </p>
+        )}
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-sm text-[var(--muted)]">Mezzi</p>

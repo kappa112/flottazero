@@ -19,7 +19,7 @@ export default async function PlanPage() {
 
   const current = (data?.plan as string) ?? 'privato'
   const isOwner = data?.created_by === user.id
-  const subscribed = data?.subscription_status === 'active' || data?.subscription_status === 'trialing'
+  const canChange = Boolean(data?.stripe_subscription_id)
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
@@ -31,8 +31,8 @@ export default async function PlanPage() {
         <h1 className="mt-4 text-xl font-bold text-cyan-500">Piano</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {isOwner
-            ? 'Il cambio è immediato. Il limite vale sui nuovi inserimenti.'
-            : 'Solo il titolare dell’azienda può cambiare piano.'}
+            ? 'Il cambio Ã¨ immediato. Il limite vale sui nuovi inserimenti.'
+            : 'Solo il titolare dellâ€™azienda puÃ² cambiare piano.'}
         </p>
 
         {data?.cancel_at_period_end && data?.current_period_end && (
@@ -72,7 +72,7 @@ export default async function PlanPage() {
                     <li key={f}>+ {f}</li>
                   ))}
                 </ul>
-                <form action={subscribed ? changePlan : createCheckout} className="mt-5">
+                <form action={canChange ? changePlan : createCheckout} className="mt-5">
                   <input type="hidden" name="plan" value={p.id} />
                   <button
                     type="submit"

@@ -19,11 +19,15 @@ export async function createCompany(formData: FormData) {
   const metaPlan = String(((user.user_metadata ?? {}) as { plan?: string }).plan ?? 'privato')
   const plan = ['privato', 'azienda', 'pro'].includes(metaPlan) ? metaPlan : 'privato'
 
+  const trial = plan !== 'privato'
+
   const { error } = await supabase.from('companies').insert({
     name,
     vat: vat || null,
     created_by: user.id,
     plan,
+    subscription_status: trial ? 'trialing' : null,
+    trial_ends_at: trial ? new Date(Date.now() + 14 * 86400000).toISOString() : null,
   })
 
   if (error) redirect('/onboarding?error=' + encodeURIComponent(error.message))
