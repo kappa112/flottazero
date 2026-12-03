@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import SelectMenu from '@/components/select-menu'
 
@@ -30,7 +30,7 @@ export default async function ExpensesPage({
   let latestQ = supabase
     .from('maintenance_records')
     .select('performed_on, vehicles!inner(company_id, assigned_to)')
-    .eq('vehicles.company_id', membership.company_id)
+    .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
     .order('performed_on', { ascending: false })
     .limit(1)
   if (!isAdmin) latestQ = latestQ.eq('vehicles.assigned_to', user.id)
@@ -43,7 +43,7 @@ export default async function ExpensesPage({
   const lastDay = new Date(y, m, 0).getDate()
   const to = month + '-' + String(lastDay).padStart(2, '0')
 
-  let vq = supabase.from('vehicles').select('id, plate').eq('company_id', membership.company_id).order('plate')
+  let vq = supabase.from('vehicles').select('id, plate').eq('company_id', membership.company_id).is('deleted_at', null).order('plate')
   if (!isAdmin) vq = vq.eq('assigned_to', user.id)
   const { data: vehicleList } = await vq
   const term = search.trim().replace(/,/g, ' ')
@@ -58,7 +58,7 @@ export default async function ExpensesPage({
   let q = supabase
     .from('maintenance_records')
     .select('id, performed_on, description, supplier, doc_kind, amount, vehicles!inner(id, plate, company_id, assigned_to)')
-    .eq('vehicles.company_id', membership.company_id)
+    .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
     .gte('performed_on', from)
     .lte('performed_on', to)
     .order('performed_on', { ascending: false })
@@ -74,7 +74,7 @@ export default async function ExpensesPage({
   let yearQ = supabase
     .from('maintenance_records')
     .select('amount, vehicles!inner(company_id, assigned_to)')
-    .eq('vehicles.company_id', membership.company_id)
+    .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
     .gte('performed_on', y + '-01-01')
     .lte('performed_on', y + '-12-31')
 

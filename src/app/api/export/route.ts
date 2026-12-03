@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     let q = supabase
       .from('maintenance_records')
       .select('performed_on, description, supplier, amount, vehicles!inner(plate, company_id, assigned_to)')
-      .eq('vehicles.company_id', membership.company_id)
+      .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
       .order('performed_on', { ascending: false })
 
     if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
   let q = supabase
     .from('vehicles')
     .select('plate, make, model, year, odometer, type, assigned_to, deadlines(kind, due_date, status)')
-    .eq('company_id', membership.company_id)
+    .eq('company_id', membership.company_id).is('deleted_at', null)
     .order('plate')
 
   if (!isAdmin) q = q.eq('assigned_to', user.id)

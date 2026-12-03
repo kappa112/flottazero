@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { requireCompany } from '@/utils/context'
 
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
   let q = supabase
     .from('maintenance_records')
     .select('performed_on, description, supplier, doc_kind, amount, vehicles!inner(plate, company_id, assigned_to)')
-    .eq('vehicles.company_id', membership.company_id)
+    .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
     .gte('performed_on', month + '-01')
     .lte('performed_on', month + '-' + String(lastDay).padStart(2, '0'))
     .order('performed_on', { ascending: false })
