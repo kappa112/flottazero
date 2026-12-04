@@ -171,8 +171,8 @@ export async function GET(request: Request) {
     }
     page.drawRectangle({ x: 48, y: 640, width: 499.28, height: 18, color: cyan })
     for (const c of cols) {
-      if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, white)
-      else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
+      if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 645, white)
+      else page.drawText(c.label, { x: c.x, y: 645, size: 8, font: bold, color: white })
     }
     cursor = 628
   }
