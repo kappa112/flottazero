@@ -165,17 +165,17 @@ export async function GET(request: Request) {
         ? ' di ' + (vehicleLabel ?? 'mezzo') + ' ' + (vehiclePlate ?? '')
         : " dell'intera flotta"
       const oggetto = 'Riepilogo spese' + scope + ' dal ' + itDate(rangeFrom) + ' al ' + itDate(rangeTo) + ' - ' + rows.length + (rows.length === 1 ? ' voce' : ' voci')
-      page.drawText(fit(oggetto, 430, 10, bold), { x: 48, y: 698, size: 10, font: bold, color: dark })
+      page.drawText(fit(oggetto, 430, 10, bold), { x: 48, y: 676, size: 10, font: bold, color: dark })
       if (filters.length) {
-        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 684, size: 7, font, color: muted })
+        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 663, size: 7, font, color: muted })
       }
     }
-    page.drawRectangle({ x: 48, y: 660, width: 499.28, height: 18, color: cyan })
+    page.drawRectangle({ x: 48, y: 640, width: 499.28, height: 18, color: cyan })
     for (const c of cols) {
       if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, white)
       else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
     }
-    cursor = 648
+    cursor = 628
   }
 
   newPage(true)
@@ -192,7 +192,7 @@ export async function GET(request: Request) {
 
   for (const [key, list] of groups) {
     const [gy, gm] = key.split('-').map(Number)
-    if (cursor < 140) newPage(false)
+    if (cursor < 200) newPage(false)
     page.drawRectangle({ x: 48, y: cursor - 4, width: 499.28, height: 18, color: rgb(0.93, 0.96, 0.99) })
     page.drawText(MONTHS[gm - 1] + ' ' + gy, { x: 52, y: cursor, size: 9, font: bold, color: deep })
     cursor -= 20
@@ -215,11 +215,13 @@ export async function GET(request: Request) {
       if (c.align === 'right') right(text, 8.5, ci === 4 ? bold : font, c.x + c.w, cursor, ci === 4 ? deep : muted)
       else page.drawText(text, { x: c.x, y: cursor, size: 8.5, font: ci === 4 ? bold : font, color: muted })
     })
+    sub += Number(r.amount ?? 0)
+    grand += Number(r.amount ?? 0)
     page.drawLine({ start: { x: 48, y: cursor - 6 }, end: { x: 547.28, y: cursor - 6 }, thickness: 0.4, color: rgb(0.87, 0.91, 0.98) })
     cursor -= 18
     })
 
-    if (cursor < 120) newPage(false)
+    if (cursor < 140) newPage(false)
     right('Totale ' + MONTHS[gm - 1] + ': ' + money(sub), 9, bold, 547.28, cursor, deep)
     page.drawLine({ start: { x: 48, y: cursor + 12 }, end: { x: 547.28, y: cursor + 12 }, thickness: 0.5, color: line })
     cursor -= 26
