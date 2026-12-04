@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { updateProfile, changePassword, updateCompany, uploadLogo, deleteLogo } from './actions'
 import LogoUpload from '@/components/logo-upload'
+import DeleteAccount from '@/components/delete-account'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400'
@@ -142,6 +143,16 @@ export default async function ProfilePage({
               Cambia password
             </button>
           </form>
+        </section>
+        <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h2 className="font-semibold">Eliminazione account</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Cancella l&apos;account e i dati collegati. Se sei l&apos;unico membro dell&apos;azienda viene
+            cancellata anche quella, con mezzi, spese e documenti. L&apos;operazione è irreversibile.
+          </p>
+          <div className="mt-5">
+            <DeleteAccount />
+          </div>
         </section>
       </div>
     </main>

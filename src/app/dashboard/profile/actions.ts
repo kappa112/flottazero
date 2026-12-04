@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { requireUser, requireCompany } from '@/utils/context'
+import { createAdminClient } from '@/utils/supabase/admin'
 
 export async function updateProfile(formData: FormData) {
   const { supabase, user } = await requireUser()
@@ -114,4 +115,90 @@ export async function updateCompany(formData: FormData) {
 
   revalidatePath('/dashboard/profile')
   redirect('/dashboard/profile?ok=' + encodeURIComponent('Dati azienda aggiornati'))
+}
+
+
+export async function deleteAccount() {
+  const { supabase, user } = await requireUser()
+  const admin = createAdminClient()
+
+  const { data: memberships } = await admin
+    .from('company_members')
+    .select('company_id, role')
+    .eq('user_id', user.id)
+
+  for (const m of memberships ?? []) {
+    const { count } = await admin
+      .from('company_members')
+      .select('id', { count: 'exact', head: true })
+      .eq('company_id', m.company_id)
+
+    const others = (count ?? 0) - 1
+
+    if (others <= 0) {
+      const { data: vehicles } = await admin
+        .from('vehicles')
+        .select('id')
+        .eq('company_id', m.company_id)
+
+      const ids = (vehicles ?? []).map((v) => v.id)
+      if (ids.length) {
+        const { data: docs } = await admin
+          .from('documents')
+          .select('file_path')
+          .in('vehicle_id', ids)
+        const paths = (docs ?? []).map((d) => d.file_path).filter(Boolean)
+        if (paths.length) await admin.storage.from('documenti').remove(paths)
+      }
+
+      const { data: company } = await admin
+        .from('companies')
+        .select('logo_path')
+        .eq('id', m.company_id)
+        .maybeSingle()
+      if (company?.logo_path) await admin.storage.from('loghi').remove([company.logo_path])
+
+      await admin.from('companies').delete().eq('id', m.company_id)
+      continue
+    }
+
+    if (m.role === 'admin') {
+      const { count: adminCount } = await admin
+        .from('company_members')
+        .select('id', { count: 'exact', head: true })
+        .eq('company_id', m.company_id)
+        .eq('role', 'admin')
+        .neq('user_id', user.id)
+
+      if ((adminCount ?? 0) === 0) {
+        const { data: next } = await admin
+          .from('company_members')
+          .select('user_id')
+          .eq('company_id', m.company_id)
+          .neq('user_id', user.id)
+          .order('created_at', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+
+        if (next?.user_id) {
+          await admin
+            .from('company_members')
+            .update({ role: 'admin' })
+            .eq('company_id', m.company_id)
+            .eq('user_id', next.user_id)
+        }
+      }
+    }
+
+    await admin
+      .from('company_members')
+      .delete()
+      .eq('company_id', m.company_id)
+      .eq('user_id', user.id)
+  }
+
+  await admin.from('profiles').delete().eq('id', user.id)
+  await supabase.auth.signOut()
+  await admin.auth.admin.deleteUser(user.id)
+  redirect('/?account=eliminato')
 }
