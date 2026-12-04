@@ -11,6 +11,8 @@ import {
   restoreVehicle,
   uploadPhoto,
   deletePhoto,
+  updateMaintenance,
+  deleteMaintenance,
 } from './actions'
 import DocUpload from '@/components/doc-upload'
 import PhotoUpload from '@/components/photo-upload'
@@ -40,10 +42,13 @@ export default async function VehiclePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; page?: string }>
 }) {
   const { id } = await params
-  const { error } = await searchParams
+  const { error, page: pageParam } = await searchParams
+  const PAGE_SIZE = 10
+  const page = Math.max(1, Number(pageParam) || 1)
+  const mFrom = (page - 1) * PAGE_SIZE
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
 
@@ -75,14 +80,21 @@ export default async function VehiclePage({
 
   const documents = docsData ?? []
 
-  const { data: maintenanceData } = await supabase
+  const { data: maintenanceData, count: mCount } = await supabase
     .from('maintenance_records')
-    .select('id, performed_on, description, amount, supplier')
+    .select('id, performed_on, description, amount, supplier, doc_kind', { count: 'exact' })
     .eq('vehicle_id', id)
     .order('performed_on', { ascending: false })
+    .range(mFrom, mFrom + PAGE_SIZE - 1)
 
   const maintenance = maintenanceData ?? []
-  const totalSpent = maintenance.reduce((sum, m) => sum + Number(m.amount ?? 0), 0)
+  const { data: allRecords } = await supabase
+    .from('maintenance_records')
+    .select('amount')
+    .eq('vehicle_id', id)
+  const totalSpent = (allRecords ?? []).reduce((sum, m) => sum + Number(m.amount ?? 0), 0)
+  const mTotal = mCount ?? 0
+  const mLastPage = Math.max(1, Math.ceil(mTotal / PAGE_SIZE))
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
@@ -274,19 +286,47 @@ export default async function VehiclePage({
           ) : (
             <ul className="mt-4 divide-y divide-neutral-100">
               {maintenance.map((m) => (
-                <li key={m.id} className="flex items-start justify-between gap-4 py-2">
-                  <div>
-                    <p className="text-sm text-[var(--text)]">{m.description}</p>
-                    <p className="text-xs text-[var(--muted)]">
-                      {new Date(m.performed_on + 'T00:00:00').toLocaleDateString('it-IT')}
-                      {m.supplier ? ' - ' + m.supplier : ''}
-                    </p>
-                  </div>
-                  <p className="shrink-0 text-sm font-medium text-[var(--text)]">
-                    {Number(m.amount).toFixed(2)} EUR
-                  </p>
-                </li>
-              ))}
+                  <li key={m.id} className="py-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm text-[var(--text)]">{m.description}</p>
+                        <p className="text-xs text-[var(--muted)]">
+                          {new Date(m.performed_on + 'T00:00:00').toLocaleDateString('it-IT')}
+                          {m.supplier ? ' - ' + m.supplier : ''}
+                        </p>
+                      </div>
+                      <p className="shrink-0 text-sm font-medium text-[var(--text)]">
+                        {Number(m.amount).toFixed(2)} EUR
+                      </p>
+                    </div>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-xs text-cyan-500">Modifica</summary>
+                      <form action={updateMaintenance} className="mt-2 grid grid-cols-2 gap-2">
+                        <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                        <input type="hidden" name="id" value={m.id} />
+                        <div className="col-span-2">
+                          <input name="description" type="text" required defaultValue={m.description} className={inputClass} />
+                        </div>
+                        <input name="performed_on" type="date" defaultValue={m.performed_on} className={inputClass} />
+                        <input name="amount" type="text" defaultValue={String(m.amount ?? 0)} className={inputClass} />
+                        <input name="supplier" type="text" defaultValue={m.supplier ?? ''} placeholder="Fornitore" className={inputClass} />
+                        <input name="doc_kind" type="text" defaultValue={m.doc_kind ?? ''} placeholder="Tipo" className={inputClass} />
+                        <div className="col-span-2">
+                          <button type="submit" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-1.5 text-xs font-semibold text-neutral-950">
+                            Salva
+                          </button>
+                        </div>
+                      </form>
+                      <form action={deleteMaintenance} className="mt-2">
+                        <input type="hidden" name="vehicle_id" value={vehicle.id} />
+                        <input type="hidden" name="id" value={m.id} />
+                        <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1 text-xs text-red-400 hover:bg-red-400/10">
+                          Elimina intervento
+                        </button>
+                      </form>
+                    </details>
+                  </li>
+                ))}
             </ul>
           )}
 

@@ -201,3 +201,48 @@ export async function deletePhoto(formData: FormData) {
   revalidatePath('/dashboard')
   redirect('/dashboard/vehicles/' + vehicleId)
 }
+
+export async function updateMaintenance(formData: FormData) {
+  const { supabase, user, membership } = await requireCompany()
+  const vehicleId = String(formData.get('vehicle_id') ?? '')
+  const id = String(formData.get('id') ?? '')
+  const description = String(formData.get('description') ?? '').trim()
+  const performedOn = String(formData.get('performed_on') ?? '')
+  const amountRaw = String(formData.get('amount') ?? '0').replace(',', '.')
+  const supplier = String(formData.get('supplier') ?? '').trim()
+  const docKind = String(formData.get('doc_kind') ?? '').trim()
+
+  if (!description) fail(vehicleId, 'Inserisci la descrizione')
+
+  const { error } = await supabase
+    .from('maintenance_records')
+    .update({
+      description,
+      performed_on: performedOn || undefined,
+      amount: Number(amountRaw) || 0,
+      supplier: supplier || null,
+      doc_kind: docKind || null,
+    })
+    .eq('id', id)
+
+  if (error) fail(vehicleId, error.message)
+
+  await logActivity(supabase, membership.company_id, user.id, 'spesa', 'Modificato intervento: ' + description)
+
+  revalidatePath('/dashboard/vehicles/' + vehicleId)
+  redirect('/dashboard/vehicles/' + vehicleId)
+}
+
+export async function deleteMaintenance(formData: FormData) {
+  const { supabase, user, membership } = await requireCompany()
+  const vehicleId = String(formData.get('vehicle_id') ?? '')
+  const id = String(formData.get('id') ?? '')
+
+  const { error } = await supabase.from('maintenance_records').delete().eq('id', id)
+  if (error) fail(vehicleId, error.message)
+
+  await logActivity(supabase, membership.company_id, user.id, 'spesa', 'Eliminato intervento')
+
+  revalidatePath('/dashboard/vehicles/' + vehicleId)
+  redirect('/dashboard/vehicles/' + vehicleId)
+}
