@@ -30,7 +30,7 @@
   <div class="head">
     <img src="../public/icon-192.png" alt="">
     <div class="brand">FlottaZero<small>gestione parco mezzi</small></div>
-    <div class="meta">Documento di progetto v3<br>3 dicembre 2026</div>
+    <div class="meta">Documento di progetto v4<br>4 dicembre 2026<br>www.flottazero.it</div>
   </div>
 
   <h1>Specifica e stato del progetto</h1>
@@ -87,13 +87,14 @@
   <h2>8. Fatto il 3 dicembre</h2>
   <p class="muted">Backup completo; controllo indirizzo e ruolo negli inviti con unificazione su <code>company_invites</code> ed eliminazione dei doppioni; archiviazione mezzi; metadati e limiti documenti; policy storage per mezzo; visibilità ristretta per i dipendenti; gestione errori su documenti e archiviazione; esclusione degli archiviati da elenchi, totali ed export; cron riparato; prova 14 giorni; selettore azienda; registro attività riservato; correzione mojibake.</p>
 
-  <h2>9. Aperto</h2>
+  <h2>9. Fatto il 4 dicembre</h2>
+  <p class="muted">Dominio flottazero.it acquistato, sito, redirect e certificato configurati, Resend verificato con SPF e DKIM, SMTP personalizzato su Supabase, mittente noreply@flottazero.it. Logo aziendale con bucket dedicato, visibile nel profilo e nell intestazione della dashboard. Cambio email dal profilo con conferma. PDF spese riscritto: intervallo di date, raggruppamento per mese con totali, oggetto con perimetro e filtri, intestazione con marchio. Filtri automatici in dashboard, spese e documenti. Registro attività riservato agli admin. Correzione della codifica dei caratteri.</p>
+
+  <h2>10. Aperto</h2>
   <ul>
-    <li><b>Dominio</b> da acquistare e verificare su Resend.</li>
     <li>Chiavi Stripe live, nuovo endpoint webhook e nuovo segreto.</li>
     <li>Paginazione documenti e URL firmati su richiesta.</li>
     <li>Export PDF riservato al piano Pro.</li>
-    <li>Cambio email dal profilo.</li>
     <li>Notifiche push PWA.</li>
     <li>GDPR: informativa, nomina a responsabile, retention.</li>
   </ul>
