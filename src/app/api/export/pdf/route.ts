@@ -165,22 +165,41 @@ export async function GET(request: Request) {
         ? ' di ' + (vehicleLabel ?? 'mezzo') + ' ' + (vehiclePlate ?? '')
         : " dell'intera flotta"
       const oggetto = 'Riepilogo spese' + scope + ' dal ' + itDate(rangeFrom) + ' al ' + itDate(rangeTo) + ' - ' + rows.length + (rows.length === 1 ? ' voce' : ' voci')
-      page.drawText(fit(oggetto, 430, 10, bold), { x: 48, y: 706, size: 10, font: bold, color: dark })
+      page.drawText(fit(oggetto, 430, 10, bold), { x: 48, y: 698, size: 10, font: bold, color: dark })
       if (filters.length) {
-        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 688, size: 7, font, color: muted })
+        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 684, size: 7, font, color: muted })
       }
     }
-    page.drawRectangle({ x: 48, y: 668, width: 499.28, height: 18, color: cyan })
+    page.drawRectangle({ x: 48, y: 660, width: 499.28, height: 18, color: cyan })
     for (const c of cols) {
       if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, white)
       else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
     }
-    cursor = 656
+    cursor = 648
   }
 
   newPage(true)
 
-  rows.forEach((r, i) => {
+  const groups = new Map<string, Row[]>()
+  for (const r of rows) {
+    const key = r.performed_on.slice(0, 7)
+    const arr = groups.get(key) ?? []
+    arr.push(r)
+    groups.set(key, arr)
+  }
+
+  let grand = 0
+
+  for (const [key, list] of groups) {
+    const [gy, gm] = key.split('-').map(Number)
+    if (cursor < 140) newPage(false)
+    page.drawRectangle({ x: 48, y: cursor - 4, width: 499.28, height: 18, color: rgb(0.93, 0.96, 0.99) })
+    page.drawText(MONTHS[gm - 1] + ' ' + gy, { x: 52, y: cursor, size: 9, font: bold, color: deep })
+    cursor -= 20
+
+    let sub = 0
+
+    list.forEach((r, i) => {
     if (cursor < 95) newPage(false)
     if (i % 2 === 1) page.drawRectangle({ x: 48, y: cursor - 5, width: 499.28, height: 18, color: zebra })
     const values = [
@@ -198,7 +217,13 @@ export async function GET(request: Request) {
     })
     page.drawLine({ start: { x: 48, y: cursor - 6 }, end: { x: 547.28, y: cursor - 6 }, thickness: 0.4, color: rgb(0.87, 0.91, 0.98) })
     cursor -= 18
-  })
+    })
+
+    if (cursor < 120) newPage(false)
+    right('Totale ' + MONTHS[gm - 1] + ': ' + money(sub), 9, bold, 547.28, cursor, deep)
+    page.drawLine({ start: { x: 48, y: cursor + 12 }, end: { x: 547.28, y: cursor + 12 }, thickness: 0.5, color: line })
+    cursor -= 26
+  }
 
   if (rows.length === 0) {
     page.drawText('Nessuna spesa per i filtri selezionati.', { x: 48, y: cursor, size: 9, font, color: muted })
@@ -208,8 +233,8 @@ export async function GET(request: Request) {
   if (cursor < 120) newPage(false)
   page.drawLine({ start: { x: 348, y: cursor + 4 }, end: { x: 547.28, y: cursor + 4 }, thickness: 1, color: cyan })
   page.drawRectangle({ x: 348, y: cursor - 34, width: 199.28, height: 36, color: rgb(0.9, 0.94, 1) })
-  page.drawText('Totale', { x: 360, y: cursor - 14, size: 9, font: bold, color: muted })
-  right(money(total), 12, bold, 536, cursor - 28, deep)
+  page.drawText('Totale periodo', { x: 360, y: cursor - 14, size: 9, font: bold, color: muted })
+  right(money(grand), 12, bold, 536, cursor - 28, deep)
 
   const pages = pdf.getPages()
   pages.forEach((p, i) => {
