@@ -43,10 +43,12 @@ export default async function VehiclePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ error?: string; page?: string }>
+  searchParams: Promise<{ error?: string; page?: string; dpage?: string }>
 }) {
   const { id } = await params
-  const { error, page: pageParam } = await searchParams
+  const { error, page: pageParam, dpage: dPageParam } = await searchParams
+  const DPAGE_SIZE = 5
+  const dPage = Math.max(1, Number(dPageParam) || 1)
   const PAGE_SIZE = 10
   const page = Math.max(1, Number(pageParam) || 1)
   const mFrom = (page - 1) * PAGE_SIZE
@@ -71,7 +73,9 @@ export default async function VehiclePage({
     .order('due_date')
 
   const deadlines = (deadlinesData ?? []) as Deadline[]
-  const active = deadlines.filter((d) => d.status === 'attiva')
+  const activeAll = deadlines.filter((d) => d.status === 'attiva')
+  const dLastPage = Math.max(1, Math.ceil(activeAll.length / DPAGE_SIZE))
+  const active = activeAll.slice((dPage - 1) * DPAGE_SIZE, (dPage - 1) * DPAGE_SIZE + DPAGE_SIZE)
 
   const { data: docsData } = await supabase
     .from('documents')
@@ -202,6 +206,12 @@ export default async function VehiclePage({
               })}
             </ul>
           )}
+            <Pager
+              page={dPage}
+              lastPage={dLastPage}
+              prev={dPage > 1 ? '/dashboard/vehicles/' + vehicle.id + '?dpage=' + (dPage - 1) : null}
+              next={dPage < dLastPage ? '/dashboard/vehicles/' + vehicle.id + '?dpage=' + (dPage + 1) : null}
+            />
 
           <form action={addDeadline} className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
@@ -320,8 +330,7 @@ export default async function VehiclePage({
                       </form>
                       <form action={deleteMaintenance} className="mt-2">
                         <input type="hidden" name="vehicle_id" value={vehicle.id} />
-                        <input type="hidden" name="id" value={m.id} />
-                        <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1 text-xs text-red-400 hover:bg-red-400/10">
+                        <input type="hidden" name="id" value={m.id} />            <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1 text-xs text-red-400 hover:bg-red-400/10">
                           Elimina intervento
                         </button>
                       </form>
