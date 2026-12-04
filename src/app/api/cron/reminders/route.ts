@@ -66,6 +66,7 @@ export async function GET(request: NextRequest) {
 
     let sent = 0
     let skipped = 0
+    let pushed = 0
     const failures: string[] = []
 
     for (const deadline of deadlines ?? []) {
@@ -95,7 +96,7 @@ export async function GET(request: NextRequest) {
       if (ids.length) {
         const label2 = [vehicle.make, vehicle.model].filter(Boolean).join(' ')
         const when2 = offset === 0 ? 'oggi' : 'tra ' + offset + ' giorni'
-        await sendPush(supabase, ids, {
+        pushed += await sendPush(supabase, ids, {
           title: 'Scadenza in arrivo',
           body:
             'Il mezzo ' +
@@ -232,7 +233,8 @@ export async function GET(request: NextRequest) {
         detail: 'avviso scadenza prova',
       })
     }
-    return NextResponse.json({ sent, skipped, totale: deadlines?.length ?? 0, failures, downgraded })
+    return NextResponse.json({ sent,
+      pushed, skipped, totale: deadlines?.length ?? 0, failures, downgraded })
   } catch (e: any) {
     return NextResponse.json({ error: 'eccezione: ' + (e?.message ?? String(e)) }, { status: 500 })
   }
