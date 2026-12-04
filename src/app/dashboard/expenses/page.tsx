@@ -128,6 +128,7 @@ export default async function ExpensesPage({
           />
           <SelectMenu
             name="vehicle"
+            autoSubmit
             defaultValue={vehicle ?? ''}
             options={[
               { value: '', label: 'Tutti i mezzi' },
@@ -136,6 +137,7 @@ export default async function ExpensesPage({
           />
           <SelectMenu
             name="kind"
+            autoSubmit
             defaultValue={kind ?? ''}
             options={[
               { value: '', label: 'Tutti i tipi' },

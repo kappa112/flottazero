@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -9,11 +9,13 @@ export default function SelectMenu({
   options,
   defaultValue,
   className,
+  autoSubmit,
 }: {
   name: string
   options: Option[]
   defaultValue: string
   className?: string
+  autoSubmit?: boolean
 }) {
   const [value, setValue] = useState(defaultValue)
   const [open, setOpen] = useState(false)
@@ -63,6 +65,7 @@ export default function SelectMenu({
               onClick={() => {
                 setValue(o.value)
                 setOpen(false)
+                if (autoSubmit) setTimeout(() => box.current?.closest('form')?.requestSubmit(), 0)
               }}
               className={
                 'menu-item block w-full px-3 py-2 text-left text-sm ' +
