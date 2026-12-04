@@ -235,7 +235,9 @@ export async function GET(request: NextRequest) {
       })
     }
     return NextResponse.json({ sent,
-      pushed, skipped, totale: deadlines?.length ?? 0, failures, pushErrors, downgraded })
+      pushed, skipped, totale: deadlines?.length ?? 0, failures, pushErrors,
+      vapid: Boolean(process.env.VAPID_PRIVATE_KEY && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_SUBJECT),
+      downgraded })
   } catch (e: any) {
     return NextResponse.json({ error: 'eccezione: ' + (e?.message ?? String(e)) }, { status: 500 })
   }
