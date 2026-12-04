@@ -202,3 +202,43 @@ export async function deleteAccount() {
   await admin.auth.admin.deleteUser(user.id)
   redirect('/?account=eliminato')
 }
+export async function savePushSubscription(formData: FormData) {
+  const { supabase, user } = await requireUser()
+  const raw = String(formData.get('subscription') ?? '')
+
+  let sub: { endpoint?: string; keys?: { p256dh?: string; auth?: string } }
+  try {
+    sub = JSON.parse(raw)
+  } catch {
+    redirect('/dashboard/profile?error=' + encodeURIComponent('Sottoscrizione non valida'))
+  }
+
+  if (!sub.endpoint || !sub.keys?.p256dh || !sub.keys?.auth) {
+    redirect('/dashboard/profile?error=' + encodeURIComponent('Sottoscrizione incompleta'))
+  }
+
+  const { error } = await supabase.from('push_subscriptions').upsert(
+    {
+      user_id: user.id,
+      endpoint: sub.endpoint,
+      p256dh: sub.keys.p256dh,
+      auth: sub.keys.auth,
+    },
+    { onConflict: 'endpoint' }
+  )
+
+  if (error) redirect('/dashboard/profile?error=' + encodeURIComponent(error.message))
+
+  revalidatePath('/dashboard/profile')
+  redirect('/dashboard/profile?ok=' + encodeURIComponent('Notifiche attivate'))
+}
+
+export async function removePushSubscription(formData: FormData) {
+  const { supabase, user } = await requireUser()
+  const endpoint = String(formData.get('endpoint') ?? '')
+
+  await supabase.from('push_subscriptions').delete().eq('user_id', user.id).eq('endpoint', endpoint)
+
+  revalidatePath('/dashboard/profile')
+  redirect('/dashboard/profile?ok=' + encodeURIComponent('Notifiche disattivate'))
+}

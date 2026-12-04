@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
-import { updateProfile, changePassword, updateCompany, uploadLogo, deleteLogo } from './actions'
+import { updateProfile, changePassword, updateCompany, uploadLogo, deleteLogo, savePushSubscription, removePushSubscription } from './actions'
 import LogoUpload from '@/components/logo-upload'
 import DeleteAccount from '@/components/delete-account'
+import PushToggle from '@/components/push-toggle'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400'
@@ -142,7 +143,15 @@ export default async function ProfilePage({
             </button>
           </form>
         </section>
-                <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                        <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h2 className="font-semibold">Notifiche push</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Ricevi sul telefono gli avvisi di scadenza, senza aspettare l&apos;email. Funziona con
+            l&apos;app installata o il sito aperto nel browser.
+          </p>
+          <PushToggle save={savePushSubscription} remove={removePushSubscription} />
+        </section>
+<section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <h2 className="font-semibold">I tuoi dati</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Scarica un archivio con profilo, aziende, mezzi, scadenze, manutenzioni, documenti e registro

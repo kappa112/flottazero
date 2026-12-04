@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
+import { sendPush } from '@/utils/push'
 
 export const dynamic = 'force-dynamic'
 
@@ -90,8 +91,24 @@ export async function GET(request: NextRequest) {
         .eq('company_id', vehicle.company_id)
 
       const ids = (memberRows ?? [])
-        .filter((m) => m.role === 'admin' || m.user_id === vehicle.assigned_to)
-        .map((m) => m.user_id)
+        .filter((m) => m.role === 'admin' || m.user_id === vehicle.assigned_to)        .map((m) => m.user_id)
+      if (ids.length) {
+        const label2 = [vehicle.make, vehicle.model].filter(Boolean).join(' ')
+        const when2 = offset === 0 ? 'oggi' : 'tra ' + offset + ' giorni'
+        await sendPush(supabase, ids, {
+          title: 'Scadenza in arrivo',
+          body:
+            'Il mezzo ' +
+            vehicle.plate +
+            (label2 ? ' (' + label2 + ')' : '') +
+            ' ha la scadenza ' +
+            deadline.kind +
+            ' ' +
+            when2,
+          url: '/dashboard/vehicles/' + vehicle.id,
+        })
+      }
+
 
       const { data: profiles } = ids.length
         ? await supabase.from('profiles').select('email').in('id', ids)
