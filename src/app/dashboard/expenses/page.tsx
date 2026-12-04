@@ -19,11 +19,11 @@ function money(n: number) {
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; m?: string; y?: string; vehicle?: string; kind?: string; q?: string }>
+  searchParams: Promise<{ month?: string; m?: string; y?: string; from?: string; to?: string; vehicle?: string; kind?: string; q?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { month: monthParam, m: mParam, y: yParam, vehicle, kind, q: search = '' } = await searchParams
+  const { month: monthParam, m: mParam, y: yParam, from: fromParam, to: toParam, vehicle, kind, q: search = '' } = await searchParams
 
   const now = new Date()
   const current = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
@@ -39,9 +39,10 @@ export default async function ExpensesPage({
   const composed = /^\d{4}$/.test(yParam ?? '') && /^\d{2}$/.test(mParam ?? '') ? yParam + '-' + mParam : ''
   const month = composed || (/^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam! : fallback)
   const [y, m] = month.split('-').map(Number)
-  const from = month + '-01'
-  const lastDay = new Date(y, m, 0).getDate()
-  const to = month + '-' + String(lastDay).padStart(2, '0')
+  const rangeFrom = /^\d{4}-\d{2}-\d{2}$/.test(fromParam ?? '') ? fromParam! : month + '-01'
+  const rangeTo = /^\d{4}-\d{2}-\d{2}$/.test(toParam ?? '')
+    ? toParam!
+    : month + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0')
 
   let vq = supabase.from('vehicles').select('id, plate').eq('company_id', membership.company_id).is('deleted_at', null).order('plate')
   if (!isAdmin) vq = vq.eq('assigned_to', user.id)
@@ -59,8 +60,8 @@ export default async function ExpensesPage({
     .from('maintenance_records')
     .select('id, performed_on, description, supplier, doc_kind, amount, vehicles!inner(id, plate, company_id, assigned_to)')
     .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
-    .gte('performed_on', from)
-    .lte('performed_on', to)
+    .gte('performed_on', rangeFrom)
+    .lte('performed_on', rangeTo)
     .order('performed_on', { ascending: false })
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
@@ -145,8 +146,8 @@ export default async function ExpensesPage({
               { value: 'altro', label: 'Altro' },
             ]}
           />
-          <SelectMenu name="m" defaultValue={String(m).padStart(2, '0')} options={monthOptions} />
-          <SelectMenu name="y" defaultValue={String(y)} options={yearOptions} />
+          <input name="from" type="date" defaultValue={rangeFrom} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
+          <input name="to" type="date" defaultValue={rangeTo} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
           <button
             type="submit"
             className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
@@ -154,7 +155,7 @@ export default async function ExpensesPage({
             Vai
           </button>
           <a
-            href={'/api/export/pdf?month=' + month + '&vehicle=' + (vehicle ?? '') + '&kind=' + (kind ?? '') + '&q=' + encodeURIComponent(term)}
+            href={'/api/export/pdf?from=' + rangeFrom + '&to=' + rangeTo + '&vehicle=' + (vehicle ?? '') + '&kind=' + (kind ?? '') + '&q=' + encodeURIComponent(term)}
             target="_blank"
             rel="noreferrer"
             className="rounded-lg border border-cyan-400/40 px-4 py-2 text-sm font-medium text-cyan-500"

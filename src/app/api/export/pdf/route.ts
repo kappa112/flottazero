@@ -37,6 +37,10 @@ export async function GET(request: Request) {
   const month = composed || (/^\d{4}-\d{2}$/.test(monthParam) ? monthParam : current)
   const [yy, mm] = month.split('-').map(Number)
   const lastDay = new Date(yy, mm, 0).getDate()
+  const fromParam = sp.get('from') ?? ''
+  const toParam = sp.get('to') ?? ''
+  const rangeFrom = /^\d{4}-\d{2}-\d{2}$/.test(fromParam) ? fromParam : month + '-01'
+  const rangeTo = /^\d{4}-\d{2}-\d{2}$/.test(toParam) ? toParam : month + '-' + String(lastDay).padStart(2, '0')
 
   const vehicle = sp.get('vehicle') ?? ''
   const kind = sp.get('kind') ?? ''
@@ -57,8 +61,8 @@ export async function GET(request: Request) {
     .from('maintenance_records')
     .select('performed_on, description, supplier, doc_kind, amount, vehicles!inner(plate, company_id, assigned_to)')
     .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
-    .gte('performed_on', month + '-01')
-    .lte('performed_on', month + '-' + String(lastDay).padStart(2, '0'))
+    .gte('performed_on', rangeFrom)
+    .lte('performed_on', rangeTo)
     .order('performed_on', { ascending: false })
 
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
@@ -145,15 +149,12 @@ export async function GET(request: Request) {
       const dim = brandLogo.scaleToFit(29, 29)
       page.drawImage(brandLogo, { x: 48, y: 797 + (29 - dim.height) / 2, width: dim.width, height: dim.height })
     }
-    if (companyLogo) {
-      const dim = companyLogo.scaleToFit(32, 32)
-      page.drawImage(companyLogo, { x: 500, y: 795 + (32 - dim.height) / 2, width: dim.width, height: dim.height })
-    }
+
     page.drawText('FlottaZero', { x: brandLogo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
     page.drawText('Gestione parco mezzi', { x: brandLogo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
 
     page.drawText('Riepilogo spese', { x: 48, y: 745, size: 18, font: bold, color: dark })
-    page.drawText(MONTHS[mm - 1] + ' ' + yy + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
+    page.drawText(itDate(rangeFrom) + ' - ' + itDate(rangeTo) + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
       x: 48, y: 730, size: 9, font, color: muted,
     })
 
@@ -169,6 +170,11 @@ export async function GET(request: Request) {
         { text: user.email ?? '', size: 7.5, font, color: muted },
         { text: now.toLocaleDateString('it-IT'), size: 7.5, font, color: muted },
       ]
+      if (companyLogo) {
+        const dim = companyLogo.scaleToFit(34, 34)
+        page.drawImage(companyLogo, { x: 400, y: 752, width: dim.width, height: dim.height })
+      }
+
       let ly = 770
       for (const l of lines) {
         right(l.text, l.size, l.font, 548, ly, l.color)
@@ -180,9 +186,9 @@ export async function GET(request: Request) {
       const oggetto = filters.length
         ? 'Oggetto: spese filtrate per ' + filters.join(', ')
         : 'Oggetto: spese del periodo, tutte le voci'
-      page.drawText(fit(oggetto, 340, 8, bold), { x: 48, y: 712, size: 8, font: bold, color: dark })
+      page.drawText(fit(oggetto, 330, 11, bold), { x: 48, y: 700, size: 11, font: bold, color: dark })
       if (filters.length) {
-        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 701, size: 7, font, color: muted })
+        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 688, size: 7, font, color: muted })
       }
     }
     page.drawRectangle({ x: 48, y: 668, width: 499.28, height: 18, color: cyan })
@@ -238,7 +244,7 @@ export async function GET(request: Request) {
   return new NextResponse(new Uint8Array(bytes), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': 'inline; filename="spese-' + month + '.pdf"',
+      'Content-Disposition': 'inline; filename="spese-' + rangeFrom + '_' + rangeTo + '.pdf"',
     },
   })
 }
