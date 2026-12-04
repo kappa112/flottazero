@@ -14,6 +14,11 @@ type Row = {
   vehicles: { plate: string } | null
 }
 
+function itDate(iso: string) {
+  const parts = iso.split('-')
+  return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : iso
+}
+
 function money(n: number) {
   return n.toFixed(2).replace('.', ',') + ' EUR'
 }
@@ -36,6 +41,17 @@ export async function GET(request: Request) {
   const vehicle = sp.get('vehicle') ?? ''
   const kind = sp.get('kind') ?? ''
   const term = (sp.get('q') ?? '').trim().replace(/,/g, ' ')
+
+  let vehiclePlate: string | null = null
+  if (vehicle) {
+    const { data: vRow } = await supabase.from('vehicles').select('plate').eq('id', vehicle).maybeSingle()
+    vehiclePlate = vRow?.plate ?? null
+  }
+
+  const filters: string[] = []
+  if (vehicle) filters.push('mezzo: ' + (vehiclePlate ?? 'non trovato'))
+  if (kind) filters.push('tipo: ' + kind)
+  if (term) filters.push('ricerca: ' + term)
 
   let q = supabase
     .from('maintenance_records')
@@ -72,17 +88,26 @@ export async function GET(request: Request) {
   const white = rgb(1, 1, 1)
   const deep = rgb(0.12, 0.25, 0.55)
 
-  let logo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
+  let brandLogo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
+  let companyLogo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
+
   try {
-    let target: string | null = null
-    if (company?.logo_path) {
-      const { data: signed } = await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 600)
-      target = signed?.signedUrl ?? null
-    }
-    const res = await fetch(target ?? new URL('/icon-192.png', request.url).toString())
-    if (res.ok) logo = await pdf.embedPng(new Uint8Array(await res.arrayBuffer()))
+    const res = await fetch(new URL('/icon-192.png', request.url).toString())
+    if (res.ok) brandLogo = await pdf.embedPng(new Uint8Array(await res.arrayBuffer()))
   } catch {
-    logo = null
+    brandLogo = null
+  }
+
+  if (company?.logo_path) {
+    try {
+      const { data: signed } = await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 600)
+      if (signed?.signedUrl) {
+        const res = await fetch(signed.signedUrl)
+        if (res.ok) companyLogo = await pdf.embedPng(new Uint8Array(await res.arrayBuffer()))
+      }
+    } catch {
+      companyLogo = null
+    }
   }
 
   const cols = [
@@ -110,12 +135,16 @@ export async function GET(request: Request) {
     if (!first) page = pdf.addPage(SIZE)
     page.drawRectangle({ x: 0, y: 781.89, width: 595.28, height: 60, color: cyan })
     page.drawRectangle({ x: 0, y: 779.89, width: 595.28, height: 2, color: dark })
-    if (logo) {
-      const dim = logo.scaleToFit(29, 29)
-      page.drawImage(logo, { x: 48, y: 797 + (29 - dim.height) / 2, width: dim.width, height: dim.height })
+    if (brandLogo) {
+      const dim = brandLogo.scaleToFit(29, 29)
+      page.drawImage(brandLogo, { x: 48, y: 797 + (29 - dim.height) / 2, width: dim.width, height: dim.height })
     }
-    page.drawText('FlottaZero', { x: logo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
-    page.drawText('Gestione parco mezzi', { x: logo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
+    if (companyLogo) {
+      const dim = companyLogo.scaleToFit(32, 32)
+      page.drawImage(companyLogo, { x: 500, y: 795 + (32 - dim.height) / 2, width: dim.width, height: dim.height })
+    }
+    page.drawText('FlottaZero', { x: brandLogo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
+    page.drawText('Gestione parco mezzi', { x: brandLogo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
 
     page.drawText('Riepilogo spese', { x: 48, y: 752, size: 18, font: bold, color: dark })
     page.drawText(MONTHS[mm - 1] + ' ' + yy + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
@@ -147,6 +176,12 @@ export async function GET(request: Request) {
       else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
     }
     cursor = 656
+
+    if (first) {
+      page.drawText('Filtri: ' + (filters.length ? fit(filters.join(' - '), 320, 7.5, font) : 'nessuno'), { x: 48, y: 648, size: 7.5, font, color: muted })
+      page.drawText(filters.length ? 'Il documento contiene solo le voci che rispettano i filtri.' : 'Documento completo del periodo, senza filtri.', { x: 48, y: 638, size: 7, font, color: muted })
+      cursor = 626
+    }
   }
 
   newPage(true)
@@ -155,7 +190,7 @@ export async function GET(request: Request) {
     if (cursor < 95) newPage(false)
     if (i % 2 === 1) page.drawRectangle({ x: 48, y: cursor - 5, width: 499.28, height: 18, color: zebra })
     const values = [
-      r.performed_on,
+      itDate(r.performed_on),
       r.vehicles?.plate ?? '-',
       r.doc_kind ?? '-',
       [r.description, r.supplier].filter(Boolean).join(' - ') || '-',
