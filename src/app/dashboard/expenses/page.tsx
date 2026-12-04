@@ -265,6 +265,7 @@ export default async function ExpensesPage({
             {page > 1 ? (
               <Link
                 href={pageHref(page - 1)}
+                scroll={false}
                 className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
               >
                 Precedente
@@ -278,6 +279,7 @@ export default async function ExpensesPage({
             {page < lastPage ? (
               <Link
                 href={pageHref(page + 1)}
+                scroll={false}
                 className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
               >
                 Successiva

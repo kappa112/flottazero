@@ -277,7 +277,7 @@ export default async function VehiclePage({
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-cyan-500">Manutenzioni e spese</h2>
             <p className="text-sm text-[var(--muted)]">
-              Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR ({mTotal})</span>
+              Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR</span>
             </p>
           </div>
 
@@ -333,6 +333,7 @@ export default async function VehiclePage({
                 {page > 1 ? (
                   <Link
                     href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1)}
+                    scroll={false}
                     className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
                   >
                     Precedente
@@ -346,6 +347,7 @@ export default async function VehiclePage({
                 {page < mLastPage ? (
                   <Link
                     href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1)}
+                    scroll={false}
                     className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
                   >
                     Successiva
