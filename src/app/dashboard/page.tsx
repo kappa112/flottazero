@@ -153,11 +153,7 @@ export default async function DashboardPage({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <div className="flex items-center gap-2.5">
-              {logoUrl ? (
-                <img src={logoUrl} alt="" width={40} height={40} className="rounded-xl object-cover" />
-              ) : (
-                <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
-              )}
+              <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
               <div>
                 <p className="text-lg font-bold leading-tight tracking-tight text-[var(--header-text)]">FlottaZero</p>
                 <p className="text-xs font-medium text-[var(--header-muted)]">{membership.companies?.name ?? 'Azienda'}</p>
@@ -175,6 +171,13 @@ export default async function DashboardPage({
               <Link href="/dashboard/documents" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Documenti</Link>
               <details className="relative">
                 <summary className="menu-trigger flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
+                  {logoUrl ? (
+                    <img src={logoUrl} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-400/20 text-[10px] font-semibold text-cyan-400">
+                      {(user.email ?? '?').charAt(0).toUpperCase()}
+                    </span>
+                  )}
                   <span className="max-w-[140px] truncate text-cyan-400">{user.email}</span>
                   <span aria-hidden className="text-[10px] opacity-70">▾</span>
                 </summary>
