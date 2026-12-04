@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <h2 className="pt-4 font-semibold text-[var(--text)]">3. Finalità e base giuridica</h2>
         <p>
           I dati sono trattati per erogare il servizio e gestire l&apos;account (art. 6.1.b, esecuzione
-          del contratto), per inviare i promemoria sulle scadenze e le comunicazioni di servizio
+          del contratto), per inviare i promemoria sulle scadenze, anche come notifica sul dispositivo, e le comunicazioni di servizio
           (art. 6.1.b), per gli adempimenti contabili e fiscali (art. 6.1.c, obbligo di legge), per la
           sicurezza del servizio e la tracciabilità delle operazioni (art. 6.1.f, interesse
           legittimo) e, previo consenso, per la misurazione delle campagne pubblicitarie (art. 6.1.a).
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
           Dati di account e dati aziendali: per la durata del rapporto e fino a 30 giorni dalla
           chiusura. Dati fiscali e documenti contabili: 10 anni per obbligo di legge. Dati dei mezzi,
           scadenze, manutenzioni e documenti caricati: fino alla dismissione del mezzo e comunque non
-          oltre 12 mesi. Log delle operazioni: 12 mesi. Dopo questi termini i dati sono cancellati o
+          oltre 12 mesi. Log delle operazioni: 12 mesi. Sottoscrizioni push: fino alla revoca o alla disattivazione del dispositivo. Dopo questi termini i dati sono cancellati o
           resi anonimi.
         </p>
 

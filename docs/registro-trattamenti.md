@@ -68,11 +68,11 @@ Responsabili del trattamento: Supabase, Vercel, Resend, Stripe (contratti ex art
 
 - Finalità: conferma email, recupero password, avvisi di scadenza, comunicazioni contrattuali
 - Interessati: utenti e dipendenti
-- Dati: email, nome, contenuto della comunicazione
+- Dati: email, nome, contenuto della comunicazione, e per le notifiche push l'endpoint del dispositivo con le chiavi p256dh e auth
 - Base giuridica: art. 6.1.b
 - Destinatari: Resend
 - Trasferimenti extra UE: USA, clausole contrattuali standard
-- Cancellazione: 12 mesi nei log di invio
+- Cancellazione: 12 mesi nei log di invio, sottoscrizioni push fino alla revoca
 - Misure: dominio con SPF, DKIM e DMARC, mittente dedicato
 
 ## 7. Log delle operazioni e sicurezza
