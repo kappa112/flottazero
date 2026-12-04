@@ -17,11 +17,14 @@ type Doc = {
 export default async function DocumentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vehicle?: string; q?: string }>
+  searchParams: Promise<{ vehicle?: string; q?: string; page?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { vehicle, q: search = '' } = await searchParams
+  const { vehicle, q: search = '', page: pageParam } = await searchParams
+  const PAGE_SIZE = 25
+  const page = Math.max(1, Number(pageParam) || 1)
+  const from = (page - 1) * PAGE_SIZE
   const term = search.trim().replace(/,/g, ' ')
 
   let vq = supabase
@@ -35,7 +38,7 @@ export default async function DocumentsPage({
 
   let q = supabase
     .from('documents')
-    .select('id, kind, file_name, file_path, uploaded_by, created_at, vehicles!inner(id, plate, company_id, assigned_to)')
+    .select('id, kind, file_name, file_path, uploaded_by, created_at, vehicles!inner(id, plate, company_id, assigned_to)', { count: 'exact' })
     .eq('vehicles.company_id', membership.company_id)
     .is('vehicles.deleted_at', null)
     .order('created_at', { ascending: false })
@@ -43,16 +46,19 @@ export default async function DocumentsPage({
   if (!isAdmin) q = q.eq('vehicles.assigned_to', user.id)
   if (vehicle) q = q.eq('vehicles.id', vehicle)
   if (term) q = q.or('file_name.ilike.%' + term + '%,kind.ilike.%' + term + '%')
+  q = q.range(from, from + PAGE_SIZE - 1)
 
-  const { data, error } = await q
+  const { data, error, count } = await q
   const docs = (data ?? []) as unknown as Doc[]
-
-  const withUrl = await Promise.all(
-    docs.map(async (d) => {
-      const { data: signed } = await supabase.storage.from('documenti').createSignedUrl(d.file_path, 3600)
-      return { ...d, url: signed?.signedUrl ?? null }
-    })
-  )
+  const total = count ?? 0
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const pageHref = (n: number) => {
+    const sp = new URLSearchParams()
+    if (vehicle) sp.set('vehicle', vehicle)
+    if (search) sp.set('q', search)
+    sp.set('page', String(n))
+    return '/dashboard/documents?' + sp.toString()
+  }
 
   return (
     <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text)]">
@@ -97,13 +103,13 @@ export default async function DocumentsPage({
           </p>
         )}
 
-        {withUrl.length === 0 ? (
+        {docs.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
             {term || vehicle ? 'Nessun documento corrisponde al filtro.' : 'Nessun documento caricato.'}
           </p>
         ) : (
           <ul className="mt-6 divide-y divide-[var(--border)] overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-            {withUrl.map((d) => (
+            {docs.map((d) => (
               <li key={d.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{d.file_name ?? 'Documento'}</p>
@@ -121,16 +127,14 @@ export default async function DocumentsPage({
                     {new Date(d.created_at).toLocaleDateString('it-IT')}
                   </p>
                 </div>
-                {d.url && (
-                  <a
-                    href={d.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
-                  >
-                    Apri
-                  </a>
-                )}
+                <a
+                  href={'/api/documents/open?id=' + d.id}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
+                >
+                  Apri
+                </a>
                 {(isAdmin || d.uploaded_by === user.id) && (
                 <form action={deleteDocument}>
                   <input type="hidden" name="id" value={d.id} />
@@ -145,6 +149,34 @@ export default async function DocumentsPage({
               </li>
             ))}
           </ul>
+        )}
+
+        {lastPage > 1 && (
+          <nav className="mt-4 flex items-center justify-between text-sm">
+            {page > 1 ? (
+              <Link
+                href={pageHref(page - 1)}
+                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
+              >
+                Precedente
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-xs text-[var(--muted)]">
+              Pagina {page} di {lastPage}
+            </span>
+            {page < lastPage ? (
+              <Link
+                href={pageHref(page + 1)}
+                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
+              >
+                Successiva
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
         )}
       </div>
     </main>
