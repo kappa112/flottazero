@@ -20,11 +20,14 @@ function money(n: number) {
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; m?: string; y?: string; from?: string; to?: string; vehicle?: string; kind?: string; q?: string }>
+  searchParams: Promise<{ month?: string; m?: string; y?: string; from?: string; to?: string; vehicle?: string; kind?: string; q?: string; page?: string }>
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
-  const { month: monthParam, m: mParam, y: yParam, from: fromParam, to: toParam, vehicle, kind, q: search = '' } = await searchParams
+  const { month: monthParam, m: mParam, y: yParam, from: fromParam, to: toParam, vehicle, kind, q: search = '', page: pageParam } = await searchParams
+  const PAGE_SIZE = 25
+  const page = Math.max(1, Number(pageParam) || 1)
+  const pageFrom = (page - 1) * PAGE_SIZE
 
   const now = new Date()
   const current = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')
@@ -59,7 +62,7 @@ export default async function ExpensesPage({
 
   let q = supabase
     .from('maintenance_records')
-    .select('id, performed_on, description, supplier, doc_kind, amount, vehicles!inner(id, plate, company_id, assigned_to)')
+    .select('id, performed_on, description, supplier, doc_kind, amount, vehicles!inner(id, plate, company_id, assigned_to)', { count: 'exact' })
     .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
     .gte('performed_on', rangeFrom)
     .lte('performed_on', rangeTo)
@@ -69,9 +72,36 @@ export default async function ExpensesPage({
   if (vehicle) q = q.eq('vehicles.id', vehicle)
   if (kind) q = q.eq('doc_kind', kind)
   if (term) q = q.or('description.ilike.%' + term + '%,supplier.ilike.%' + term + '%,doc_kind.ilike.%' + term + '%')
+  q = q.range(pageFrom, pageFrom + PAGE_SIZE - 1)
 
-  const { data, error: rowsError } = await q
+  const { data, error: rowsError, count } = await q
   const rows = (data ?? []) as unknown as Row[]
+  const total = count ?? 0
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const pageHref = (n: number) => {
+    const sp = new URLSearchParams()
+    sp.set('from', rangeFrom)
+    sp.set('to', rangeTo)
+    if (vehicle) sp.set('vehicle', vehicle)
+    if (kind) sp.set('kind', kind)
+    if (search) sp.set('q', search)
+    sp.set('page', String(n))
+    return '/dashboard/expenses?' + sp.toString()
+  }
+
+  let totalQ = supabase
+    .from('maintenance_records')
+    .select('amount, vehicles!inner(id, plate, company_id, assigned_to)')
+    .eq('vehicles.company_id', membership.company_id).is('vehicles.deleted_at', null)
+    .gte('performed_on', rangeFrom)
+    .lte('performed_on', rangeTo)
+  if (!isAdmin) totalQ = totalQ.eq('vehicles.assigned_to', user.id)
+  if (vehicle) totalQ = totalQ.eq('vehicles.id', vehicle)
+  if (kind) totalQ = totalQ.eq('doc_kind', kind)
+  if (term) totalQ = totalQ.or('description.ilike.%' + term + '%,supplier.ilike.%' + term + '%,doc_kind.ilike.%' + term + '%')
+
+  const { data: allData } = await totalQ
+  const allRows = (allData ?? []) as any[]
 
   let yearQ = supabase
     .from('maintenance_records')
@@ -85,10 +115,10 @@ export default async function ExpensesPage({
   const { data: yearData } = await yearQ
   const yearTotal = ((yearData ?? []) as any[]).reduce((s, r) => s + Number(r.amount ?? 0), 0)
 
-  const monthTotal = rows.reduce((s, r) => s + Number(r.amount ?? 0), 0)
+  const monthTotal = allRows.reduce((s, r) => s + Number(r.amount ?? 0), 0)
 
   const perVehicle = new Map<string, { plate: string; total: number }>()
-  for (const r of rows) {
+  for (const r of allRows) {
     if (!r.vehicles) continue
     const cur = perVehicle.get(r.vehicles.id) ?? { plate: r.vehicles.plate, total: 0 }
     cur.total += Number(r.amount ?? 0)
@@ -228,6 +258,34 @@ export default async function ExpensesPage({
               </tbody>
             </table>
           </div>
+        )}
+
+        {lastPage > 1 && (
+          <nav className="mt-4 flex items-center justify-between text-sm">
+            {page > 1 ? (
+              <Link
+                href={pageHref(page - 1)}
+                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
+              >
+                Precedente
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-xs text-[var(--muted)]">
+              Pagina {page} di {lastPage}
+            </span>
+            {page < lastPage ? (
+              <Link
+                href={pageHref(page + 1)}
+                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
+              >
+                Successiva
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
         )}
       </div>
     </main>
