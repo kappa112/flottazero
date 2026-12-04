@@ -28,9 +28,7 @@ export default async function ProfilePage({
     .eq('id', user.id)
     .maybeSingle()
 
-  const logoUrl = company?.logo_path
-    ? (await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 3600)).data?.signedUrl ?? null
-    : null
+  const logoUrl = company?.logo_path ? '/api/logo' : null
 
   const name = profile?.full_name ?? ''
   const initial = (name || user.email || '?').trim().charAt(0).toUpperCase()
