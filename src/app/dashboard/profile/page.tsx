@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { updateProfile, changePassword, updateCompany, uploadLogo, deleteLogo } from './actions'
+import LogoUpload from '@/components/logo-upload'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400'
@@ -48,21 +49,11 @@ export default async function ProfilePage({
             <h1 className="truncate text-xl font-bold">{name || 'Il tuo profilo'}</h1>
             <p className="truncate text-sm text-[var(--muted)]">{user.email}</p>
             {isAdmin && (
-              <form action={uploadLogo} className="mt-2 flex items-center gap-3 text-xs">
-                <label className="cursor-pointer rounded-lg border border-[var(--border)] px-2.5 py-1 text-[var(--muted)] hover:text-[var(--text)]">
-                  {company?.logo_path ? 'Cambia logo' : 'Carica logo'}
-                  <input
-                    type="file"
-                    name="logo"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="hidden"
-                    onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                  />
-                </label>
-                {company?.logo_path && (
-                  <button formAction={deleteLogo} className="text-red-400">Rimuovi</button>
-                )}
-              </form>
+              <LogoUpload
+                hasLogo={Boolean(company?.logo_path)}
+                upload={uploadLogo}
+                remove={deleteLogo}
+              />
             )}
           </div>
         </div>
