@@ -144,7 +144,20 @@ export default async function ProfilePage({
             </button>
           </form>
         </section>
-        <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h2 className="font-semibold">I tuoi dati</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Scarica un archivio con profilo, aziende, mezzi, scadenze, manutenzioni, documenti e registro
+            attività in formato CSV.
+          </p>
+          <a
+            href="/api/export/account"
+            className="mt-5 inline-block rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-medium hover:bg-[var(--bg)]"
+          >
+            Scarica i tuoi dati
+          </a>
+        </section>
+<section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <h2 className="font-semibold">Eliminazione account</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Cancella l&apos;account e i dati collegati. Se sei l&apos;unico membro dell&apos;azienda viene
