@@ -27,11 +27,7 @@ export async function sendPush(
     .select('endpoint, p256dh, auth')
     .in('user_id', userIds)
 
-  if (errors) {
-    errors.push('utenti: ' + userIds.length)
-    errors.push('righe: ' + (data?.length ?? 0))
-    if (error) errors.push('query: ' + error.message)
-  }
+  if (error && errors) errors.push('query: ' + error.message)
 
   let sent = 0
 
