@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Pager from '@/components/pager'
 import { requireCompany } from '@/utils/context'
 import { deleteDocument } from '@/app/dashboard/vehicles/[id]/actions'
 import SelectMenu from '@/components/select-menu'
@@ -151,35 +152,12 @@ export default async function DocumentsPage({
           </ul>
         )}
 
-        {lastPage > 1 && (
-          <nav className="mt-4 flex items-center justify-between text-sm">
-            {page > 1 ? (
-              <Link
-                href={pageHref(page - 1)}
-                scroll={false}
-                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
-              >
-                Precedente
-              </Link>
-            ) : (
-              <span />
-            )}
-            <span className="text-xs text-[var(--muted)]">
-              Pagina {page} di {lastPage}
-            </span>
-            {page < lastPage ? (
-              <Link
-                href={pageHref(page + 1)}
-                scroll={false}
-                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--surface)]"
-              >
-                Successiva
-              </Link>
-            ) : (
-              <span />
-            )}
-          </nav>
-        )}
+        <Pager
+          page={page}
+          lastPage={lastPage}
+          prev={page > 1 ? pageHref(page - 1) : null}
+          next={page < lastPage ? pageHref(page + 1) : null}
+        />
       </div>
     </main>
   )
