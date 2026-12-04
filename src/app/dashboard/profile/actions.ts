@@ -28,7 +28,7 @@ export async function updateProfile(formData: FormData) {
   if (error) redirect('/dashboard/profile?error=' + encodeURIComponent(error.message))
 
   revalidatePath('/dashboard/profile')
-  redirect('/dashboard/profile?ok=' + encodeURIComponent('Nome aggiornato'))
+  redirect('/dashboard/profile?ok=' + encodeURIComponent(email && email !== (user.email ?? '').toLowerCase() ? 'Ti abbiamo inviato un link di conferma al nuovo indirizzo' : 'Nome aggiornato'))
 }
 
 export async function changePassword(formData: FormData) {
