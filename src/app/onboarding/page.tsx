@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createCompany } from './actions'
 import { requireUser } from '@/utils/context'
@@ -53,7 +54,16 @@ export default async function OnboardingPage({
               className="mt-1 w-full rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--text)] outline-none focus:border-blue-500"
             />
           </div>
-          <button
+                    <label className="flex items-start gap-2 text-xs text-[var(--muted)]">
+            <input type="checkbox" name="dpa" required className="mt-0.5 accent-cyan-500" />
+            <span>
+              Accetto la{' '}
+              <Link href="/dpa" target="_blank" className="text-cyan-500">
+                nomina a responsabile del trattamento
+              </Link>{' '}
+              e l&apos;<Link href="/privacy" target="_blank" className="text-cyan-500">informativa privacy</Link>
+            </span>
+          </label>          <button
             type="submit"
             className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 font-semibold text-neutral-950 hover:brightness-110"
           >
