@@ -1,4 +1,5 @@
-﻿import Link from 'next/link'
+import CookiePrefs from '@/components/cookie-prefs'
+import Link from 'next/link'
 
 const features = [
   {
@@ -211,6 +212,7 @@ export default function LandingPage() {
           <div className="flex gap-6">
             <Link href="/guide" className="hover:text-[var(--text)]">Guide</Link>
 
+            <CookiePrefs />
             <Link href="/privacy" className="hover:text-[var(--text)]">Privacy</Link>
             <Link href="/termini" className="hover:text-[var(--text)]">Termini</Link>
           </div>
