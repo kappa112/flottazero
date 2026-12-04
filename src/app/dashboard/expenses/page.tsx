@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import SelectMenu from '@/components/select-menu'
+import AutoFilterForm from '@/components/auto-filter-form'
 
 type Row = {
   id: string
@@ -117,7 +118,7 @@ export default async function ExpensesPage({
           </div>
         </div>
 
-        <form method="get" className="mt-6 flex flex-wrap items-center gap-3">
+        <AutoFilterForm className="mt-6 flex flex-wrap items-center gap-3">
           <input
             name="q"
             type="search"
@@ -167,7 +168,7 @@ export default async function ExpensesPage({
               Azzera
             </Link>
           )}
-        </form>
+        </AutoFilterForm>
 
         {perVehicle.size > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">
