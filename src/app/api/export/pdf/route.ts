@@ -107,7 +107,7 @@ export async function GET(request: Request) {
   let cursor = 0
 
   function newPage(first: boolean) {
-    page = pdf.addPage(SIZE)
+    if (!first) page = pdf.addPage(SIZE)
     page.drawRectangle({ x: 0, y: 781.89, width: 595.28, height: 60, color: cyan })
     page.drawRectangle({ x: 0, y: 779.89, width: 595.28, height: 2, color: dark })
     if (logo) {
