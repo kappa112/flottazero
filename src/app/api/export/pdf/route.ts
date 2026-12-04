@@ -47,13 +47,14 @@ export async function GET(request: Request) {
   const term = (sp.get('q') ?? '').trim().replace(/,/g, ' ')
 
   let vehiclePlate: string | null = null
+  let vehicleLabel: string | null = null
   if (vehicle) {
-    const { data: vRow } = await supabase.from('vehicles').select('plate').eq('id', vehicle).maybeSingle()
+    const { data: vRow } = await supabase.from('vehicles').select('plate, make, model').eq('id', vehicle).maybeSingle()
     vehiclePlate = vRow?.plate ?? null
+    vehicleLabel = [vRow?.make, vRow?.model].filter(Boolean).join(' ') || null
   }
 
   const filters: string[] = []
-  if (vehicle) filters.push('mezzo: ' + (vehiclePlate ?? 'non trovato'))
   if (kind) filters.push('tipo: ' + kind)
   if (term) filters.push('ricerca: ' + term)
 
@@ -137,9 +138,7 @@ export async function GET(request: Request) {
 
     page.drawLine({ start: { x: 48, y: 772 }, end: { x: 547.28, y: 772 }, thickness: 0.5, color: line })
     page.drawText('Riepilogo spese', { x: 48, y: 745, size: 18, font: bold, color: dark })
-    page.drawText(itDate(rangeFrom) + ' - ' + itDate(rangeTo) + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
-      x: 48, y: 730, size: 9, font, color: muted,
-    })
+    page.drawText('Riepilogo spese', { x: 48, y: 728, size: 9, font, color: muted })
 
     if (first) {
       const lines = [
@@ -162,10 +161,11 @@ export async function GET(request: Request) {
     }
 
     if (first) {
-      const oggetto = filters.length
-        ? 'Oggetto: spese filtrate per ' + filters.join(', ')
-        : 'Oggetto: spese del periodo, tutte le voci'
-      page.drawText(fit(oggetto, 330, 11, bold), { x: 48, y: 700, size: 11, font: bold, color: dark })
+      const scope = vehicle
+        ? ' di ' + (vehicleLabel ?? 'mezzo') + ' ' + (vehiclePlate ?? '')
+        : " dell'intera flotta"
+      const oggetto = 'Riepilogo spese' + scope + ' dal ' + itDate(rangeFrom) + ' al ' + itDate(rangeTo) + ' - ' + rows.length + (rows.length === 1 ? ' voce' : ' voci')
+      page.drawText(fit(oggetto, 430, 10, bold), { x: 48, y: 706, size: 10, font: bold, color: dark })
       if (filters.length) {
         page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 688, size: 7, font, color: muted })
       }
