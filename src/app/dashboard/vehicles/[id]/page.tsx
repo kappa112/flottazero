@@ -277,7 +277,7 @@ export default async function VehiclePage({
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-cyan-500">Manutenzioni e spese</h2>
             <p className="text-sm text-[var(--muted)]">
-              Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR</span>
+              Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR ({mTotal})</span>
             </p>
           </div>
 
@@ -327,8 +327,34 @@ export default async function VehiclePage({
                     </details>
                   </li>
                 ))}
-            </ul>
-          )}
+            </ul>          )}
+            {mLastPage > 1 && (
+              <nav className="mt-3 flex items-center justify-between text-xs">
+                {page > 1 ? (
+                  <Link
+                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1)}
+                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
+                  >
+                    Precedente
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                <span className="text-[var(--muted)]">
+                  Pagina {page} di {mLastPage}
+                </span>
+                {page < mLastPage ? (
+                  <Link
+                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1)}
+                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
+                  >
+                    Successiva
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            )}
 
           <form action={addMaintenance} className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
