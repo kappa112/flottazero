@@ -56,7 +56,7 @@ export async function GET(request: Request) {
 
   const { data: company } = await supabase
     .from('companies')
-    .select('name, vat, address, zip, city, province')
+    .select('name, vat, address, zip, city, province, logo_path')
     .eq('id', membership.company_id)
     .maybeSingle()
 
@@ -74,7 +74,12 @@ export async function GET(request: Request) {
 
   let logo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
   try {
-    const res = await fetch(new URL('/icon-192.png', request.url))
+    let target: string | null = null
+    if (company?.logo_path) {
+      const { data: signed } = await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 600)
+      target = signed?.signedUrl ?? null
+    }
+    const res = await fetch(target ?? new URL('/icon-192.png', request.url).toString())
     if (res.ok) logo = await pdf.embedPng(new Uint8Array(await res.arrayBuffer()))
   } catch {
     logo = null
@@ -105,7 +110,10 @@ export async function GET(request: Request) {
     page = pdf.addPage(SIZE)
     page.drawRectangle({ x: 0, y: 781.89, width: 595.28, height: 60, color: cyan })
     page.drawRectangle({ x: 0, y: 779.89, width: 595.28, height: 2, color: dark })
-    if (logo) page.drawImage(logo, { x: 48, y: 797, width: 29, height: 29 })
+    if (logo) {
+      const dim = logo.scaleToFit(29, 29)
+      page.drawImage(logo, { x: 48, y: 797 + (29 - dim.height) / 2, width: dim.width, height: dim.height })
+    }
     page.drawText('FlottaZero', { x: logo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
     page.drawText('Gestione parco mezzi', { x: logo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
 

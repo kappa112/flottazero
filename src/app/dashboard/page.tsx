@@ -52,12 +52,16 @@ export default async function DashboardPage({
 
   const { data: planData } = await supabase
     .from('companies')
-    .select('plan, subscription_status, trial_ends_at')
+    .select('plan, subscription_status, trial_ends_at, logo_path')
     .eq('id', companyId)
     .single()
   const plan = (planData?.plan as string) ?? 'privato'
   const limits: Record<string, number> = { privato: 3, azienda: 20 }
   const limit = plan === 'pro' ? null : limits[plan] ?? 3
+  const logoPath = (planData as { logo_path?: string | null } | null)?.logo_path ?? null
+  const logoUrl = logoPath
+    ? (await supabase.storage.from('loghi').createSignedUrl(logoPath, 3600)).data?.signedUrl ?? null
+    : null
   const trialEnds = (planData as { trial_ends_at?: string | null } | null)?.trial_ends_at ?? null
   const onTrial = (planData as { subscription_status?: string | null } | null)?.subscription_status === 'trialing' && trialEnds
   const trialDays = trialEnds ? Math.ceil((new Date(trialEnds).getTime() - Date.now()) / 86400000) : 0
@@ -149,7 +153,11 @@ export default async function DashboardPage({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
+              {logoUrl ? (
+                <img src={logoUrl} alt="" width={40} height={40} className="rounded-xl object-cover" />
+              ) : (
+                <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
+              )}
               <div>
                 <p className="text-lg font-bold leading-tight tracking-tight text-[var(--header-text)]">FlottaZero</p>
                 <p className="text-xs font-medium text-[var(--header-muted)]">{membership.companies?.name ?? 'Azienda'}</p>
