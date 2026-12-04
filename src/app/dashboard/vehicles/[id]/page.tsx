@@ -56,9 +56,7 @@ export default async function VehiclePage({
   const members = (membersData ?? []) as { user_id: string; full_name: string | null; email: string | null }[]
   const driver = members.find((m) => m.user_id === vehicle.assigned_to)
 
-  const photoUrl = vehicle.photo_path
-    ? (await supabase.storage.from('documenti').createSignedUrl(vehicle.photo_path, 3600)).data?.signedUrl ?? null
-    : null
+  const photoUrl = vehicle.photo_path ? '/api/vehicles/photo?id=' + vehicle.id : null
 
   const { data: deadlinesData } = await supabase
     .from('deadlines')
@@ -75,12 +73,7 @@ export default async function VehiclePage({
     .eq('vehicle_id', id)
     .order('created_at', { ascending: false })
 
-  const documents = await Promise.all(
-    (docsData ?? []).map(async (d) => {
-      const { data } = await supabase.storage.from('documenti').createSignedUrl(d.file_path, 3600)
-      return { ...d, url: data?.signedUrl ?? null }
-    })
-  )
+  const documents = docsData ?? []
 
   const { data: maintenanceData } = await supabase
     .from('maintenance_records')
@@ -244,16 +237,14 @@ export default async function VehiclePage({
                     <p className="truncate text-sm text-[var(--text)]">{d.file_name ?? 'Documento'}</p>
                     <p className="text-xs capitalize text-[var(--muted)]">{d.kind}</p>
                   </div>
-                  {d.url && (
-                    <a
-                      href={d.url}
+                  <a
+                      href={'/api/documents/open?id=' + d.id}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
                     >
                       Apri
                     </a>
-                  )}
                   <form action={deleteDocument}>
                     <input type="hidden" name="id" value={d.id} />
                     <input type="hidden" name="path" value={d.file_path} />
