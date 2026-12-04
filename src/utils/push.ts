@@ -22,10 +22,16 @@ export async function sendPush(
 ) {
   if (!setup() || userIds.length === 0) return 0
 
-  const { data } = await admin
+  const { data, error } = await admin
     .from('push_subscriptions')
     .select('endpoint, p256dh, auth')
     .in('user_id', userIds)
+
+  if (errors) {
+    errors.push('utenti: ' + userIds.length)
+    errors.push('righe: ' + (data?.length ?? 0))
+    if (error) errors.push('query: ' + error.message)
+  }
 
   let sent = 0
 
