@@ -55,7 +55,7 @@ export async function uploadLogo(formData: FormData) {
   if (file.size > 2 * 1024 * 1024) redirect('/dashboard/profile?error=' + encodeURIComponent('Logo troppo grande: massimo 2 MB'))
 
   const ext = (file.name.split('.').pop() || 'png').toLowerCase()
-  if (!['png', 'jpg', 'jpeg', 'webp'].includes(ext)) redirect('/dashboard/profile?error=' + encodeURIComponent('Formato non ammesso: usa PNG, JPG o WEBP'))
+  if (!['png', 'jpg', 'jpeg'].includes(ext)) redirect('/dashboard/profile?error=' + encodeURIComponent('Formato non ammesso: usa PNG o JPG'))
 
   const path = membership.company_id + '/logo-' + crypto.randomUUID() + '.' + ext
   const { error: upErr } = await supabase.storage.from('loghi').upload(path, file, { contentType: file.type || 'image/png' })

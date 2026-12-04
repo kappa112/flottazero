@@ -100,10 +100,16 @@ export async function GET(request: Request) {
 
   if (company?.logo_path) {
     try {
-      const { data: signed } = await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 600)
-      if (signed?.signedUrl) {
-        const res = await fetch(signed.signedUrl)
-        if (res.ok) companyLogo = await pdf.embedPng(new Uint8Array(await res.arrayBuffer()))
+      const ext = company.logo_path.split('.').pop()?.toLowerCase() ?? ''
+      if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') {
+        const { data: signed } = await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 600)
+        if (signed?.signedUrl) {
+          const res = await fetch(signed.signedUrl)
+          if (res.ok) {
+            const bytes = new Uint8Array(await res.arrayBuffer())
+            companyLogo = ext === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes)
+          }
+        }
       }
     } catch {
       companyLogo = null
@@ -146,9 +152,9 @@ export async function GET(request: Request) {
     page.drawText('FlottaZero', { x: brandLogo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
     page.drawText('Gestione parco mezzi', { x: brandLogo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
 
-    page.drawText('Riepilogo spese', { x: 48, y: 752, size: 18, font: bold, color: dark })
+    page.drawText('Riepilogo spese', { x: 48, y: 745, size: 18, font: bold, color: dark })
     page.drawText(MONTHS[mm - 1] + ' ' + yy + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
-      x: 48, y: 738, size: 9, font, color: muted,
+      x: 48, y: 730, size: 9, font, color: muted,
     })
 
     if (first) {
@@ -163,7 +169,7 @@ export async function GET(request: Request) {
         { text: user.email ?? '', size: 7.5, font, color: muted },
         { text: now.toLocaleDateString('it-IT'), size: 7.5, font, color: muted },
       ]
-      let ly = 760
+      let ly = 770
       for (const l of lines) {
         right(l.text, l.size, l.font, 548, ly, l.color)
         ly -= 9
@@ -173,9 +179,11 @@ export async function GET(request: Request) {
     if (first) {
       const oggetto = filters.length
         ? 'Oggetto: spese filtrate per ' + filters.join(', ')
-        : 'Oggetto: spese del periodo, senza filtri'
-      page.drawText(fit(oggetto, 250, 8, bold), { x: 48, y: 726, size: 8, font: bold, color: dark })
-      page.drawText('Il documento contiene solo le voci che rispettano il filtro indicato.', { x: 48, y: 714, size: 7, font, color: muted })
+        : 'Oggetto: spese del periodo, tutte le voci'
+      page.drawText(fit(oggetto, 340, 8, bold), { x: 48, y: 712, size: 8, font: bold, color: dark })
+      if (filters.length) {
+        page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 701, size: 7, font, color: muted })
+      }
     }
     page.drawRectangle({ x: 48, y: 668, width: 499.28, height: 18, color: cyan })
     for (const c of cols) {
