@@ -81,7 +81,7 @@ export default function PrivacyPage() {
         <p>
           Puoi chiedere accesso (art. 15), rettifica (art. 16), cancellazione (art. 17), limitazione
           (art. 18), portabilità (art. 20) e opposizione (art. 21), oltre a revocare in ogni momento
-          il consenso senza pregiudizio per il trattamento già svolto. Le richieste si inviano a
+          il consenso senza pregiudizio per il trattamento già svolto. La portabilità è disponibile anche in autonomia dal profilo, con il pulsante «Scarica i tuoi dati», che produce un archivio CSV. Le richieste si inviano a
           privacy@flottazero.it e sono evase entro un mese.
         </p>
         <p>
