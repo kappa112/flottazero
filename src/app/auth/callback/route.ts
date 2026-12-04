@@ -9,7 +9,13 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) return NextResponse.redirect(origin + next)
+    if (!error) {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user?.email) {
+        await supabase.from('profiles').update({ email: user.email }).eq('id', user.id)
+      }
+      return NextResponse.redirect(origin + next)
+    }
   }
 
   return NextResponse.redirect(

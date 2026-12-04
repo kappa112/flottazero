@@ -1,12 +1,24 @@
-﻿'use server'
+'use server'
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { requireUser, requireCompany } from '@/utils/context'
 
 export async function updateProfile(formData: FormData) {
   const { supabase, user } = await requireUser()
   const fullName = String(formData.get('full_name') ?? '').trim()
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+
+  if (email && email !== (user.email ?? '').toLowerCase()) {
+    const h = await headers()
+    const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://' + (h.get('host') ?? 'localhost:3000')
+    const { error: mailErr } = await supabase.auth.updateUser(
+      { email },
+      { emailRedirectTo: origin + '/auth/callback?next=/dashboard/profile' }
+    )
+    if (mailErr) redirect('/dashboard/profile?error=' + encodeURIComponent(mailErr.message))
+  }
 
   const { error } = await supabase
     .from('profiles')

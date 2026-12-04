@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
 import { updateProfile, changePassword, updateCompany } from './actions'
 
@@ -55,7 +55,7 @@ export default async function ProfilePage({
 
         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <h2 className="font-semibold">Dati personali</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Il nome viene mostrato agli altri utenti dell&apos;azienda.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Il nome viene mostrato agli altri utenti. Se cambi l'email ricevi un link di conferma sul nuovo indirizzo.</p>
 
           <form action={updateProfile} className="mt-5 space-y-4">
             <div>
@@ -64,7 +64,7 @@ export default async function ProfilePage({
             </div>
             <div>
               <label className="text-sm font-medium">Email</label>
-              <input value={user.email ?? ''} disabled className={inputClass + ' opacity-60'} />
+              <input name="email" type="email" defaultValue={user.email ?? ''} className={inputClass} />
             </div>
             <button
               type="submit"
