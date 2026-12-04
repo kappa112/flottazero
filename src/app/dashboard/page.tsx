@@ -4,6 +4,7 @@ import { signOut } from '@/app/login/actions'
 import { switchCompany } from './switch-company'
 import ThemeToggle from '@/components/theme-toggle'
 import SelectMenu from '@/components/select-menu'
+import AutoFilterForm from '@/components/auto-filter-form'
 import { completeDeadline } from '@/app/dashboard/vehicles/[id]/actions'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
@@ -311,7 +312,7 @@ export default async function DashboardPage({
             </ul>
           </details>
         )}
-        <form method="get" className="mt-8 flex flex-wrap items-center gap-3">
+        <AutoFilterForm className="mt-8 flex flex-wrap items-center gap-3">
           <input
             name="q"
             type="search"
@@ -321,6 +322,7 @@ export default async function DashboardPage({
           />
           <SelectMenu
             name="filter"
+            autoSubmit
             defaultValue={filter}
             options={[
               { value: 'tutte', label: 'Tutte le scadenze' },
@@ -329,12 +331,7 @@ export default async function DashboardPage({
               { value: 'senza', label: 'Senza scadenze' },
             ]}
           />
-          <button
-            type="submit"
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
-          >
-            Filtra
-          </button>
+          
           <Link
             href="/dashboard/vehicles/new"
             className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:brightness-110"
@@ -347,7 +344,7 @@ export default async function DashboardPage({
           <a href="/api/export?type=expenses" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]">
             CSV spese
           </a>
-        </form>
+        </AutoFilterForm>
 
         {limit !== null && total >= limit && (
           <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
