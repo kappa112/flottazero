@@ -14,6 +14,7 @@ import {
   updateMaintenance,
   deleteMaintenance,
 } from './actions'
+import Pager from '@/components/pager'
 import DocUpload from '@/components/doc-upload'
 import PhotoUpload from '@/components/photo-upload'
 import SelectMenu from '@/components/select-menu'
@@ -328,35 +329,12 @@ export default async function VehiclePage({
                   </li>
                 ))}
             </ul>          )}
-            {mLastPage > 1 && (
-              <nav className="mt-3 flex items-center justify-between text-xs">
-                {page > 1 ? (
-                  <Link
-                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1) + '#manutenzioni'}
-                    scroll={false}
-                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
-                  >
-                    Precedente
-                  </Link>
-                ) : (
-                  <span />
-                )}
-                <span className="text-[var(--muted)]">
-                  Pagina {page} di {mLastPage}
-                </span>
-                {page < mLastPage ? (
-                  <Link
-                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1) + '#manutenzioni'}
-                    scroll={false}
-                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
-                  >
-                    Successiva
-                  </Link>
-                ) : (
-                  <span />
-                )}
-              </nav>
-            )}
+            <Pager
+              page={page}
+              lastPage={mLastPage}
+              prev={page > 1 ? '/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1) : null}
+              next={page < mLastPage ? '/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1) : null}
+            />
 
           <form action={addMaintenance} className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
