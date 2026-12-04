@@ -224,12 +224,12 @@ export async function GET(request: Request) {
     if (cursor < 140) newPage(false)
     page.drawLine({ start: { x: 348, y: cursor + 10 }, end: { x: 547.28, y: cursor + 10 }, thickness: 1, color: cyan })
     right('Totale ' + MONTHS[gm - 1] + ': ' + money(sub), 9, bold, 547.28, cursor, deep)
-    cursor -= 26
+    cursor -= 34
   }
 
   if (rows.length === 0) {
     page.drawText('Nessuna spesa per i filtri selezionati.', { x: 48, y: cursor, size: 9, font, color: muted })
-    cursor -= 26
+    cursor -= 34
   }
 
   if (cursor < 120) newPage(false)
