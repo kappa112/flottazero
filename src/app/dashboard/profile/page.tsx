@@ -47,26 +47,26 @@ export default async function ProfilePage({
           <div className="min-w-0">
             <h1 className="truncate text-xl font-bold">{name || 'Il tuo profilo'}</h1>
             <p className="truncate text-sm text-[var(--muted)]">{user.email}</p>
+            {isAdmin && (
+              <form action={uploadLogo} className="mt-2 flex items-center gap-3 text-xs">
+                <label className="cursor-pointer rounded-lg border border-[var(--border)] px-2.5 py-1 text-[var(--muted)] hover:text-[var(--text)]">
+                  {company?.logo_path ? 'Cambia logo' : 'Carica logo'}
+                  <input
+                    type="file"
+                    name="logo"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => e.currentTarget.form?.requestSubmit()}
+                  />
+                </label>
+                {company?.logo_path && (
+                  <button formAction={deleteLogo} className="text-red-400">Rimuovi</button>
+                )}
+              </form>
+            )}
           </div>
         </div>
 
-        {isAdmin && (
-          <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-            <h2 className="font-semibold">Logo azienda</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">PNG, JPG o WEBP, massimo 2 MB. Compare nel cerchio del profilo.</p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <form action={uploadLogo} className="flex items-center gap-2">
-                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required className="text-sm" />
-                <button type="submit" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950">Carica</button>
-              </form>
-              {company?.logo_path && (
-                <form action={deleteLogo}>
-                  <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-400">Rimuovi</button>
-                </form>
-              )}
-            </div>
-          </section>
-        )}
 
         {error && (
           <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
