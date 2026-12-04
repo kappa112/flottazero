@@ -220,6 +220,7 @@ export async function GET(request: Request) {
     cursor -= 18
     })
 
+    cursor -= 8
     if (cursor < 140) newPage(false)
     page.drawLine({ start: { x: 348, y: cursor + 10 }, end: { x: 547.28, y: cursor + 10 }, thickness: 1, color: cyan })
     right('Totale ' + MONTHS[gm - 1] + ': ' + money(sub), 9, bold, 547.28, cursor, deep)
