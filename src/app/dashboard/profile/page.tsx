@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { requireCompany } from '@/utils/context'
-import { updateProfile, changePassword, updateCompany } from './actions'
+import { updateProfile, changePassword, updateCompany, uploadLogo, deleteLogo } from './actions'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400'
@@ -16,7 +16,7 @@ export default async function ProfilePage({
 
   const { data: company } = await supabase
     .from('companies')
-    .select('name, vat, address, zip, city, province')
+    .select('name, vat, address, zip, city, province, logo_path')
     .eq('id', membership.company_id)
     .maybeSingle()
 
@@ -25,6 +25,10 @@ export default async function ProfilePage({
     .select('full_name')
     .eq('id', user.id)
     .maybeSingle()
+
+  const logoUrl = company?.logo_path
+    ? (await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 3600)).data?.signedUrl ?? null
+    : null
 
   const name = profile?.full_name ?? ''
   const initial = (name || user.email || '?').trim().charAt(0).toUpperCase()
@@ -38,13 +42,31 @@ export default async function ProfilePage({
 
         <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 text-2xl font-bold text-neutral-950">
-            {initial}
+            {logoUrl ? <img src={logoUrl} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" /> : initial}
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-xl font-bold">{name || 'Il tuo profilo'}</h1>
             <p className="truncate text-sm text-[var(--muted)]">{user.email}</p>
           </div>
         </div>
+
+        {isAdmin && (
+          <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <h2 className="font-semibold">Logo azienda</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">PNG, JPG o WEBP, massimo 2 MB. Compare nel cerchio del profilo.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <form action={uploadLogo} className="flex items-center gap-2">
+                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required className="text-sm" />
+                <button type="submit" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950">Carica</button>
+              </form>
+              {company?.logo_path && (
+                <form action={deleteLogo}>
+                  <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-400">Rimuovi</button>
+                </form>
+              )}
+            </div>
+          </section>
+        )}
 
         {error && (
           <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>

@@ -46,6 +46,49 @@ export async function changePassword(formData: FormData) {
   redirect('/dashboard/profile?ok=' + encodeURIComponent('Password aggiornata'))
 }
 
+export async function uploadLogo(formData: FormData) {
+  const { supabase, membership } = await requireCompany()
+  if (membership.role !== 'admin') redirect('/dashboard/profile?error=' + encodeURIComponent('Solo il titolare può cambiare il logo'))
+
+  const file = formData.get('logo') as File | null
+  if (!file || file.size === 0) redirect('/dashboard/profile?error=' + encodeURIComponent('Seleziona un file'))
+  if (file.size > 2 * 1024 * 1024) redirect('/dashboard/profile?error=' + encodeURIComponent('Logo troppo grande: massimo 2 MB'))
+
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
+  if (!['png', 'jpg', 'jpeg', 'webp'].includes(ext)) redirect('/dashboard/profile?error=' + encodeURIComponent('Formato non ammesso: usa PNG, JPG o WEBP'))
+
+  const path = membership.company_id + '/logo-' + crypto.randomUUID() + '.' + ext
+  const { error: upErr } = await supabase.storage.from('loghi').upload(path, file, { contentType: file.type || 'image/png' })
+  if (upErr) redirect('/dashboard/profile?error=' + encodeURIComponent(upErr.message))
+
+  const { data: old } = await supabase.from('companies').select('logo_path').eq('id', membership.company_id).maybeSingle()
+  const { error } = await supabase.from('companies').update({ logo_path: path }).eq('id', membership.company_id)
+
+  if (error) {
+    await supabase.storage.from('loghi').remove([path])
+    redirect('/dashboard/profile?error=' + encodeURIComponent(error.message))
+  }
+
+  if (old?.logo_path) await supabase.storage.from('loghi').remove([old.logo_path])
+
+  revalidatePath('/dashboard/profile')
+  revalidatePath('/dashboard')
+  redirect('/dashboard/profile?ok=' + encodeURIComponent('Logo aggiornato'))
+}
+
+export async function deleteLogo() {
+  const { supabase, membership } = await requireCompany()
+  if (membership.role !== 'admin') redirect('/dashboard/profile?error=' + encodeURIComponent('Solo il titolare può cambiare il logo'))
+
+  const { data: old } = await supabase.from('companies').select('logo_path').eq('id', membership.company_id).maybeSingle()
+  await supabase.from('companies').update({ logo_path: null }).eq('id', membership.company_id)
+  if (old?.logo_path) await supabase.storage.from('loghi').remove([old.logo_path])
+
+  revalidatePath('/dashboard/profile')
+  revalidatePath('/dashboard')
+  redirect('/dashboard/profile?ok=' + encodeURIComponent('Logo rimosso'))
+}
+
 export async function updateCompany(formData: FormData) {
   const { supabase, membership } = await requireCompany()
   if (membership.role !== 'admin') {
