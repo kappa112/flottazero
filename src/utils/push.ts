@@ -17,7 +17,8 @@ function setup() {
 export async function sendPush(
   admin: SupabaseClient,
   userIds: string[],
-  payload: { title: string; body: string; url: string }
+  payload: { title: string; body: string; url: string },
+  errors?: string[]
 ) {
   if (!setup() || userIds.length === 0) return 0
 
@@ -37,6 +38,8 @@ export async function sendPush(
       sent++
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode
+      const msg = (e as { body?: string; message?: string }).body ?? (e as { message?: string }).message ?? 'errore'
+      if (errors) errors.push(String(code ?? '') + ': ' + msg.slice(0, 200))
       if (code === 404 || code === 410) {
         await admin.from('push_subscriptions').delete().eq('endpoint', s.endpoint)
       }

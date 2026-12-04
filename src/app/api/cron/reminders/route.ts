@@ -68,6 +68,7 @@ export async function GET(request: NextRequest) {
     let skipped = 0
     let pushed = 0
     const failures: string[] = []
+    const pushErrors: string[] = []
 
     for (const deadline of deadlines ?? []) {
       const vehicle = deadline.vehicles as any
@@ -107,7 +108,7 @@ export async function GET(request: NextRequest) {
             ' ' +
             when2,
           url: '/dashboard/vehicles/' + vehicle.id,
-        })
+        }, pushErrors)
       }
 
 
@@ -234,7 +235,7 @@ export async function GET(request: NextRequest) {
       })
     }
     return NextResponse.json({ sent,
-      pushed, skipped, totale: deadlines?.length ?? 0, failures, downgraded })
+      pushed, skipped, totale: deadlines?.length ?? 0, failures, pushErrors, downgraded })
   } catch (e: any) {
     return NextResponse.json({ error: 'eccezione: ' + (e?.message ?? String(e)) }, { status: 500 })
   }
