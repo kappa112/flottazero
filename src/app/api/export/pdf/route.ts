@@ -189,7 +189,9 @@ export async function GET(request: Request) {
 
   let grand = 0
 
-  for (const [key, list] of groups) {
+  const keys = [...groups.keys()].sort()
+  for (const key of keys) {
+    const list = (groups.get(key) ?? []).sort((a, b) => a.performed_on.localeCompare(b.performed_on))
     const [gy, gm] = key.split('-').map(Number)
     if (cursor < 200) newPage(false)
     page.drawRectangle({ x: 48, y: cursor - 4, width: 499.28, height: 18, color: rgb(0.93, 0.96, 0.99) })
