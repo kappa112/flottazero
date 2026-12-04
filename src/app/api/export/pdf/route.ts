@@ -93,7 +93,6 @@ export async function GET(request: Request) {
   const deep = rgb(0.12, 0.25, 0.55)
 
   let brandLogo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
-  let companyLogo: Awaited<ReturnType<typeof pdf.embedPng>> | null = null
 
   try {
     const res = await fetch(new URL('/icon-192.png', request.url).toString())
@@ -102,23 +101,6 @@ export async function GET(request: Request) {
     brandLogo = null
   }
 
-  if (company?.logo_path) {
-    try {
-      const ext = company.logo_path.split('.').pop()?.toLowerCase() ?? ''
-      if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') {
-        const { data: signed } = await supabase.storage.from('loghi').createSignedUrl(company.logo_path, 600)
-        if (signed?.signedUrl) {
-          const res = await fetch(signed.signedUrl)
-          if (res.ok) {
-            const bytes = new Uint8Array(await res.arrayBuffer())
-            companyLogo = ext === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes)
-          }
-        }
-      }
-    } catch {
-      companyLogo = null
-    }
-  }
 
   const cols = [
     { label: 'DATA', x: 48, w: 62, align: 'left' as const },
@@ -153,6 +135,7 @@ export async function GET(request: Request) {
     page.drawText('FlottaZero', { x: brandLogo ? 85 : 48, y: 810, size: 14, font: bold, color: white })
     page.drawText('Gestione parco mezzi', { x: brandLogo ? 85 : 48, y: 798, size: 7.5, font, color: rgb(0.82, 0.89, 1) })
 
+    page.drawLine({ start: { x: 48, y: 772 }, end: { x: 547.28, y: 772 }, thickness: 0.5, color: line })
     page.drawText('Riepilogo spese', { x: 48, y: 745, size: 18, font: bold, color: dark })
     page.drawText(itDate(rangeFrom) + ' - ' + itDate(rangeTo) + '  -  ' + rows.length + (rows.length === 1 ? ' voce' : ' voci'), {
       x: 48, y: 730, size: 9, font, color: muted,
@@ -170,12 +153,8 @@ export async function GET(request: Request) {
         { text: user.email ?? '', size: 7.5, font, color: muted },
         { text: now.toLocaleDateString('it-IT'), size: 7.5, font, color: muted },
       ]
-      if (companyLogo) {
-        const dim = companyLogo.scaleToFit(34, 34)
-        page.drawImage(companyLogo, { x: 400, y: 752, width: dim.width, height: dim.height })
-      }
 
-      let ly = 770
+      let ly = 740
       for (const l of lines) {
         right(l.text, l.size, l.font, 548, ly, l.color)
         ly -= 9
