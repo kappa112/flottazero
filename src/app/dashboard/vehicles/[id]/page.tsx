@@ -273,9 +273,9 @@ export default async function VehiclePage({
           <DocUpload vehicleId={vehicle.id} />
         </section>
 
-        <section className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-cyan-500">Manutenzioni e spese</h2>
+        <section id="manutenzioni" className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-cyan-500">Manutenzioni e spese</h2>
             <p className="text-sm text-[var(--muted)]">
               Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR</span>
             </p>
@@ -332,7 +332,7 @@ export default async function VehiclePage({
               <nav className="mt-3 flex items-center justify-between text-xs">
                 {page > 1 ? (
                   <Link
-                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1)}
+                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1) + '#manutenzioni'}
                     scroll={false}
                     className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
                   >
@@ -346,7 +346,7 @@ export default async function VehiclePage({
                 </span>
                 {page < mLastPage ? (
                   <Link
-                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1)}
+                    href={'/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1) + '#manutenzioni'}
                     scroll={false}
                     className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--bg)]"
                   >
