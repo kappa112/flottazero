@@ -138,7 +138,6 @@ export async function GET(request: Request) {
 
     page.drawLine({ start: { x: 48, y: 772 }, end: { x: 547.28, y: 772 }, thickness: 0.5, color: line })
     page.drawText('Riepilogo spese', { x: 48, y: 745, size: 18, font: bold, color: dark })
-    page.drawText('Riepilogo spese', { x: 48, y: 728, size: 9, font, color: muted })
 
     if (first) {
       const lines = [
@@ -164,7 +163,7 @@ export async function GET(request: Request) {
       const scope = vehicle
         ? ' di ' + (vehicleLabel ?? 'mezzo') + ' ' + (vehiclePlate ?? '')
         : " dell'intera flotta"
-      const oggetto = 'Riepilogo spese' + scope + ' dal ' + itDate(rangeFrom) + ' al ' + itDate(rangeTo) + ' - ' + rows.length + (rows.length === 1 ? ' voce' : ' voci')
+      const oggetto = 'Spese' + scope + ' dal ' + itDate(rangeFrom) + ' al ' + itDate(rangeTo) + ' - ' + rows.length + (rows.length === 1 ? ' voce' : ' voci')
       page.drawText(fit(oggetto, 430, 10, bold), { x: 48, y: 676, size: 10, font: bold, color: dark })
       if (filters.length) {
         page.drawText('Sono riportate solo le voci che rispettano il filtro indicato.', { x: 48, y: 663, size: 7, font, color: muted })
@@ -222,8 +221,8 @@ export async function GET(request: Request) {
     })
 
     if (cursor < 140) newPage(false)
+    page.drawLine({ start: { x: 348, y: cursor + 10 }, end: { x: 547.28, y: cursor + 10 }, thickness: 1, color: cyan })
     right('Totale ' + MONTHS[gm - 1] + ': ' + money(sub), 9, bold, 547.28, cursor, deep)
-    page.drawLine({ start: { x: 48, y: cursor + 12 }, end: { x: 547.28, y: cursor + 12 }, thickness: 0.5, color: line })
     cursor -= 26
   }
 
