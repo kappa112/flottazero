@@ -170,18 +170,19 @@ export async function GET(request: Request) {
       }
     }
 
+    if (first) {
+      const oggetto = filters.length
+        ? 'Oggetto: spese filtrate per ' + filters.join(', ')
+        : 'Oggetto: spese del periodo, senza filtri'
+      page.drawText(fit(oggetto, 250, 8, bold), { x: 48, y: 726, size: 8, font: bold, color: dark })
+      page.drawText('Il documento contiene solo le voci che rispettano il filtro indicato.', { x: 48, y: 714, size: 7, font, color: muted })
+    }
     page.drawRectangle({ x: 48, y: 668, width: 499.28, height: 18, color: cyan })
     for (const c of cols) {
       if (c.align === 'right') right(c.label, 8, bold, c.x + c.w, 673, white)
       else page.drawText(c.label, { x: c.x, y: 673, size: 8, font: bold, color: white })
     }
     cursor = 656
-
-    if (first) {
-      page.drawText('Filtri: ' + (filters.length ? fit(filters.join(' - '), 320, 7.5, font) : 'nessuno'), { x: 48, y: 648, size: 7.5, font, color: muted })
-      page.drawText(filters.length ? 'Il documento contiene solo le voci che rispettano i filtri.' : 'Documento completo del periodo, senza filtri.', { x: 48, y: 638, size: 7, font, color: muted })
-      cursor = 626
-    }
   }
 
   newPage(true)
