@@ -151,12 +151,7 @@ export default async function ExpensesPage({
           />
           <input name="from" type="date" defaultValue={rangeFrom} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
           <input name="to" type="date" defaultValue={rangeTo} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
-          <button
-            type="submit"
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
-          >
-            Vai
-          </button>
+
           <a
             href={'/api/export/pdf?from=' + rangeFrom + '&to=' + rangeTo + '&vehicle=' + (vehicle ?? '') + '&kind=' + (kind ?? '') + '&q=' + encodeURIComponent(term)}
             target="_blank"
