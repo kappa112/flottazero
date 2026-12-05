@@ -26,13 +26,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {})
-          return response
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+      fetch(request, { cache: 'no-store' }).catch(() => caches.match('/'))
     )
     return
   }
