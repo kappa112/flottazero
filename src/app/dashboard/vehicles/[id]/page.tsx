@@ -32,6 +32,11 @@ function daysUntil(dateStr: string) {
   return Math.round((d.getTime() - today.getTime()) / 86400000)
 }
 
+function euro(n: number) {
+  const [int, dec] = n.toFixed(2).split('.')
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec + ' EUR'
+}
+
 function dotClass(days: number) {
   if (days < 0) return 'bg-red-400/100'
   if (days <= 15) return 'bg-orange-500'
@@ -98,9 +103,20 @@ export default async function VehiclePage({
   const maintenance = maintenanceData ?? []
   const { data: allRecords } = await supabase
     .from('maintenance_records')
-    .select('amount')
+    .select('amount, odometer, performed_on')
     .eq('vehicle_id', id)
   const totalSpent = (allRecords ?? []).reduce((sum, m) => sum + Number(m.amount ?? 0), 0)
+
+  const since = new Date()
+  since.setMonth(since.getMonth() - 12)
+  const sinceIso = since.toISOString().slice(0, 10)
+  const windowRows = (allRecords ?? []).filter((r) => (r.performed_on ?? '') >= sinceIso)
+  const odo = windowRows
+    .map((r) => r.odometer)
+    .filter((n): n is number => typeof n === 'number')
+  const windowKm = odo.length >= 2 ? Math.max(...odo) - Math.min(...odo) : 0
+  const windowSpent = windowRows.reduce((sum, r) => sum + Number(r.amount ?? 0), 0)
+  const costPerKm = windowKm >= 100 ? windowSpent / windowKm : null
   const mTotal = mCount ?? 0
   const mLastPage = Math.max(1, Math.ceil(mTotal / PAGE_SIZE))
 
@@ -144,6 +160,31 @@ export default async function VehiclePage({
                     <span className="rounded-full bg-[var(--bg)] px-3 py-1">{vehicle.odometer} km</span>
                   )}
                 </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 text-center">
+                  <div>
+                    <p className="text-xs text-[var(--muted)]">{t('Costo per km', 'Cost per km')}</p>
+                    <p className="mt-1 text-lg font-bold text-cyan-300">
+                      {costPerKm === null ? '-' : euro(costPerKm)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--muted)]">{t('Km percorsi 12 mesi', 'Km driven, 12 months')}</p>
+                    <p className="mt-1 text-lg font-bold">{windowKm}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--muted)]">{t('Spesa 12 mesi', 'Spend, 12 months')}</p>
+                    <p className="mt-1 text-lg font-bold">{euro(windowSpent)}</p>
+                  </div>
+                </div>
+                {costPerKm === null && (
+                  <p className="mt-2 text-xs text-[var(--muted)]">
+                    {t(
+                      'Servono almeno due letture del contachilometri negli ultimi 12 mesi.',
+                      'Needs at least two odometer readings in the last 12 months.'
+                    )}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
