@@ -290,7 +290,7 @@ export default async function DashboardPage({
             {' '}<Link href="/dashboard/plan" className="font-medium underline">{t("Attiva l'abbonamento", 'Activate the subscription')}</Link>
           </p>
         )}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-sm text-[var(--muted)]">{t('Mezzi', 'Vehicles')}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">
@@ -317,6 +317,17 @@ export default async function DashboardPage({
             <p className="text-sm text-[var(--muted)]">{t('Spese mese', 'Monthly spend')}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">
               {monthExpenses.toFixed(2)} EUR
+            </p>
+          </div>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <p className="text-sm text-[var(--muted)]">{t('Costo per km', 'Cost per km')}</p>
+            <p className="mt-1 text-2xl font-bold text-cyan-300">
+              {fleetCostPerKm === null ? '-' : euro(fleetCostPerKm)}
+            </p>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              {ranked.length === 0
+                ? t('dati insufficienti', 'not enough data')
+                : t('più cari: ', 'costliest: ') + ranked.slice(0, 3).map((r) => r.plate).join(', ')}
             </p>
           </div>
         </div>
