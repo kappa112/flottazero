@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { acceptInvitation } from './actions'
+import { getLocale, pick } from '@/utils/i18n'
 
 export default async function InvitoPage({
   params,
@@ -12,6 +13,8 @@ export default async function InvitoPage({
 }) {
   const { token } = await params
   const { error } = await searchParams
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
   const supabase = await createClient()
   const {
     data: { user },
@@ -35,9 +38,9 @@ export default async function InvitoPage({
         </Link>
         {!inv ? (
           <>
-            <h1 className="text-xl font-bold">Invito non valido</h1>
+            <h1 className="text-xl font-bold">{t('Invito non valido', 'Invalid invite')}</h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Il link è scaduto oppure è già stato usato.
+              {t('Il link è scaduto oppure è già stato usato.', 'The link expired or has already been used.')}
             </p>
             <Link href="/login" className="mt-5 block rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 text-center font-semibold text-neutral-950">
               Vai al login
@@ -45,9 +48,9 @@ export default async function InvitoPage({
           </>
         ) : (
           <>
-            <h1 className="text-xl font-bold">Invito a {inv.company_name}</h1>
+            <h1 className="text-xl font-bold">{t('Invito a', 'Invite to')} {inv.company_name}</h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Sei stato invitato come {inv.role === 'admin' ? 'titolare' : 'dipendente'} con l&apos;indirizzo {inv.email}.
+              {t('Sei stato invitato come', 'You were invited as')} {inv.role === 'admin' ? t('titolare', 'owner') : t('dipendente', 'driver')} {t("con l'indirizzo", 'with the address')} {inv.email}.
             </p>
 
             {error && (
@@ -77,7 +80,7 @@ export default async function InvitoPage({
                   type="submit"
                   className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 font-semibold text-neutral-950"
                 >
-                  Accetta l&apos;invito
+                  {t("Accetta l'invito", 'Accept the invite')}
                 </button>
 
 </form>

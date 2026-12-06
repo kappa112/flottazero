@@ -1,8 +1,11 @@
 import Link from 'next/link'
+import { getLocale } from '@/utils/i18n'
 
 export const metadata = { title: 'Termini di servizio - FlottaZero' }
 
-export default function TerminiPage() {
+export default async function TerminiPage() {
+  const locale = await getLocale()
+
   return (
     <main className="min-h-screen bg-[var(--bg)] px-6 py-16 text-[var(--text)]">
       <div className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed">
@@ -10,7 +13,12 @@ export default function TerminiPage() {
           &larr; FlottaZero
         </Link>
 
-        <h1 className="text-2xl font-bold text-[var(--text)]">Termini di servizio</h1>
+                {locale === 'en' && (
+          <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
+            This document is currently available in Italian only. For an English version write to privacy@flottazero.it.
+          </p>
+        )}
+<h1 className="text-2xl font-bold text-[var(--text)]">Termini di servizio</h1>
         <p className="text-[var(--muted)]">Ultimo aggiornamento: 1 dicembre 2026</p>
 
         <h2 className="pt-4 font-semibold text-[var(--text)]">Oggetto</h2>

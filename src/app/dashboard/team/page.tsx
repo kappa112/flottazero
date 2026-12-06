@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { requireCompany } from '@/utils/context'
 import { inviteMember, removeMember, revokeInvite } from './actions'
+import { getLocale, pick } from '@/utils/i18n'
 
 type Member = { user_id: string; full_name: string | null; email: string | null; role: string }
 
@@ -12,6 +13,8 @@ export default async function TeamPage({
 }) {
   const { error, ok } = await searchParams
   const { supabase, user, membership } = await requireCompany()
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
 
   const { data } = await supabase.rpc('list_company_members', {
     p_company_id: membership.company_id,
@@ -34,16 +37,16 @@ export default async function TeamPage({
     <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--text)]">
       <div className="mx-auto max-w-2xl">
         <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
-          &larr; Torna alla dashboard
+          &larr; {t('Torna alla dashboard', 'Back to dashboard')}
         </Link>
 
         <div className="mt-4 rounded-2xl border-t-2 border-t-cyan-400/70 border border-[var(--border)] bg-[var(--surface)] p-6">
           <div className="flex items-baseline justify-between gap-4">
-            <h1 className="text-xl font-bold text-cyan-500">Utenti dell&apos;azienda</h1>
+            <h1 className="text-xl font-bold text-cyan-500">{t("Utenti dell'azienda", 'Company users')}</h1>
             <span className="text-xs text-[var(--muted)]">{members.length}</span>
           </div>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Le persone aggiunte possono aggiornare i mezzi loro assegnati.
+            {t('Le persone aggiunte possono aggiornare i mezzi loro assegnati.', 'The people you add can update the vehicles assigned to them.')}
           </p>
 
           {error && (
@@ -60,7 +63,7 @@ export default async function TeamPage({
 
           <ul className="mt-5 divide-y divide-[var(--border)]">
             {members.map((m) => {
-              const label = m.full_name || m.email || 'Utente'
+              const label = m.full_name || m.email || t('Utente', 'User')
               return (
                 <li key={m.user_id} className="flex items-center gap-3 py-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg)] text-sm font-semibold text-cyan-500">
@@ -78,7 +81,7 @@ export default async function TeamPage({
                         : 'border-[var(--border)] text-[var(--muted)]')
                     }
                   >
-                    {m.role === 'admin' ? 'Titolare' : 'Dipendente'}
+                    {m.role === 'admin' ? t('Titolare', 'Owner') : t('Dipendente', 'Driver')}
                   </span>
                   {isAdmin && m.user_id !== user.id && (
                     <form action={removeMember}>
@@ -97,7 +100,7 @@ export default async function TeamPage({
           </ul>
           {isAdmin && invites.length > 0 && (
             <div className="mt-6 border-t border-[var(--border)] pt-5">
-              <p className="text-sm font-medium">Inviti in attesa</p>
+              <p className="text-sm font-medium">{t('Inviti in attesa', 'Pending invites')}</p>
               <ul className="mt-2 space-y-2">
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center gap-3 rounded-lg border border-dashed border-[var(--border)] px-3 py-2">
@@ -119,13 +122,13 @@ export default async function TeamPage({
 
           {isAdmin && (
             <form action={inviteMember} className="mt-6 border-t border-[var(--border)] pt-5">
-              <label className="text-sm font-medium">Aggiungi una persona</label>
+              <label className="text-sm font-medium">{t('Aggiungi una persona', 'Add a person')}</label>
               <div className="mt-2 flex gap-2">
                 <input
                   name="email"
                   type="email"
                   required
-                  placeholder="email della persona"
+                  placeholder={t('email della persona', 'person email')}
                   className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400"
                 />
                 <select
@@ -133,8 +136,8 @@ export default async function TeamPage({
                   defaultValue="member"
                   className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-2 text-sm text-[var(--text)] outline-none focus:border-cyan-400"
                 >
-                  <option value="member">Dipendente</option>
-                  <option value="admin">Titolare</option>
+                  <option value="member">{t('Dipendente', 'Driver')}</option>
+                  <option value="admin">{t('Titolare', 'Owner')}</option>
                 </select>
                 <button
                   type="submit"
@@ -144,7 +147,7 @@ export default async function TeamPage({
                 </button>
               </div>
               <p className="mt-2 text-xs text-[var(--muted)]">
-                Se la persona ha già un account viene aggiunta subito, altrimenti riceve un invito via email.
+                {t('Se la persona ha già un account viene aggiunta subito, altrimenti riceve un invito via email.', 'If the person already has an account they are added immediately, otherwise they receive an email invite.')}
               </p>
             </form>
           )}

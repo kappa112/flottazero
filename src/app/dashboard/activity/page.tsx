@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
+import { getLocale, pick } from '@/utils/i18n'
 
 type Entry = {
   id: string
@@ -14,6 +15,8 @@ type Member = { user_id: string; full_name: string | null; email: string | null 
 
 export default async function ActivityPage() {
   const { supabase, membership } = await requireCompany()
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
   if (membership.role !== 'admin') redirect('/dashboard')
 
   const { data } = await supabase
@@ -30,20 +33,20 @@ export default async function ActivityPage() {
   })
   const members = (membersData ?? []) as Member[]
   const nameOf = (id: string | null) => {
-    if (!id) return 'Sistema'
+    if (!id) return t('Sistema', 'System')
     const m = members.find((x) => x.user_id === id)
-    return m ? m.full_name || m.email || 'Utente' : 'Utente'
+    return m ? m.full_name || m.email || t('Utente', 'User') : t('Utente', 'User')
   }
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] p-6">
       <div className="mx-auto max-w-3xl">
         <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
-          &larr; Torna alla dashboard
+          &larr; {t('Torna alla dashboard', 'Back to dashboard')}
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-cyan-500">Registro attività</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">Ultime 200 operazioni dell&apos;azienda.</p>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">{t('Registro attività', 'Activity log')}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("Ultime 200 operazioni dell'azienda.", 'Last 200 company operations.')}</p>
 
         {entries.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
@@ -60,7 +63,7 @@ export default async function ActivityPage() {
                   </p>
                 </div>
                 <p className="shrink-0 text-xs text-[var(--muted)]">
-                  {new Date(e.created_at).toLocaleString('it-IT')}
+                  {new Date(e.created_at).toLocaleString(locale === 'en' ? 'en-GB' : 'it-IT')}
                 </p>
               </li>
             ))}
