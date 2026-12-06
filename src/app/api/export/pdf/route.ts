@@ -114,17 +114,19 @@ export async function GET(request: Request) {
 
 
   const cols = [
-    { label: 'DATA', x: 48, w: 62, align: 'left' as const },
-    { label: 'MEZZO', x: 110, w: 66, align: 'left' as const },
-    { label: 'TIPO', x: 176, w: 74, align: 'left' as const },
-    { label: 'INTERVENTO', x: 250, w: 210, align: 'left' as const },
-    { label: 'IMPORTO', x: 460, w: 87, align: 'right' as const },
+    { label: 'DATA', x: 48, w: 52, align: 'left' as const },
+    { label: 'MEZZO', x: 100, w: 54, align: 'left' as const },
+    { label: 'TIPO', x: 154, w: 60, align: 'left' as const },
+    { label: 'INTERVENTO', x: 214, w: 170, align: 'left' as const },
+    { label: 'FORNITORE', x: 384, w: 96, align: 'left' as const },
+    { label: 'IMPORTO', x: 480, w: 67.28, align: 'right' as const },
   ]
 
   function fit(text: string, width: number, size: number, f: PDFFont) {
+    if (f.widthOfTextAtSize(text, size) <= width) return text
     let t = text
-    while (t.length > 0 && f.widthOfTextAtSize(t, size) > width) t = t.slice(0, -1)
-    return t
+    while (t.length > 0 && f.widthOfTextAtSize(t + '...', size) > width) t = t.slice(0, -1)
+    return t + '...'
   }
 
   function right(text: string, size: number, f: PDFFont, xEnd: number, y: number, color = dark) {
@@ -217,14 +219,17 @@ export async function GET(request: Request) {
       itDate(r.performed_on),
       r.vehicles?.plate ?? '-',
       r.doc_kind ?? '-',
-      [r.description, r.supplier].filter(Boolean).join(' - ') || '-',
+      r.description ?? '-',
+      r.supplier ?? '-',
       money(Number(r.amount ?? 0)),
     ]
     values.forEach((v, ci) => {
       const c = cols[ci]
-      const text = fit(v, c.w, 8.5, ci === 4 ? bold : font)
-      if (c.align === 'right') right(text, 8.5, ci === 4 ? bold : font, c.x + c.w, cursor, ci === 4 ? deep : muted)
-      else page.drawText(text, { x: c.x, y: cursor, size: 8.5, font: ci === 4 ? bold : font, color: muted })
+      const isAmount = ci === 5
+      const f = isAmount ? bold : font
+      const text = fit(v, c.w - 4, 8, f)
+      if (c.align === 'right') right(text, 8, f, c.x + c.w, cursor, isAmount ? deep : muted)
+      else page.drawText(text, { x: c.x, y: cursor, size: 8, font: f, color: muted })
     })
     sub += Number(r.amount ?? 0)
     grand += Number(r.amount ?? 0)
