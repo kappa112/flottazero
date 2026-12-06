@@ -228,9 +228,9 @@ export async function GET(request: Request) {
       const c = cols[ci]
       const isAmount = ci === 5
       const f = isAmount ? bold : font
-      const text = fit(v, c.w - 4, 8, f)
-      if (c.align === 'right') right(text, 8, f, c.x + c.w, cursor, isAmount ? deep : muted)
-      else page.drawText(text, { x: c.x, y: cursor, size: 8, font: f, color: muted })
+      const text = fit(v, c.w - 4, 7.5, f)
+      if (c.align === 'right') right(text, 7.5, f, c.x + c.w, cursor, isAmount ? deep : muted)
+      else page.drawText(text, { x: c.x, y: cursor, size: 7.5, font: f, color: muted })
     })
     sub += Number(r.amount ?? 0)
     grand += Number(r.amount ?? 0)
