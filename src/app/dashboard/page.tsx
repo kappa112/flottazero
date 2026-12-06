@@ -240,7 +240,10 @@ export default async function DashboardPage({
                     <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm">{t('Documenti', 'Documents')}</Link>
                     {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm">{t('Report', 'Reports')}</Link>}
                     {isAdmin && (
+                      <>
                       <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">{t('Registro attività', 'Activity log')}</Link>
+                      <Link href="/dashboard/errors" className="menu-item block rounded px-3 py-2 text-sm">{t('Errori', 'Errors')}</Link>
+                      </>
                     )}
                   </div>
                   {memberships.length > 1 && (
