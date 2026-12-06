@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getLocale } from '@/utils/i18n'
+import LangSwitch from '@/components/lang-switch'
 
 export const metadata = { title: 'Termini di servizio - FlottaZero' }
 
@@ -9,9 +10,12 @@ export default async function TerminiPage() {
   return (
     <main className="min-h-screen bg-[var(--bg)] px-6 py-16 text-[var(--text)]">
       <div className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed">
-        <Link href="/" className="text-[var(--muted)]">
-          &larr; FlottaZero
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link href="/" className="text-[var(--muted)]">
+            &larr; FlottaZero
+          </Link>
+          <LangSwitch back="/termini" />
+        </div>
 
                 {locale === 'en' && (
           <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">

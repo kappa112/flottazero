@@ -1,4 +1,5 @@
 import CookiePrefs from '@/components/cookie-prefs'
+import LangSwitch from '@/components/lang-switch'
 import Link from 'next/link'
 
 export const metadata = {
@@ -222,6 +223,7 @@ export default function EnglishLandingPage() {
             <Link href="/termini" className="hover:text-[var(--text)]">Terms</Link>
           </div>
           <div className="flex gap-6">
+            <LangSwitch back="/" />
             <Link href="/login" className="hover:text-[var(--text)]">Sign in</Link>
             <Link href="/signup" className="hover:text-[var(--text)]">Sign up</Link>
           </div>
