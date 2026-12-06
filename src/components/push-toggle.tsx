@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 type Props = {
   save: (fd: FormData) => Promise<void>
   remove: (fd: FormData) => Promise<void>
+  en?: boolean
 }
 
 const KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
@@ -15,7 +16,7 @@ function toBytes(base64: string) {
   return Uint8Array.from(Array.from(raw).map((c) => c.charCodeAt(0)))
 }
 
-export default function PushToggle({ save, remove }: Props) {
+export default function PushToggle({ save, remove, en }: Props) {
   const [state, setState] = useState<'unknown' | 'on' | 'off' | 'denied' | 'unsupported'>('unknown')
   const [busy, setBusy] = useState(false)
 
@@ -74,13 +75,13 @@ export default function PushToggle({ save, remove }: Props) {
   if (state === 'unknown') return null
 
   if (state === 'unsupported') {
-    return <p className="mt-2 text-sm text-[var(--muted)]">Questo browser non supporta le notifiche push.</p>
+    return <p className="mt-2 text-sm text-[var(--muted)]">{en ? 'This browser does not support push notifications.' : 'Questo browser non supporta le notifiche push.'}</p>
   }
 
   if (state === 'denied') {
     return (
       <p className="mt-2 text-sm text-[var(--muted)]">
-        Notifiche bloccate dal browser: riattivale dalle impostazioni del sito.
+        {en ? 'Notifications blocked by the browser: re-enable them in the site settings.' : 'Notifiche bloccate dal browser: riattivale dalle impostazioni del sito.'}
       </p>
     )
   }
@@ -92,7 +93,7 @@ export default function PushToggle({ save, remove }: Props) {
       disabled={busy}
       className="mt-3 rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-medium hover:bg-[var(--bg)] disabled:opacity-60"
     >
-      {busy ? 'Attendere...' : state === 'on' ? 'Disattiva notifiche push' : 'Attiva notifiche push'}
+      {busy ? (en ? 'Please wait...' : 'Attendere...') : state === 'on' ? (en ? 'Disable push notifications' : 'Disattiva notifiche push') : en ? 'Enable push notifications' : 'Attiva notifiche push'}
     </button>
   )
 }

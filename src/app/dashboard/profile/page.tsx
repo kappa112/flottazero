@@ -4,6 +4,7 @@ import { updateProfile, changePassword, updateCompany, uploadLogo, deleteLogo, s
 import LogoUpload from '@/components/logo-upload'
 import DeleteAccount from '@/components/delete-account'
 import PushToggle from '@/components/push-toggle'
+import { getLocale, pick } from '@/utils/i18n'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-cyan-400'
@@ -16,6 +17,8 @@ export default async function ProfilePage({
   const { error, ok } = await searchParams
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
 
   const { data: company } = await supabase
     .from('companies')
@@ -53,6 +56,7 @@ export default async function ProfilePage({
                 hasLogo={Boolean(company?.logo_path)}
                 upload={uploadLogo}
                 remove={deleteLogo}
+                en={locale === 'en'}
               />
             )}
           </div>
@@ -67,16 +71,16 @@ export default async function ProfilePage({
         )}
 
         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="font-semibold">Dati personali</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Il nome viene mostrato agli altri utenti. Se cambi l'email ricevi un link di conferma sul nuovo indirizzo.</p>
+          <h2 className="font-semibold">{t('Dati personali', 'Personal data')}</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">{t("Il nome viene mostrato agli altri utenti. Se cambi l'email ricevi un link di conferma sul nuovo indirizzo.", 'Your name is shown to other users. If you change your email you receive a confirmation link at the new address.')}</p>
 
           <form action={updateProfile} className="mt-5 space-y-4">
             <div>
-              <label className="text-sm font-medium">Nome</label>
+              <label className="text-sm font-medium">{t('Nome', 'Name')}</label>
               <input name="full_name" type="text" defaultValue={name} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium">Email</label>
+              <label className="text-sm font-medium">{t('Email', 'Email')}</label>
               <input name="email" type="email" defaultValue={user.email ?? ''} className={inputClass} />
             </div>
             <button
@@ -90,33 +94,33 @@ export default async function ProfilePage({
 
         {isAdmin && (
           <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-            <h2 className="font-semibold">Dati azienda</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">Compaiono nell&apos;intestazione dei PDF.</p>
+            <h2 className="font-semibold">{t('Dati azienda', 'Company data')}</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">{t("Compaiono nell'intestazione dei PDF.", 'They appear in the PDF header.')}</p>
             <form action={updateCompany} className="mt-5 space-y-4">
               <div>
-                <label className="text-sm font-medium">Ragione sociale</label>
+                <label className="text-sm font-medium">{t('Ragione sociale', 'Company name')}</label>
                 <input name="name" type="text" required defaultValue={company?.name ?? ''} className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium">Partita IVA</label>
+                <label className="text-sm font-medium">{t('Partita IVA', 'VAT number')}</label>
                 <input name="vat" type="text" defaultValue={company?.vat ?? ''} className={inputClass} />
               </div>
               <div>
-                <label className="text-sm font-medium">Indirizzo</label>
+                <label className="text-sm font-medium">{t('Indirizzo', 'Address')}</label>
                 <input name="address" type="text" defaultValue={company?.address ?? ''} className={inputClass} />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-sm font-medium">CAP</label>
+                  <label className="text-sm font-medium">{t('CAP', 'Postcode')}</label>
                   <input name="zip" type="text" defaultValue={company?.zip ?? ''} className={inputClass} />
                 </div>
                 <div className="col-span-2">
-                  <label className="text-sm font-medium">Città</label>
+                  <label className="text-sm font-medium">{t('Città', 'City')}</label>
                   <input name="city" type="text" defaultValue={company?.city ?? ''} className={inputClass} />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium">Provincia</label>
+                <label className="text-sm font-medium">{t('Provincia', 'Province')}</label>
                 <input name="province" type="text" maxLength={2} defaultValue={company?.province ?? ''} className={inputClass} />
               </div>
               <button type="submit" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-lg shadow-cyan-500/20 hover:brightness-110">
@@ -127,12 +131,12 @@ export default async function ProfilePage({
         )}
 
         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="font-semibold">Sicurezza</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Minimo 6 caratteri. Verrai disconnesso dagli altri dispositivi.</p>
+          <h2 className="font-semibold">{t('Sicurezza', 'Security')}</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">{t('Minimo 6 caratteri. Verrai disconnesso dagli altri dispositivi.', 'At least 6 characters. You will be signed out on other devices.')}</p>
 
           <form action={changePassword} className="mt-5 space-y-4">
             <div>
-              <label className="text-sm font-medium">Nuova password</label>
+              <label className="text-sm font-medium">{t('Nuova password', 'New password')}</label>
               <input name="password" type="password" required minLength={6} className={inputClass} />
             </div>
             <button
@@ -144,18 +148,18 @@ export default async function ProfilePage({
           </form>
         </section>
                         <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="font-semibold">Notifiche push</h2>
+          <h2 className="font-semibold">{t('Notifiche push', 'Push notifications')}</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Ricevi sul telefono gli avvisi di scadenza, senza aspettare l&apos;email. Funziona con
-            l&apos;app installata o il sito aperto nel browser.
+            {t("Ricevi sul telefono gli avvisi di scadenza, senza aspettare l'email. Funziona con", 'Get deadline alerts on your phone, without waiting for the email. It works with')}
+            {t("l'app installata o il sito aperto nel browser.", 'the installed app or the site open in the browser.')}
           </p>
-          <PushToggle save={savePushSubscription} remove={removePushSubscription} />
+          <PushToggle save={savePushSubscription} remove={removePushSubscription} en={locale === 'en'} />
         </section>
 <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="font-semibold">I tuoi dati</h2>
+          <h2 className="font-semibold">{t('I tuoi dati', 'Your data')}</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Scarica un archivio con profilo, aziende, mezzi, scadenze, manutenzioni, documenti e registro
-            attività in formato CSV.
+            {t('Scarica un archivio con profilo, aziende, mezzi, scadenze, manutenzioni, documenti e registro', 'Download an archive with profile, companies, vehicles, deadlines, jobs, documents and')}
+            {t('attività in formato CSV.', 'activity log as CSV files.')}
           </p>
           <a
             href="/api/export/account"
@@ -165,13 +169,13 @@ export default async function ProfilePage({
           </a>
         </section>
 <section className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="font-semibold">Eliminazione account</h2>
+          <h2 className="font-semibold">{t('Eliminazione account', 'Delete account')}</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Cancella l&apos;account e i dati collegati. Se sei l&apos;unico membro dell&apos;azienda viene
-            cancellata anche quella, con mezzi, spese e documenti. L&apos;operazione è irreversibile.
+            {t("Cancella l'account e i dati collegati. Se sei l'unico membro dell'azienda viene", 'Deletes the account and linked data. If you are the only member, the')}
+            {t("cancellata anche quella, con mezzi, spese e documenti. L'operazione è irreversibile.", 'company is deleted too, with vehicles, expenses and documents. This cannot be undone.')}
           </p>
           <div className="mt-5">
-            <DeleteAccount />
+            <DeleteAccount en={locale === 'en'} />
           </div>
         </section>
       </div>
