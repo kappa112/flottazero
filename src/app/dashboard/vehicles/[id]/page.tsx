@@ -208,7 +208,7 @@ export default async function VehiclePage({
             {vehicle.photo_path && (
               <form action={deletePhoto}>
                 <input type="hidden" name="vehicle_id" value={vehicle.id} />
-                <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-1 text-xs text-red-400 hover:bg-red-400/10">
+                <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-2.5 text-xs text-red-400 hover:bg-red-400/10">
                   Rimuovi foto
                 </button>
               </form>
@@ -240,7 +240,7 @@ export default async function VehiclePage({
                       <input type="hidden" name="vehicle_id" value={vehicle.id} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--muted)] hover:bg-[var(--surface)]"
+                        className="rounded-lg border border-[var(--border)] px-2 py-2.5 text-xs text-[var(--muted)] hover:bg-[var(--surface)]"
                       >
                         {t('Fatto', 'Done')}
                       </button>
@@ -311,7 +311,7 @@ export default async function VehiclePage({
                       href={'/api/documents/open?id=' + d.id}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
+                      className="rounded-lg border border-cyan-400/40 px-2.5 py-2.5 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
                     >
                       Apri
                     </a>
@@ -319,7 +319,7 @@ export default async function VehiclePage({
                     <input type="hidden" name="id" value={d.id} />
                     <input type="hidden" name="path" value={d.file_path} />
                     <input type="hidden" name="vehicle_id" value={vehicle.id} />
-                    <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-1 text-xs text-red-400 hover:bg-red-400/10">
+                    <button type="submit" className="rounded-lg border border-red-400/30 px-2.5 py-2.5 text-xs text-red-400 hover:bg-red-400/10">
                       Elimina
                     </button>
                   </form>
