@@ -36,6 +36,11 @@ function nextDeadline(vehicle: Vehicle) {
   return active.sort((a, b) => a.due_date.localeCompare(b.due_date))[0]
 }
 
+function euro(n: number) {
+  const [int, dec] = n.toFixed(2).split('.')
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec + ' EUR'
+}
+
 function dotClass(days: number) {
   if (days < 0) return 'bg-red-500'
   if (days <= 15) return 'bg-orange-500'
@@ -98,7 +103,7 @@ export default async function DashboardPage({
 
   const { data: expensesData } = await supabase
     .from('maintenance_records')
-    .select('amount, performed_on, vehicles!inner(company_id)')
+    .select('amount, performed_on, odometer, vehicle_id, vehicles!inner(company_id)')
     .eq('vehicles.company_id', companyId)
 
   const now = new Date()
@@ -106,6 +111,42 @@ export default async function DashboardPage({
   const monthExpenses = (expensesData ?? [])
     .filter((r: any) => new Date(r.performed_on) >= monthStart)
     .reduce((sum: number, r: any) => sum + Number(r.amount ?? 0), 0)
+
+  const sinceFleet = new Date()
+  sinceFleet.setMonth(sinceFleet.getMonth() - 12)
+  const sinceFleetIso = sinceFleet.toISOString().slice(0, 10)
+  const visibleIds = new Set(allVehicles.map((v) => v.id))
+  const perVehicle = new Map<string, { min: number; max: number; spent: number }>()
+
+  for (const r of (expensesData ?? []) as any[]) {
+    if (!r.vehicle_id || !visibleIds.has(r.vehicle_id)) continue
+    if ((r.performed_on ?? '') < sinceFleetIso) continue
+    const cur = perVehicle.get(r.vehicle_id) ?? { min: 0, max: 0, spent: 0 }
+    const odo = Number(r.odometer ?? 0)
+    if (odo > 0) {
+      cur.min = cur.min === 0 ? odo : Math.min(cur.min, odo)
+      cur.max = Math.max(cur.max, odo)
+    }
+    cur.spent += Number(r.amount ?? 0)
+    perVehicle.set(r.vehicle_id, cur)
+  }
+
+  let fleetKm = 0
+  let fleetSpent = 0
+  const ranked: { plate: string; cost: number }[] = []
+
+  for (const v of allVehicles) {
+    const s = perVehicle.get(v.id)
+    if (!s) continue
+    const km = s.max - s.min
+    if (km < 100) continue
+    fleetKm += km
+    fleetSpent += s.spent
+    ranked.push({ plate: v.plate, cost: s.spent / km })
+  }
+
+  const fleetCostPerKm = fleetKm > 0 ? fleetSpent / fleetKm : null
+  ranked.sort((a, b) => b.cost - a.cost)
 
   const dueSoon = allVehicles.filter((v) => {
     const nd = nextDeadline(v)
