@@ -194,7 +194,7 @@ export default async function DashboardPage({
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-cyan-400/70 shadow-[0_0_8px_0px_rgba(34,211,238,0.35)]"
         />
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
           <div>
             <div className="flex items-center gap-2.5">
               <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
@@ -214,7 +214,7 @@ export default async function DashboardPage({
               <Link href="/dashboard/expenses" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">{t('Spese', 'Expenses')}</Link>
               <Link href="/dashboard/documents" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">{t('Documenti', 'Documents')}</Link>
               <details className="relative">
-                <summary className="menu-trigger flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
+                <summary className="menu-trigger flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-2.5 py-2 text-sm text-[var(--header-text)] sm:px-3">
                   {logoUrl ? (
                     <img src={logoUrl} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" />
                   ) : (
@@ -222,7 +222,7 @@ export default async function DashboardPage({
                       {(user.email ?? '?').charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <span className="max-w-[140px] truncate text-cyan-400">{user.email}</span>
+                  <span className="hidden max-w-[140px] truncate text-cyan-400 sm:inline">{user.email}</span>
                   <span aria-hidden className="text-[10px] opacity-70">▾</span>
                 </summary>
                 <div className="dropdown-panel absolute right-0 z-20 mt-2 w-60 overflow-hidden border border-[var(--border)] bg-[var(--menu-bg)]">
