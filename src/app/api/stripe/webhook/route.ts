@@ -47,7 +47,11 @@ export async function POST(request: Request) {
   ) {
     const sub = event.data.object as Stripe.Subscription
     const companyId = sub.metadata?.company_id
-    const periodEnd = (sub as unknown as { current_period_end?: number }).current_period_end
+    const raw = sub as unknown as {
+      current_period_end?: number
+      items?: { data?: { current_period_end?: number }[] }
+    }
+    const periodEnd = raw.current_period_end ?? raw.items?.data?.[0]?.current_period_end
 
     if (companyId) {
       const { data: company } = await db
