@@ -26,6 +26,16 @@ function money(n: number) {
 export async function GET(request: Request) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
+
+  const { data: planRow } = await supabase
+    .from('companies')
+    .select('plan')
+    .eq('id', membership.company_id)
+    .maybeSingle()
+
+  if (planRow?.plan !== 'pro') {
+    return NextResponse.redirect(new URL('/dashboard/plan', request.url))
+ }
   const sp = new URL(request.url).searchParams
 
   const now = new Date()
