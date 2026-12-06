@@ -193,6 +193,7 @@ export default async function DashboardPage({
                     {isAdmin && <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm">Utenti</Link>}
                     <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm">Spese</Link>
                     <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm">Documenti</Link>
+                    {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm">Report</Link>}
                     {isAdmin && (
                       <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">Registro attività</Link>
                     )}
@@ -227,6 +228,7 @@ export default async function DashboardPage({
                 <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Piano</Link>
                 <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Spese</Link>
                 <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Documenti</Link>
+                {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Report</Link>}
                 {isAdmin && <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Utenti</Link>}
                 <Link href="/dashboard/profile" className="menu-item block truncate rounded px-3 py-2 text-sm text-neutral-700">{user.email}</Link>
               </div>
