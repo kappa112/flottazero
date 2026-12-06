@@ -22,7 +22,6 @@ export async function addDeadline(formData: FormData) {
     .insert({ vehicle_id: vehicleId, kind, due_date: dueDate })
 
   if (error) fail(vehicleId, error.message)
-
   await logActivity(supabase, membership.company_id, user.id, 'scadenza', 'Aggiunta scadenza ' + kind + ' al ' + dueDate)
 
   revalidatePath('/dashboard/vehicles/' + vehicleId)
@@ -56,18 +55,28 @@ export async function addMaintenance(formData: FormData) {
   const supplier = String(formData.get('supplier') ?? '').trim()
   const docKind = String(formData.get('doc_kind') ?? '').trim()
 
+  const odometerRaw = String(formData.get('odometer') ?? '').trim()
+  const odometer = Number(odometerRaw)
+
   if (!description) fail(vehicleId, 'Inserisci la descrizione')
+  if (!odometerRaw || !Number.isFinite(odometer) || odometer <= 0) fail(vehicleId, 'Inserisci i chilometri')
 
   const { error } = await supabase.from('maintenance_records').insert({
     vehicle_id: vehicleId,
     description,
     performed_on: performedOn || undefined,
     amount: Number(amountRaw) || 0,
+    odometer,
     supplier: supplier || null,
     doc_kind: docKind || null,
   })
 
   if (error) fail(vehicleId, error.message)
+
+  const { data: current } = await supabase.from('vehicles').select('odometer').eq('id', vehicleId).maybeSingle()
+  if (!current?.odometer || odometer > current.odometer) {
+    await supabase.from('vehicles').update({ odometer }).eq('id', vehicleId)
+}
 
   await logActivity(supabase, membership.company_id, user.id, 'spesa', 'Intervento: ' + description + ' (' + (Number(amountRaw) || 0).toFixed(2) + ' EUR)')
 
@@ -183,7 +192,6 @@ export async function uploadPhoto(formData: FormData) {
 
   const { error } = await supabase.from('vehicles').update({ photo_path: path }).eq('id', vehicleId)
   if (error) fail(vehicleId, error.message)
-
   await logActivity(supabase, membership.company_id, user.id, 'veicolo', 'Aggiornata foto veicolo')
   revalidatePath('/dashboard/vehicles/' + vehicleId)
   revalidatePath('/dashboard')
@@ -212,7 +220,11 @@ export async function updateMaintenance(formData: FormData) {
   const supplier = String(formData.get('supplier') ?? '').trim()
   const docKind = String(formData.get('doc_kind') ?? '').trim()
 
+  const odometerRaw = String(formData.get('odometer') ?? '').trim()
+  const odometer = Number(odometerRaw)
+
   if (!description) fail(vehicleId, 'Inserisci la descrizione')
+  if (!odometerRaw || !Number.isFinite(odometer) || odometer <= 0) fail(vehicleId, 'Inserisci i chilometri')
 
   const { error } = await supabase
     .from('maintenance_records')
@@ -220,12 +232,18 @@ export async function updateMaintenance(formData: FormData) {
       description,
       performed_on: performedOn || undefined,
       amount: Number(amountRaw) || 0,
-      supplier: supplier || null,
+      odometer,
+    supplier: supplier || null,
       doc_kind: docKind || null,
     })
     .eq('id', id)
 
   if (error) fail(vehicleId, error.message)
+
+  const { data: current } = await supabase.from('vehicles').select('odometer').eq('id', vehicleId).maybeSingle()
+  if (!current?.odometer || odometer > current.odometer) {
+    await supabase.from('vehicles').update({ odometer }).eq('id', vehicleId)
+}
 
   await logActivity(supabase, membership.company_id, user.id, 'spesa', 'Modificato intervento: ' + description)
 
@@ -240,7 +258,6 @@ export async function deleteMaintenance(formData: FormData) {
 
   const { error } = await supabase.from('maintenance_records').delete().eq('id', id)
   if (error) fail(vehicleId, error.message)
-
   await logActivity(supabase, membership.company_id, user.id, 'spesa', 'Eliminato intervento')
 
   revalidatePath('/dashboard/vehicles/' + vehicleId)

@@ -95,7 +95,7 @@ export default async function VehiclePage({
 
   const { data: maintenanceData, count: mCount } = await supabase
     .from('maintenance_records')
-    .select('id, performed_on, description, amount, supplier, doc_kind', { count: 'exact' })
+    .select('id, performed_on, description, amount, odometer, supplier, doc_kind', { count: 'exact' })
     .eq('vehicle_id', id)
     .order('performed_on', { ascending: false })
     .range(mFrom, mFrom + PAGE_SIZE - 1)
@@ -367,6 +367,7 @@ export default async function VehiclePage({
                         </div>
                         <input name="performed_on" type="date" defaultValue={m.performed_on} className={inputClass} />
                         <input name="amount" type="text" defaultValue={String(m.amount ?? 0)} className={inputClass} />
+                        <input name="odometer" type="number" inputMode="numeric" required defaultValue={String(m.odometer ?? '')} placeholder={t('Chilometri', 'Odometer')} className={inputClass} />
                         <input name="supplier" type="text" defaultValue={m.supplier ?? ''} placeholder="Fornitore" className={inputClass} />
                         <input name="doc_kind" type="text" defaultValue={m.doc_kind ?? ''} placeholder="Tipo" className={inputClass} />
                         <div className="col-span-2">
@@ -426,6 +427,10 @@ export default async function VehiclePage({
             <div>
               <label className="text-xs font-medium text-[var(--muted)]">{t('Importo (EUR)', 'Amount (EUR)')}</label>
               <input name="amount" type="text" inputMode="decimal" className={inputClass} />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Chilometri', 'Odometer')}</label>
+              <input name="odometer" type="number" inputMode="numeric" min={vehicle.odometer ?? 0} required className={inputClass} />
             </div>
             <div className="col-span-2">
               <label className="text-xs font-medium text-[var(--muted)]">{t('Fornitore (facoltativo)', 'Supplier (optional)')}</label>
