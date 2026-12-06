@@ -170,7 +170,7 @@ export default async function VehiclePage({
                   </div>
                   <div>
                     <p className="text-xs text-[var(--muted)]">{t('Km percorsi 12 mesi', 'Km driven, 12 months')}</p>
-                    <p className="mt-1 text-lg font-bold">{windowKm}</p>
+                    <p className="mt-1 text-lg font-bold">{windowKm.toLocaleString('it-IT')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-[var(--muted)]">{t('Spesa 12 mesi', 'Spend, 12 months')}</p>
