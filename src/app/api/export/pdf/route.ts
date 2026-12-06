@@ -33,7 +33,7 @@ export async function GET(request: Request) {
     .eq('id', membership.company_id)
     .maybeSingle()
 
-  if (planRow?.plan !== 'pro') {
+  if (!['azienda', 'pro'].includes(planRow?.plan ?? '')) {
     return NextResponse.redirect(new URL('/dashboard/plan', request.url))
  }
   const sp = new URL(request.url).searchParams

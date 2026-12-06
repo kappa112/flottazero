@@ -30,7 +30,7 @@ export default async function ExpensesPage({
     .select('plan')
     .eq('id', membership.company_id)
     .maybeSingle()
-  const isPro = planRow?.plan === 'pro'
+  const canPdf = planRow?.plan === 'pro' || planRow?.plan === 'azienda'
   const { month: monthParam, m: mParam, y: yParam, from: fromParam, to: toParam, vehicle, kind, q: search = '', page: pageParam } = await searchParams
   const PAGE_SIZE = 25
   const page = Math.max(1, Number(pageParam) || 1)
@@ -191,15 +191,15 @@ export default async function ExpensesPage({
 
           <a
             href={
-              isPro
+              canPdf
                 ? '/api/export/pdf?from=' + rangeFrom + '&to=' + rangeTo + '&vehicle=' + (vehicle ?? '') + '&kind=' + (kind ?? '') + '&q=' + encodeURIComponent(term)
                 : '/dashboard/plan'
             }
-            target={isPro ? '_blank' : undefined}
+            target={canPdf ? '_blank' : undefined}
             rel="noreferrer"
             className="rounded-lg border border-cyan-400/40 px-4 py-2 text-sm font-medium text-cyan-500 transition hover:bg-cyan-400/10"
           >
-            {isPro ? 'PDF' : 'PDF (Pro)'}
+            {canPdf ? 'PDF' : 'PDF (Pro)'}
           </a>
           {(vehicle || term || kind) && (
             <Link href={'/dashboard/expenses?month=' + month} className="text-xs text-[var(--muted)] underline">
