@@ -199,7 +199,7 @@ export default async function ExpensesPage({
             rel="noreferrer"
             className="rounded-lg border border-cyan-400/40 px-4 py-2 text-sm font-medium text-cyan-500 transition hover:bg-cyan-400/10"
           >
-            {canPdf ? 'PDF' : 'PDF (Pro)'}
+            {canPdf ? 'PDF' : 'PDF (da Azienda)'}
           </a>
           {(vehicle || term || kind) && (
             <Link href={'/dashboard/expenses?month=' + month} className="text-xs text-[var(--muted)] underline">

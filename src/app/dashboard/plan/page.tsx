@@ -4,8 +4,8 @@ import { createCheckout, changePlan, openPortal } from './actions'
 
 const plans = [
   { id: 'privato', name: 'Privato', price: '9', limit: '3 mezzi', features: ['Scadenze e avvisi', 'Archivio documenti', 'Registro spese', '1 utente'] },
-  { id: 'azienda', name: 'Azienda', price: '29', limit: '20 mezzi', features: ['Tutto del piano Privato', 'Utenti illimitati', 'Assegnazione mezzi', 'Filtri e ricerca'] },
-  { id: 'pro', name: 'Pro', price: '59', limit: 'mezzi illimitati', features: ['Tutto del piano Azienda', 'Supporto prioritario', 'Formazione online', 'Export dati'] },
+  { id: 'azienda', name: 'Azienda', price: '29', limit: '20 mezzi', features: ['Tutto del piano Privato', 'Utenti illimitati', 'Assegnazione mezzi', 'Filtri e ricerca', 'Export PDF delle spese'] },
+  { id: 'pro', name: 'Pro', price: '59', limit: 'mezzi illimitati', features: ['Tutto del piano Azienda', 'Supporto prioritario', 'Formazione online', 'Report aggregati'] },
 ]
 
 export default async function PlanPage() {
