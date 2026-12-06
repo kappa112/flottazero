@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ARTICLES } from '../data'
+import { getLocale, pick } from '@/utils/i18n'
+import LangSwitch from '@/components/lang-switch'
+import { getArticle, listArticles, SLUGS, GUIDE_UI } from '../data'
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.flottazero.it'
 
 export function generateStaticParams() {
-  return ARTICLES.map((a) => ({ slug: a.slug }))
+  return SLUGS.map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({
@@ -15,7 +17,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const article = ARTICLES.find((a) => a.slug === slug)
+  const locale = await getLocale()
+  const article = getArticle(locale, slug)
   if (!article) return {}
   return {
     title: article.title + ' | FlottaZero',
@@ -26,10 +29,13 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const article = ARTICLES.find((a) => a.slug === slug)
+  const locale = await getLocale()
+  const ui = pick(locale, GUIDE_UI.it, GUIDE_UI.en)
+  const article = getArticle(locale, slug)
   if (!article) notFound()
 
-  const others = ARTICLES.filter((a) => a.slug !== article.slug)
+  const others = listArticles(locale).filter((a) => a.slug !== article.slug)
+
   return (
     <main className="landing-dark min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <header className="border-b border-[var(--header-border)]" style={{ background: 'var(--header-bg)' }}>
@@ -38,14 +44,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <img src="/icon-192.png" alt="" width={36} height={36} className="rounded-xl" />
             <span className="font-bold tracking-tight">FlottaZero</span>
           </Link>
-          <Link href="/signup" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950">
-            Prova gratis
-          </Link>
+          <div className="flex items-center gap-4">
+            <LangSwitch back={'/guide/' + slug} />
+            <Link href="/signup" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-semibold text-neutral-950">
+              {ui.cta}
+            </Link>
+          </div>
         </div>
       </header>
 
       <article className="mx-auto max-w-3xl px-6 py-14">
-        <Link href="/guide" className="text-xs uppercase tracking-widest text-cyan-400">Guide</Link>
+        <Link href="/guide" className="text-xs uppercase tracking-widest text-cyan-400">{ui.articleBack}</Link>
         <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
         <p className="mt-5 text-lg text-[var(--muted)]">{article.intro}</p>
 
@@ -57,16 +66,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </section>
           ))}
         </div>
+
         <div className="mt-12 rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-8 text-center">
-          <p className="text-lg font-bold">Tieni queste scadenze sotto controllo</p>
-          <p className="mt-2 text-sm text-[var(--muted)]">FlottaZero avvisa te e chi guida a 30, 15 e 7 giorni.</p>
-          <Link href="/signup" className="mt-5 inline-block rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 font-semibold text-neutral
--950">
-            Prova gratis
+          <p className="text-lg font-bold">{ui.ctaTitle}</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">{ui.ctaText}</p>
+          <Link href="/signup" className="mt-5 inline-block rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-6 py-3 font-semibold text-neutral-950">
+            {ui.ctaButton}
           </Link>
         </div>
 
-        <h2 className="mt-12 text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">Altre guide</h2>
+        <h2 className="mt-12 text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">{ui.articleBack}</h2>
         <ul className="mt-3 space-y-2 text-sm">
           {others.map((o) => (
             <li key={o.slug}>
