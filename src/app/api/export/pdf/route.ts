@@ -117,8 +117,8 @@ export async function GET(request: Request) {
     { label: 'DATA', x: 48, w: 52, align: 'left' as const },
     { label: 'MEZZO', x: 100, w: 54, align: 'left' as const },
     { label: 'TIPO', x: 154, w: 60, align: 'left' as const },
-    { label: 'INTERVENTO', x: 214, w: 170, align: 'left' as const },
-    { label: 'FORNITORE', x: 384, w: 96, align: 'left' as const },
+    { label: 'INTERVENTO', x: 214, w: 156, align: 'left' as const },
+    { label: 'FORNITORE', x: 370, w: 110, align: 'left' as const },
     { label: 'IMPORTO', x: 480, w: 67.28, align: 'right' as const },
   ]
 
@@ -205,7 +205,8 @@ export async function GET(request: Request) {
   for (const key of keys) {
     const list = (groups.get(key) ?? []).sort((a, b) => a.performed_on.localeCompare(b.performed_on))
     const [gy, gm] = key.split('-').map(Number)
-    if (cursor < 200) newPage(false)
+    const need = list.length * 18 + 60
+    if (cursor - need < 95) newPage(false)
     page.drawRectangle({ x: 48, y: cursor - 4, width: 499.28, height: 18, color: rgb(0.93, 0.96, 0.99) })
     page.drawText(MONTHS[gm - 1] + ' ' + gy, { x: 52, y: cursor, size: 9, font: bold, color: deep })
     cursor -= 20
