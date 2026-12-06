@@ -20,7 +20,8 @@ function itDate(iso: string) {
 }
 
 function money(n: number) {
-  return n.toFixed(2).replace('.', ',') + ' EUR'
+  const [int, dec] = n.toFixed(2).split('.')
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec + ' EUR'
 }
 
 export async function GET(request: Request) {
