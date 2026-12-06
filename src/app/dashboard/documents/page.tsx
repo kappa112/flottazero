@@ -4,6 +4,7 @@ import { requireCompany } from '@/utils/context'
 import { deleteDocument } from '@/app/dashboard/vehicles/[id]/actions'
 import SelectMenu from '@/components/select-menu'
 import AutoFilterForm from '@/components/auto-filter-form'
+import { getLocale, pick } from '@/utils/i18n'
 
 type Doc = {
   id: string
@@ -22,6 +23,8 @@ export default async function DocumentsPage({
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
   const { vehicle, q: search = '', page: pageParam } = await searchParams
   const PAGE_SIZE = 25
   const page = Math.max(1, Number(pageParam) || 1)
@@ -68,9 +71,9 @@ export default async function DocumentsPage({
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-cyan-500">Documenti</h1>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">{t('Documenti', 'Documents')}</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          {isAdmin ? 'Tutti i documenti del parco mezzi.' : 'I documenti dei mezzi assegnati a te.'}
+          {isAdmin ? t('Tutti i documenti del parco mezzi.', 'All documents for the fleet.') : t('I documenti dei mezzi assegnati a te.', 'Documents for the vehicles assigned to you.')}
         </p>
 
         <AutoFilterForm className="mt-4 flex flex-wrap items-center gap-3">
@@ -78,7 +81,7 @@ export default async function DocumentsPage({
             name="q"
             type="search"
             defaultValue={search}
-            placeholder="Cerca nome o tipo"
+            placeholder={t('Cerca nome o tipo', 'Search name or type')}
             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
           />
           <SelectMenu
@@ -86,7 +89,7 @@ export default async function DocumentsPage({
             autoSubmit
             defaultValue={vehicle ?? ''}
             options={[
-              { value: '', label: 'Tutti i mezzi' },
+              { value: '', label: t('Tutti i mezzi', 'All vehicles') },
               ...(vehicleList ?? []).map((v) => ({ value: v.id, label: v.plate })),
             ]}
           />
@@ -106,14 +109,14 @@ export default async function DocumentsPage({
 
         {docs.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
-            {term || vehicle ? 'Nessun documento corrisponde al filtro.' : 'Nessun documento caricato.'}
+            {term || vehicle ? t('Nessun documento corrisponde al filtro.', 'No document matches the filter.') : t('Nessun documento caricato.', 'No document uploaded.')}
           </p>
         ) : (
           <ul className="mt-6 divide-y divide-[var(--border)] overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             {docs.map((d) => (
               <li key={d.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{d.file_name ?? 'Documento'}</p>
+                  <p className="truncate text-sm font-medium">{d.file_name ?? t('Documento', 'Document')}</p>
                   <p className="text-xs text-[var(--muted)]">
                     <span className="capitalize">{d.kind}</span>
                     {d.vehicles ? (
@@ -157,6 +160,9 @@ export default async function DocumentsPage({
           lastPage={lastPage}
           prev={page > 1 ? pageHref(page - 1) : null}
           next={page < lastPage ? pageHref(page + 1) : null}
+          prevLabel={t('Precedente', 'Previous')}
+          nextLabel={t('Successiva', 'Next')}
+          pageFormat={t('Pagina {p} di {l}', 'Page {p} of {l}')}
         />
       </div>
     </main>

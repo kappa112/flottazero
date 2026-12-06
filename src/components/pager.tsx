@@ -3,9 +3,17 @@
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
-type Props = { prev: string | null; next: string | null; page: number; lastPage: number }
+type Props = {
+  prev: string | null
+  next: string | null
+  page: number
+  lastPage: number
+  prevLabel?: string
+  nextLabel?: string
+  pageFormat?: string
+}
 
-export default function Pager({ prev, next, page, lastPage }: Props) {
+export default function Pager({ prev, next, page, lastPage, prevLabel, nextLabel, pageFormat }: Props) {
   const router = useRouter()
 
   useEffect(() => {
@@ -30,17 +38,17 @@ export default function Pager({ prev, next, page, lastPage }: Props) {
     <nav className="mt-3 flex items-center justify-between text-xs">
       {prev ? (
         <button type="button" onClick={() => go(prev)} className={cls}>
-          Precedente
+          {prevLabel ?? 'Precedente'}
         </button>
       ) : (
         <span />
       )}
       <span className="text-[var(--muted)]">
-        Pagina {page} di {lastPage}
+        {(pageFormat ?? 'Pagina {p} di {l}').replace('{p}', String(page)).replace('{l}', String(lastPage))}
       </span>
       {next ? (
         <button type="button" onClick={() => go(next)} className={cls}>
-          Successiva
+          {nextLabel ?? 'Successiva'}
         </button>
       ) : (
         <span />

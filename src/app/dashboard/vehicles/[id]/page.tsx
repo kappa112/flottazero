@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireCompany } from '@/utils/context'
+import { getLocale, pick } from '@/utils/i18n'
 import {
   addDeadline,
   completeDeadline,
@@ -54,6 +55,8 @@ export default async function VehiclePage({
   const mFrom = (page - 1) * PAGE_SIZE
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
 
   const { data: vehicle } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle()
   if (!vehicle) notFound()
@@ -121,17 +124,17 @@ export default async function VehiclePage({
               <div className="min-w-0">
                 <h1 className="text-2xl font-bold tracking-wide">{vehicle.plate}</h1>
                 <p className="mt-1 text-sm text-[var(--muted)]">
-                  {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
+                  {[vehicle.make, vehicle.model].filter(Boolean).join(' ') || t('Dati non inseriti', 'Details missing')}
                 </p>
                 <p className="mt-1 text-sm text-[var(--muted)]">
                   Guidatore:{' '}
                   <span className="text-[var(--text)]">
-                    {driver ? driver.full_name || driver.email : 'non assegnato'}
+                    {driver ? driver.full_name || driver.email : t('non assegnato', 'not assigned')}
                   </span>
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
                   {vehicle.deleted_at && (
-                    <span className="rounded-full bg-amber-400/15 px-3 py-1 text-amber-300">archiviato</span>
+                    <span className="rounded-full bg-amber-400/15 px-3 py-1 text-amber-300">{t('archiviato', 'archived')}</span>
                   )}
                   <span className="rounded-full bg-[var(--bg)] px-3 py-1 capitalize">{vehicle.type}</span>
                   {vehicle.year && (
@@ -144,23 +147,23 @@ export default async function VehiclePage({
               </div>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
-              <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-semibold text-neutral-950 hover:brightness-110">Modifica</Link>
+              <Link href={'/dashboard/vehicles/' + vehicle.id + '/edit'} className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-sm font-semibold text-neutral-950 hover:brightness-110">{t('Modifica', 'Edit')}</Link>
               {isAdmin && (vehicle.deleted_at ? (
                 <form action={restoreVehicle}>
                   <input type="hidden" name="id" value={vehicle.id} />
-                  <button type="submit" className="rounded-lg border border-cyan-400/40 px-3 py-1.5 text-sm text-cyan-500">Ripristina</button>
+                  <button type="submit" className="rounded-lg border border-cyan-400/40 px-3 py-1.5 text-sm text-cyan-500">{t('Ripristina', 'Restore')}</button>
                 </form>
               ) : (
                 <form action={deleteVehicle}>
                   <input type="hidden" name="id" value={vehicle.id} />
-                  <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-400/10">Archivia</button>
+                  <button type="submit" className="rounded-lg border border-red-400/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-400/10">{t('Archivia', 'Archive')}</button>
                 </form>
               ))}
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <PhotoUpload vehicleId={vehicle.id} hasPhoto={Boolean(vehicle.photo_path)} />
+            <PhotoUpload vehicleId={vehicle.id} hasPhoto={Boolean(vehicle.photo_path)} en={locale === 'en'} />
             {vehicle.photo_path && (
               <form action={deletePhoto}>
                 <input type="hidden" name="vehicle_id" value={vehicle.id} />
@@ -173,7 +176,7 @@ export default async function VehiclePage({
         </div>
 
         <section className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
-          <h2 className="font-semibold text-cyan-500">Scadenze</h2>
+          <h2 className="font-semibold text-cyan-500">{t('Scadenze', 'Deadlines')}</h2>
 
           {active.length === 0 ? (
             <p className="mt-2 text-sm text-[var(--muted)]">Nessuna scadenza attiva.</p>
@@ -187,8 +190,8 @@ export default async function VehiclePage({
                     <div className="flex-1">
                       <p className="text-sm font-medium capitalize text-[var(--text)]">{d.kind}</p>
                       <p className="text-xs text-[var(--muted)]">
-                        {new Date(d.due_date + 'T00:00:00').toLocaleDateString('it-IT')} -{' '}
-                        {days < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' giorni'}
+                        {new Date(d.due_date + 'T00:00:00').toLocaleDateString(locale === 'en' ? 'en-GB' : 'it-IT')} -{' '}
+                        {days < 0 ? t('scaduta', 'overdue') : days === 0 ? t('oggi', 'today') : t('tra ' + days + ' giorni', 'in ' + days + ' days')}
                       </p>
                     </div>
                     <form action={completeDeadline}>
@@ -198,7 +201,7 @@ export default async function VehiclePage({
                         type="submit"
                         className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--muted)] hover:bg-[var(--surface)]"
                       >
-                        Fatto
+                        {t('Fatto', 'Done')}
                       </button>
                     </form>
                   </li>
@@ -211,29 +214,32 @@ export default async function VehiclePage({
               lastPage={dLastPage}
               prev={dPage > 1 ? '/dashboard/vehicles/' + vehicle.id + '?dpage=' + (dPage - 1) : null}
               next={dPage < dLastPage ? '/dashboard/vehicles/' + vehicle.id + '?dpage=' + (dPage + 1) : null}
+              prevLabel={t('Precedente', 'Previous')}
+              nextLabel={t('Successiva', 'Next')}
+              pageFormat={t('Pagina {p} di {l}', 'Page {p} of {l}')}
             />
 
           <form action={addDeadline} className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
             <div>
-              <label className="text-xs font-medium text-[var(--muted)]">Tipo</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Tipo', 'Type')}</label>
               <div className="mt-1">
                 <SelectMenu
                   name="kind"
                   defaultValue="assicurazione"
                   className="w-full justify-between"
                   options={[
-                    { value: 'assicurazione', label: 'Assicurazione' },
-                    { value: 'bollo', label: 'Bollo' },
-                    { value: 'revisione', label: 'Revisione' },
-                    { value: 'tagliando', label: 'Tagliando' },
-                    { value: 'altro', label: 'Altro' },
+                    { value: 'assicurazione', label: t('Assicurazione', 'Insurance') },
+                    { value: 'bollo', label: t('Bollo', 'Road tax') },
+                    { value: 'revisione', label: t('Revisione', 'Inspection') },
+                    { value: 'tagliando', label: t('Tagliando', 'Service') },
+                    { value: 'altro', label: t('Altro', 'Other') },
                   ]}
                 />
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-[var(--muted)]">Data</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Data', 'Date')}</label>
               <input name="due_date" type="date" required className={inputClass} />
             </div>
             <div className="col-span-2">
@@ -241,23 +247,23 @@ export default async function VehiclePage({
                 type="submit"
                 className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-sm font-medium text-[var(--text)] hover:brightness-110"
               >
-                Aggiungi scadenza
+                {t('Aggiungi scadenza', 'Add deadline')}
               </button>
             </div>
           </form>
         </section>
 
         <section className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
-          <h2 className="font-semibold text-cyan-500">Documenti</h2>
+          <h2 className="font-semibold text-cyan-500">{t('Documenti', 'Documents')}</h2>
 
           {documents.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--muted)]">Nessun documento caricato.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">{t('Nessun documento caricato.', 'No document uploaded.')}</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {documents.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 rounded-lg bg-[var(--surface)] p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-[var(--text)]">{d.file_name ?? 'Documento'}</p>
+                    <p className="truncate text-sm text-[var(--text)]">{d.file_name ?? t('Documento', 'Document')}</p>
                     <p className="text-xs capitalize text-[var(--muted)]">{d.kind}</p>
                   </div>
                   <a
@@ -281,19 +287,19 @@ export default async function VehiclePage({
             </ul>
           )}
 
-          <DocUpload vehicleId={vehicle.id} />
+          <DocUpload vehicleId={vehicle.id} en={locale === 'en'} />
         </section>
 
         <section id="manutenzioni" className="rounded-xl border-t-2 border-t-cyan-400/70 bg-[var(--surface)] p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-cyan-500">Manutenzioni e spese</h2>
+              <h2 className="font-semibold text-cyan-500">{t('Manutenzioni e spese', 'Jobs and expenses')}</h2>
             <p className="text-sm text-[var(--muted)]">
               Totale: <span className="font-semibold text-[var(--text)]">{totalSpent.toFixed(2)} EUR</span>
             </p>
           </div>
 
           {maintenance.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--muted)]">Nessun intervento registrato.</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">{t('Nessun intervento registrato.', 'No job recorded.')}</p>
           ) : (
             <ul className="mt-4 divide-y divide-neutral-100">
               {maintenance.map((m) => (
@@ -302,7 +308,7 @@ export default async function VehiclePage({
                       <div>
                         <p className="text-sm text-[var(--text)]">{m.description}</p>
                         <p className="text-xs text-[var(--muted)]">
-                          {new Date(m.performed_on + 'T00:00:00').toLocaleDateString('it-IT')}
+                          {new Date(m.performed_on + 'T00:00:00').toLocaleDateString(locale === 'en' ? 'en-GB' : 'it-IT')}
                           {m.supplier ? ' - ' + m.supplier : ''}
                         </p>
                       </div>
@@ -311,7 +317,7 @@ export default async function VehiclePage({
                       </p>
                     </div>
                     <details className="mt-1">
-                      <summary className="cursor-pointer text-xs text-cyan-500">Modifica</summary>
+                      <summary className="cursor-pointer text-xs text-cyan-500">{t('Modifica', 'Edit')}</summary>
                       <form action={updateMaintenance} className="mt-2 grid grid-cols-2 gap-2">
                         <input type="hidden" name="vehicle_id" value={vehicle.id} />
                         <input type="hidden" name="id" value={m.id} />
@@ -324,7 +330,7 @@ export default async function VehiclePage({
                         <input name="doc_kind" type="text" defaultValue={m.doc_kind ?? ''} placeholder="Tipo" className={inputClass} />
                         <div className="col-span-2">
                           <button type="submit" className="rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-1.5 text-xs font-semibold text-neutral-950">
-                            Salva
+                            {t('Salva', 'Save')}
                           </button>
                         </div>
                       </form>
@@ -343,42 +349,45 @@ export default async function VehiclePage({
               lastPage={mLastPage}
               prev={page > 1 ? '/dashboard/vehicles/' + vehicle.id + '?page=' + (page - 1) : null}
               next={page < mLastPage ? '/dashboard/vehicles/' + vehicle.id + '?page=' + (page + 1) : null}
+              prevLabel={t('Precedente', 'Previous')}
+              nextLabel={t('Successiva', 'Next')}
+              pageFormat={t('Pagina {p} di {l}', 'Page {p} of {l}')}
             />
 
           <form action={addMaintenance} className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-4">
             <input type="hidden" name="vehicle_id" value={vehicle.id} />
             <div className="col-span-2">
-              <label className="text-xs font-medium text-[var(--muted)]">Descrizione</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Descrizione', 'Description')}</label>
               <input name="description" type="text" required className={inputClass} />
             </div>
             <div>
-              <label className="text-xs font-medium text-[var(--muted)]">Tipo documento</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Tipo documento', 'Document type')}</label>
               <div className="mt-1">
                 <SelectMenu
                   name="doc_kind"
                   defaultValue="fattura"
                   className="w-full justify-between"
                   options={[
-                    { value: 'fattura', label: 'Fattura' },
-                    { value: 'assicurazione', label: 'Assicurazione' },
-                    { value: 'revisione', label: 'Revisione' },
-                    { value: 'tagliando', label: 'Tagliando' },
-                    { value: 'carburante', label: 'Carburante' },
-                    { value: 'altro', label: 'Altro' },
+                    { value: 'fattura', label: t('Fattura', 'Invoice') },
+                    { value: 'assicurazione', label: t('Assicurazione', 'Insurance') },
+                    { value: 'revisione', label: t('Revisione', 'Inspection') },
+                    { value: 'tagliando', label: t('Tagliando', 'Service') },
+                    { value: 'carburante', label: t('Carburante', 'Fuel') },
+                    { value: 'altro', label: t('Altro', 'Other') },
                   ]}
                 />
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-[var(--muted)]">Data</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Data', 'Date')}</label>
               <input name="performed_on" type="date" className={inputClass} />
             </div>
             <div>
-              <label className="text-xs font-medium text-[var(--muted)]">Importo (EUR)</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Importo (EUR)', 'Amount (EUR)')}</label>
               <input name="amount" type="text" inputMode="decimal" className={inputClass} />
             </div>
             <div className="col-span-2">
-              <label className="text-xs font-medium text-[var(--muted)]">Fornitore (facoltativo)</label>
+              <label className="text-xs font-medium text-[var(--muted)]">{t('Fornitore (facoltativo)', 'Supplier (optional)')}</label>
               <input name="supplier" type="text" className={inputClass} />
             </div>
             <div className="col-span-2">
@@ -386,7 +395,7 @@ export default async function VehiclePage({
                 type="submit"
                 className="w-full rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)]"
               >
-                Registra intervento
+                {t('Registra intervento', 'Log job')}
               </button>
             </div>
           </form>

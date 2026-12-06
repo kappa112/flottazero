@@ -1,10 +1,10 @@
-﻿'use client'
+'use client'
 
 import { useRef, useState } from 'react'
 import { uploadDocument } from '@/app/dashboard/vehicles/[id]/actions'
 import SelectMenu from '@/components/select-menu'
 
-export default function DocUpload({ vehicleId }: { vehicleId: string }) {
+export default function DocUpload({ vehicleId, en }: { vehicleId: string; en?: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
 
@@ -13,24 +13,24 @@ export default function DocUpload({ vehicleId }: { vehicleId: string }) {
       <input type="hidden" name="vehicle_id" value={vehicleId} />
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs font-medium text-[var(--muted)]">Tipo</label>
+          <label className="text-xs font-medium text-[var(--muted)]">{en ? 'Type' : 'Tipo'}</label>
           <div className="mt-1">
             <SelectMenu
               name="kind"
               defaultValue="assicurazione"
               className="w-full justify-between"
               options={[
-                { value: 'assicurazione', label: 'Assicurazione' },
-                { value: 'libretto', label: 'Libretto' },
-                { value: 'revisione', label: 'Revisione' },
-                { value: 'fattura', label: 'Fattura' },
-                { value: 'altro', label: 'Altro' },
+                { value: 'assicurazione', label: en ? 'Insurance' : 'Assicurazione' },
+                { value: 'libretto', label: en ? 'Registration' : 'Libretto' },
+                { value: 'revisione', label: en ? 'Inspection' : 'Revisione' },
+                { value: 'fattura', label: en ? 'Invoice' : 'Fattura' },
+                { value: 'altro', label: en ? 'Other' : 'Altro' },
               ]}
             />
           </div>
         </div>
         <div>
-          <label className="text-xs font-medium text-[var(--muted)]">File (PDF o foto, max 10 MB)</label>
+          <label className="text-xs font-medium text-[var(--muted)]">{en ? 'File (PDF or photo, max 10 MB)' : 'File (PDF o foto, max 10 MB)'}</label>
           <input
             ref={input}
             name="file"
@@ -45,7 +45,7 @@ export default function DocUpload({ vehicleId }: { vehicleId: string }) {
               onClick={() => input.current?.click()}
               className="shrink-0 rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
             >
-              Scegli file
+              {en ? 'Choose file' : 'Scegli file'}
             </button>
             <span className="truncate text-xs text-[var(--muted)]">{name || 'Nessun file'}</span>
           </div>
@@ -59,7 +59,7 @@ export default function DocUpload({ vehicleId }: { vehicleId: string }) {
             : 'w-full rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)]'
         }
       >
-        Carica documento
+        {en ? 'Upload document' : 'Carica documento'}
       </button>
     </form>
   )

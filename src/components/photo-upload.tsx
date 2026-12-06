@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { uploadPhoto } from '@/app/dashboard/vehicles/[id]/actions'
 
-export default function PhotoUpload({ vehicleId, hasPhoto }: { vehicleId: string; hasPhoto: boolean }) {
+export default function PhotoUpload({ vehicleId, hasPhoto, en }: { vehicleId: string; hasPhoto: boolean; en?: boolean }) {
   const input = useRef<HTMLInputElement>(null)
 
   return (
@@ -24,7 +24,7 @@ export default function PhotoUpload({ vehicleId, hasPhoto }: { vehicleId: string
         onClick={() => input.current?.click()}
         className="rounded-lg border border-cyan-400/40 px-2.5 py-1 text-xs font-medium text-cyan-500 hover:bg-cyan-400/10"
       >
-        {hasPhoto ? 'Cambia foto' : 'Carica foto'}
+        {hasPhoto ? (en ? 'Change photo' : 'Cambia foto') : en ? 'Upload photo' : 'Carica foto'}
       </button>
     </form>
   )

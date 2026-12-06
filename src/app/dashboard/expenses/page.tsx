@@ -3,6 +3,7 @@ import Pager from '@/components/pager'
 import { requireCompany } from '@/utils/context'
 import SelectMenu from '@/components/select-menu'
 import AutoFilterForm from '@/components/auto-filter-form'
+import { getLocale, pick } from '@/utils/i18n'
 
 type Row = {
   id: string
@@ -25,6 +26,8 @@ export default async function ExpensesPage({
 }) {
   const { supabase, user, membership } = await requireCompany()
   const isAdmin = membership.role === 'admin'
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
   const { data: planRow } = await supabase
     .from('companies')
     .select('plan')
@@ -59,7 +62,7 @@ export default async function ExpensesPage({
   if (!isAdmin) vq = vq.eq('assigned_to', user.id)
   const { data: vehicleList } = await vq
   const term = search.trim().replace(/,/g, ' ')
-  const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre']
+  const monthNames = pick(locale, ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'], ['January','February','March','April','May','June','July','August','September','October','November','December'])
   const monthOptions = monthNames.map((name, i) => ({ value: String(i + 1).padStart(2, '0'), label: name }))
   const yearOptions = Array.from(
     new Set([...Array.from({ length: 5 }, (_, i) => now.getFullYear() - i), Number(month.slice(0, 4))])
@@ -139,18 +142,18 @@ export default async function ExpensesPage({
           &larr; Torna alla dashboard
         </Link>
 
-        <h1 className="mt-4 text-xl font-bold text-cyan-500">Spese</h1>
+        <h1 className="mt-4 text-xl font-bold text-cyan-500">{t('Spese', 'Expenses')}</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          {isAdmin ? 'Tutte le spese del parco mezzi.' : 'Le spese dei mezzi assegnati a te.'}
+          {isAdmin ? t('Tutte le spese del parco mezzi.', 'All expenses for the fleet.') : t('Le spese dei mezzi assegnati a te.', 'Expenses for the vehicles assigned to you.')}
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-5 shadow-sm">
-            <p className="text-sm font-medium text-cyan-500">Totale mese</p>
+            <p className="text-sm font-medium text-cyan-500">{t('Totale mese', 'Monthly total')}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(monthTotal)}</p>
           </div>
           <div className="border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] p-5 shadow-sm">
-            <p className="text-sm font-medium text-cyan-500">Totale anno {y}</p>
+            <p className="text-sm font-medium text-cyan-500">{t('Totale anno', 'Year total')} {y}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">{money(yearTotal)}</p>
           </div>
         </div>
@@ -160,7 +163,7 @@ export default async function ExpensesPage({
             name="q"
             type="search"
             defaultValue={search}
-            placeholder="Cerca intervento o fornitore"
+            placeholder={t('Cerca intervento o fornitore', 'Search job or supplier')}
             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
           />
           <SelectMenu
@@ -168,7 +171,7 @@ export default async function ExpensesPage({
             autoSubmit
             defaultValue={vehicle ?? ''}
             options={[
-              { value: '', label: 'Tutti i mezzi' },
+              { value: '', label: t('Tutti i mezzi', 'All vehicles') },
               ...(vehicleList ?? []).map((v) => ({ value: v.id, label: v.plate })),
             ]}
           />
@@ -177,13 +180,13 @@ export default async function ExpensesPage({
             autoSubmit
             defaultValue={kind ?? ''}
             options={[
-              { value: '', label: 'Tutti i tipi' },
-              { value: 'fattura', label: 'Fattura' },
-              { value: 'assicurazione', label: 'Assicurazione' },
-              { value: 'revisione', label: 'Revisione' },
-              { value: 'tagliando', label: 'Tagliando' },
-              { value: 'carburante', label: 'Carburante' },
-              { value: 'altro', label: 'Altro' },
+              { value: '', label: t('Tutti i tipi', 'All types') },
+              { value: 'fattura', label: t('Fattura', 'Invoice') },
+              { value: 'assicurazione', label: t('Assicurazione', 'Insurance') },
+              { value: 'revisione', label: t('Revisione', 'Inspection') },
+              { value: 'tagliando', label: t('Tagliando', 'Service') },
+              { value: 'carburante', label: t('Carburante', 'Fuel') },
+              { value: 'altro', label: t('Altro', 'Other') },
             ]}
           />
           <input name="from" type="date" defaultValue={rangeFrom} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
@@ -199,7 +202,7 @@ export default async function ExpensesPage({
             rel="noreferrer"
             className="rounded-lg border border-cyan-400/40 px-4 py-2 text-sm font-medium text-cyan-500 transition hover:bg-cyan-400/10"
           >
-            {canPdf ? 'PDF' : 'PDF (da Azienda)'}
+            {canPdf ? 'PDF' : t('PDF (da Azienda)', 'PDF (Business plan)')}
           </a>
           {(vehicle || term || kind) && (
             <Link href={'/dashboard/expenses?month=' + month} className="text-xs text-[var(--muted)] underline">
@@ -224,17 +227,17 @@ export default async function ExpensesPage({
 
         {rows.length === 0 ? (
           <p className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">
-            {rowsError ? rowsError.message : term || vehicle || kind ? 'Nessuna spesa corrisponde al filtro.' : 'Nessuna spesa registrata in questo mese.'}
+            {rowsError ? rowsError.message : term || vehicle || kind ? t('Nessuna spesa corrisponde al filtro.', 'No expense matches the filter.') : t('Nessuna spesa registrata in questo mese.', 'No expense recorded this month.')}
           </p>
         ) : (
           <div className="mt-6 overflow-hidden border-t-2 border-t-cyan-400/70 rounded-xl bg-[var(--surface)] shadow-sm">
             <table className="w-full text-sm">
               <thead className="bg-[var(--surface)] text-left text-xs uppercase tracking-wide text-cyan-500">
                 <tr>
-                  <th className="px-4 py-3">Data</th>
-                  <th className="px-4 py-3">Mezzo</th>
-                  <th className="px-4 py-3">Intervento</th>
-                  <th className="px-4 py-3 text-right">Importo</th>
+                  <th className="px-4 py-3">{t('Data', 'Date')}</th>
+                  <th className="px-4 py-3">{t('Mezzo', 'Vehicle')}</th>
+                  <th className="px-4 py-3">{t('Intervento', 'Job')}</th>
+                  <th className="px-4 py-3 text-right">{t('Importo', 'Amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -276,6 +279,9 @@ export default async function ExpensesPage({
           lastPage={lastPage}
           prev={page > 1 ? pageHref(page - 1) : null}
           next={page < lastPage ? pageHref(page + 1) : null}
+          prevLabel={t('Precedente', 'Previous')}
+          nextLabel={t('Successiva', 'Next')}
+          pageFormat={t('Pagina {p} di {l}', 'Page {p} of {l}')}
         />
       </div>
     </main>
