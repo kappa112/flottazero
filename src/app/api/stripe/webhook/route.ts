@@ -50,11 +50,25 @@ export async function POST(request: Request) {
     const periodEnd = (sub as unknown as { current_period_end?: number }).current_period_end
 
     if (companyId) {
-      const update: Record<string, unknown> = { subscription_status: sub.status, cancel_at_period_end: sub.cancel_at_period_end }
-      if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString()
-      if (['canceled', 'unpaid', 'incomplete_expired'].includes(sub.status)) update.plan = 'privato'
+      const { data: company } = await db
+        .from('companies')
+        .select('stripe_subscription_id')
+        .eq('id', companyId)
+        .maybeSingle()
 
-      await db.from('companies').update(update).eq('id', companyId)
+      const isCurrent =
+        !company?.stripe_subscription_id || company.stripe_subscription_id === sub.id
+
+      if (isCurrent) {
+        const update: Record<string, unknown> = {
+          subscription_status: sub.status,
+          cancel_at_period_end: sub.cancel_at_period_end,
+        }
+        if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString()
+        if (['canceled', 'unpaid', 'incomplete_expired'].includes(sub.status)) update.plan = 'privato'
+
+        await db.from('companies').update(update).eq('id', companyId)
+      }
     }
   }
 
