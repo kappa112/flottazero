@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { sendReset } from './actions'
+import { getLocale, pick } from '@/utils/i18n'
+import LangSwitch from '@/components/lang-switch'
 
 export default async function ForgotPage({
   searchParams,
@@ -7,10 +9,15 @@ export default async function ForgotPage({
   searchParams: Promise<{ error?: string; sent?: string }>
 }) {
   const { error, sent } = await searchParams
+  const locale = await getLocale()
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--bg)] p-6 text-[var(--text)]">
       <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-cyan-500/20 blur-[120px]" />
+
+      <div className="absolute right-6 top-6">
+        <LangSwitch back="/password-dimenticata" />
+      </div>
 
       <div className="relative w-full max-w-sm">
         <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
@@ -19,15 +26,21 @@ export default async function ForgotPage({
         </Link>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-2xl shadow-black/20">
-          <h1 className="text-xl font-bold">Password dimenticata</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">Ti mandiamo un link per impostarne una nuova</p>
+          <h1 className="text-xl font-bold">{pick(locale, 'Password dimenticata', 'Forgot password')}</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {pick(locale, 'Ti mandiamo un link per impostarne una nuova', 'We will send you a link to set a new one')}
+          </p>
 
           {error && (
             <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>
           )}
           {sent && (
             <p className="mt-4 rounded-lg border border-green-400/30 bg-green-400/10 p-3 text-sm text-green-200">
-              Se l'indirizzo esiste, il link è in viaggio. Controlla anche lo spam.
+              {pick(
+                locale,
+                "Se l'indirizzo esiste, il link è in viaggio. Controlla anche lo spam.",
+                'If the address exists, the link is on its way. Check your spam folder too.'
+              )}
             </p>
           )}
 
@@ -45,14 +58,14 @@ export default async function ForgotPage({
               type="submit"
               className="w-full rounded-lg bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2.5 font-semibold text-neutral-950 shadow-lg shadow-cyan-500/20 hover:brightness-110"
             >
-              Invia link
+              {pick(locale, 'Invia link', 'Send link')}
             </button>
           </form>
         </div>
 
         <p className="mt-6 text-center text-sm text-[var(--muted)]">
           <Link href="/login" className="font-medium text-cyan-500">
-            Torna al login
+            {pick(locale, 'Torna al login', 'Back to sign in')}
           </Link>
         </p>
       </div>

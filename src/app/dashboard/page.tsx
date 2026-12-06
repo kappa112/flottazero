@@ -6,6 +6,8 @@ import ThemeToggle from '@/components/theme-toggle'
 import SelectMenu from '@/components/select-menu'
 import AutoFilterForm from '@/components/auto-filter-form'
 import { completeDeadline } from '@/app/dashboard/vehicles/[id]/actions'
+import { getLocale, pick } from '@/utils/i18n'
+import LangSwitch from '@/components/lang-switch'
 
 type Deadline = { id: string; kind: string; due_date: string; status: string }
 
@@ -50,6 +52,8 @@ export default async function DashboardPage({
   const { supabase, user, membership, memberships } = await requireCompany()
   const companyId = membership.company_id
   const isAdmin = membership.role === 'admin'
+  const locale = await getLocale()
+  const t = (it: string, en: string) => pick(locale, it, en)
 
   const { data: planData } = await supabase
     .from('companies')
@@ -155,7 +159,7 @@ export default async function DashboardPage({
               <img src="/icon-192.png" alt="FlottaZero" width={40} height={40} className="rounded-xl" />
               <div>
                 <p className="text-lg font-bold leading-tight tracking-tight text-[var(--header-text)]">FlottaZero</p>
-                <p className="text-xs font-medium text-[var(--header-muted)]">{membership.companies?.name ?? 'Azienda'}</p>
+                <p className="text-xs font-medium text-[var(--header-muted)]">{membership.companies?.name ?? t('Azienda', 'Company')}</p>
               </div>
             </div>
           </div>
@@ -163,11 +167,11 @@ export default async function DashboardPage({
             <div className="hidden items-center gap-4 sm:flex">
               {dueSoon > 0 && (
                 <Link href="/dashboard?filter=prossime" className="rounded-full border border-orange-400/40 bg-orange-400/15 px-2.5 py-1 text-xs font-semibold text-orange-300">
-                  {dueSoon} in scadenza
+                  {dueSoon} {t('in scadenza', 'due soon')}
                 </Link>
               )}
-              <Link href="/dashboard/expenses" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Spese</Link>
-              <Link href="/dashboard/documents" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">Documenti</Link>
+              <Link href="/dashboard/expenses" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">{t('Spese', 'Expenses')}</Link>
+              <Link href="/dashboard/documents" className="rounded-full border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-muted)] transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300">{t('Documenti', 'Documents')}</Link>
               <details className="relative">
                 <summary className="menu-trigger flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--header-border)] px-3 py-1.5 text-sm text-[var(--header-text)]">
                   {logoUrl ? (
@@ -188,23 +192,23 @@ export default async function DashboardPage({
                     <p className="truncate text-xs text-[var(--muted)]">{user.email}</p>
                   </div>
                   <div className="p-2">
-                    <Link href="/dashboard/profile" className="menu-item block rounded px-3 py-2 text-sm">Profilo</Link>
-                    <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm">Piano e abbonamento</Link>
-                    {isAdmin && <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm">Utenti</Link>}
-                    <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm">Spese</Link>
-                    <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm">Documenti</Link>
-                    {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm">Report</Link>}
+                    <Link href="/dashboard/profile" className="menu-item block rounded px-3 py-2 text-sm">{t('Profilo', 'Profile')}</Link>
+                    <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm">{t('Piano e abbonamento', 'Plan and billing')}</Link>
+                    {isAdmin && <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm">{t('Utenti', 'Users')}</Link>}
+                    <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm">{t('Spese', 'Expenses')}</Link>
+                    <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm">{t('Documenti', 'Documents')}</Link>
+                    {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm">{t('Report', 'Reports')}</Link>}
                     {isAdmin && (
-                      <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">Registro attività</Link>
+                      <Link href="/dashboard/activity" className="menu-item block rounded px-3 py-2 text-sm">{t('Registro attività', 'Activity log')}</Link>
                     )}
                   </div>
                   {memberships.length > 1 && (
 <div className="border-t border-[var(--border)] p-2">
-<p className="px-3 py-1 text-xs text-[var(--muted)]">Cambia azienda</p>
+<p className="px-3 py-1 text-xs text-[var(--muted)]">{t('Cambia azienda', 'Switch company')}</p>
 {memberships.filter((m) => m.company_id !== membership.company_id).map((m) => (
 <form action={switchCompany} key={m.company_id}>
 <input type="hidden" name="company_id" value={m.company_id} />
-<button type="submit" className="menu-item block w-full rounded px-3 py-2 text-left text-sm">{m.companies?.name ?? 'Azienda'}</button>
+<button type="submit" className="menu-item block w-full rounded px-3 py-2 text-left text-sm">{m.companies?.name ?? t('Azienda', 'Company')}</button>
 </form>
 ))}
 </div>
@@ -219,17 +223,18 @@ export default async function DashboardPage({
                 </div>
               </details>
             </div>
+            <LangSwitch back="/dashboard" />
             <ThemeToggle />
             <details className="relative sm:hidden">
               <summary aria-label="Apri il menu" className="menu-trigger cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700">
                 Menu
               </summary>
               <div className="dropdown-panel absolute right-0 z-20 mt-2 w-48 border border-neutral-200 bg-white p-2">
-                <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Piano</Link>
-                <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Spese</Link>
-                <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Documenti</Link>
-                {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Report</Link>}
-                {isAdmin && <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">Utenti</Link>}
+                <Link href="/dashboard/plan" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">{t('Piano', 'Plan')}</Link>
+                <Link href="/dashboard/expenses" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">{t('Spese', 'Expenses')}</Link>
+                <Link href="/dashboard/documents" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">{t('Documenti', 'Documents')}</Link>
+                {plan === 'pro' && <Link href="/dashboard/reports" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">{t('Report', 'Reports')}</Link>}
+                {isAdmin && <Link href="/dashboard/team" className="menu-item block rounded px-3 py-2 text-sm text-neutral-700">{t('Utenti', 'Users')}</Link>}
                 <Link href="/dashboard/profile" className="menu-item block truncate rounded px-3 py-2 text-sm text-neutral-700">{user.email}</Link>
               </div>
             </details>
@@ -240,13 +245,13 @@ export default async function DashboardPage({
       <div className="mx-auto max-w-4xl px-6 py-8">
         {onTrial && (
           <p className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
-            Prova del piano {plan}: {trialDays > 0 ? 'ti restano ' + trialDays + ' giorni' : 'scade oggi'}.
-            {' '}<Link href="/dashboard/plan" className="font-medium underline">Attiva l'abbonamento</Link>
+            {t('Prova del piano ', 'Trial of plan ')}{plan}: {trialDays > 0 ? t('ti restano ' + trialDays + ' giorni', trialDays + ' days left') : t('scade oggi', 'expires today')}.
+            {' '}<Link href="/dashboard/plan" className="font-medium underline">{t("Attiva l'abbonamento", 'Activate the subscription')}</Link>
           </p>
         )}
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p className="text-sm text-[var(--muted)]">Mezzi</p>
+            <p className="text-sm text-[var(--muted)]">{t('Mezzi', 'Vehicles')}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">
               {total}
               {limit ? <span className="text-base font-normal text-[var(--muted)]"> / {limit}</span> : null}
@@ -260,15 +265,15 @@ export default async function DashboardPage({
               </div>
             ) : null}
             <p className="mt-2 text-xs text-[var(--muted)]">
-              {isAdmin ? 'Piano ' + plan : 'totali azienda, piano ' + plan}
+              {isAdmin ? t('Piano ', 'Plan ') + plan : t('totali azienda, piano ', 'company totals, plan ') + plan}
             </p>
           </div>
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p className="text-sm text-[var(--muted)]">Scadenze 30 gg</p>
+            <p className="text-sm text-[var(--muted)]">{t('Scadenze 30 gg', 'Deadlines 30d')}</p>
             <p className="mt-1 text-2xl font-bold text-orange-400">{dueSoon}</p>
           </div>
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p className="text-sm text-[var(--muted)]">Spese mese</p>
+            <p className="text-sm text-[var(--muted)]">{t('Spese mese', 'Monthly spend')}</p>
             <p className="mt-1 text-2xl font-bold text-[var(--text)]">
               {monthExpenses.toFixed(2)} EUR
             </p>
@@ -279,9 +284,9 @@ export default async function DashboardPage({
           <details className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm">
               <span className="font-medium text-orange-400">
-                {urgent.length} {urgent.length === 1 ? 'scadenza' : 'scadenze'} entro 7 giorni
+                {urgent.length} {urgent.length === 1 ? t('scadenza', 'deadline') : t('scadenze', 'deadlines')} {t('entro 7 giorni', 'within 7 days')}
               </span>
-              <span className="text-xs text-[var(--muted)]">apri</span>
+              <span className="text-xs text-[var(--muted)]">{t('apri', 'open')}</span>
             </summary>
             <ul className="space-y-2 px-3 pb-3">
               {urgent.slice(0, 5).map((u) => {
@@ -292,7 +297,7 @@ export default async function DashboardPage({
                       <span className="font-semibold">{u.vehicle.plate}</span>{' '}
                       <span className="capitalize">{u.kind}</span>{' '}
                       <span className="text-[var(--muted)]">
-                        {d < 0 ? 'scaduta' : d === 0 ? 'oggi' : 'tra ' + d + ' gg'}
+                        {d < 0 ? t('scaduta', 'overdue') : d === 0 ? t('oggi', 'today') : t('tra ' + d + ' gg', 'in ' + d + ' days')}
                       </span>
                     </span>
                     <form action={completeDeadline}>
@@ -317,7 +322,7 @@ export default async function DashboardPage({
             name="q"
             type="search"
             defaultValue={q}
-            placeholder="Cerca targa, marca o modello"
+            placeholder={t('Cerca targa, marca o modello', 'Search plate, make or model')}
             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] outline-none focus:border-cyan-400"
           />
           <SelectMenu
@@ -325,10 +330,10 @@ export default async function DashboardPage({
             autoSubmit
             defaultValue={filter}
             options={[
-              { value: 'tutte', label: 'Tutte le scadenze' },
-              { value: 'scadute', label: 'Solo scadute' },
-              { value: 'prossime', label: 'Entro 30 giorni' },
-              { value: 'senza', label: 'Senza scadenze' },
+              { value: 'tutte', label: t('Tutte le scadenze', 'All deadlines') },
+              { value: 'scadute', label: t('Solo scadute', 'Overdue only') },
+              { value: 'prossime', label: t('Entro 30 giorni', 'Within 30 days') },
+              { value: 'senza', label: t('Senza scadenze', 'Without deadlines') },
             ]}
           />
           
@@ -348,14 +353,14 @@ export default async function DashboardPage({
 
         {limit !== null && total >= limit && (
           <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">
-            Hai raggiunto il limite di {limit} mezzi del piano {plan}.{' '}
-            <Link href="/dashboard/plan" className="font-medium underline">Cambia piano</Link>
+            {t('Hai raggiunto il limite di ', 'You reached the limit of ')}{limit}{t(' mezzi del piano ', ' vehicles on the plan ')}{plan}.{' '}
+            <Link href="/dashboard/plan" className="font-medium underline">{t('Cambia piano', 'Change plan')}</Link>
           </p>
         )}
 
         {expired > 0 && (
           <p className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
-            {expired} {expired === 1 ? 'mezzo ha' : 'mezzi hanno'} scadenze superate.
+            {expired} {expired === 1 ? t('mezzo ha', 'vehicle has') : t('mezzi hanno', 'vehicles have')} {t('scadenze superate.', 'overdue deadlines.')}
           </p>
         )}
 
@@ -364,9 +369,9 @@ export default async function DashboardPage({
             <p className="text-neutral-500">
               {allVehicles.length === 0
                 ? isAdmin
-                  ? 'Nessun mezzo inserito.'
-                  : 'Nessun mezzo assegnato a te.'
-                : 'Nessun mezzo corrisponde ai filtri.'}
+                  ? t('Nessun mezzo inserito.', 'No vehicles added.')
+                  : t('Nessun mezzo assegnato a te.', 'No vehicles assigned to you.')
+                : t('Nessun mezzo corrisponde ai filtri.', 'No vehicle matches the filters.')}
             </p>
             {allVehicles.length === 0 && isAdmin && (
               <Link
@@ -396,7 +401,7 @@ export default async function DashboardPage({
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold tracking-wide text-[var(--text)]">{v.plate}</p>
                       <p className="truncate text-sm text-[var(--muted)]">
-                        {[v.make, v.model].filter(Boolean).join(' ') || 'Dati non inseriti'}
+                        {[v.make, v.model].filter(Boolean).join(' ') || t('Dati non inseriti', 'Details missing')}
                         {assignee ? ' - ' + assignee : ''}
                       </p>
                     </div>
@@ -405,11 +410,11 @@ export default async function DashboardPage({
                         <>
                           <p className="capitalize text-[var(--muted)]">{nd.kind}</p>
                           <p className="text-neutral-500">
-                            {days! < 0 ? 'scaduta' : days === 0 ? 'oggi' : 'tra ' + days + ' gg'}
+                            {days! < 0 ? t('scaduta', 'overdue') : days === 0 ? t('oggi', 'today') : t('tra ' + days + ' gg', 'in ' + days + ' days')}
                           </p>
                         </>
                       ) : (
-                        <p className="text-[var(--muted)]">nessuna scadenza</p>
+                        <p className="text-[var(--muted)]">{t('nessuna scadenza', 'no deadlines')}</p>
                       )}
                     </div>
                   </Link>
