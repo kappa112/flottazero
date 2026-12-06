@@ -68,7 +68,7 @@ export default async function PlanPage() {
           <form action={openPortal} className="mt-4">
             <button
               type="submit"
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)]"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--text)] hover:bg-[var(--surface)] sm:w-auto"
             >
               {t('Gestisci abbonamento', 'Manage subscription')}
             </button>

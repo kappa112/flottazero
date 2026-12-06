@@ -109,12 +109,12 @@ export default async function ProfilePage({
                 <label className="text-sm font-medium">{t('Indirizzo', 'Address')}</label>
                 <input name="address" type="text" defaultValue={company?.address ?? ''} className={inputClass} />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="text-sm font-medium">{t('CAP', 'Postcode')}</label>
                   <input name="zip" type="text" defaultValue={company?.zip ?? ''} className={inputClass} />
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <label className="text-sm font-medium">{t('Città', 'City')}</label>
                   <input name="city" type="text" defaultValue={company?.city ?? ''} className={inputClass} />
                 </div>
