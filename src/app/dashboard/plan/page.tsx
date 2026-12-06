@@ -77,7 +77,7 @@ export default async function PlanPage() {
                   <button
                     type="submit"
                     disabled={active || !isOwner}
-                    className={'w-full rounded-lg px-4 py-2 text-sm font-semibold ' + (active ? 'bg-neutral-200 text-[var(--muted)]' : 'bg-gradient-to-r from-cyan-400 to-blue-500 text-[var(--text)] hover:brightness-110 disabled:opacity-50')}
+                    className={'w-full rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ' + (active ? 'border border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]' : 'bg-gradient-to-r from-cyan-400 to-blue-500 text-neutral-950 shadow-lg shadow-cyan-500/20 hover:brightness-110 active:scale-[0.98] disabled:opacity-50')}
                   >
                     {active ? 'Piano attuale' : 'Scegli ' + p.name}
                   </button>
