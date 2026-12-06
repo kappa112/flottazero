@@ -32,9 +32,9 @@ const steps = [
 ]
 
 const plans = [
-  { slug: 'privato', name: 'Privato', price: '9', note: 'fino a 3 mezzi', features: ['Scadenze e avvisi', 'Archivio documenti', 'Registro spese', '1 utente'] },
-  { slug: 'azienda', name: 'Azienda', price: '29', note: 'fino a 20 mezzi', highlight: true, features: ['Tutto del piano Privato', 'Utenti illimitati', 'Assegnazione mezzi', 'Filtri e ricerca'] },
-  { slug: 'pro', name: 'Pro', price: '59', note: 'mezzi illimitati', features: ['Tutto del piano Azienda', 'Supporto prioritario', 'Formazione online', 'Export dati'] },
+  { slug: 'privato', name: 'Privato', price: '9,99', note: 'fino a 3 mezzi', features: ['Scadenze e avvisi', 'Archivio documenti', 'Registro spese', '1 utente'] },
+  { slug: 'azienda', name: 'Azienda', price: '29,99', note: 'fino a 20 mezzi', highlight: true, features: ['Tutto del piano Privato', 'Utenti illimitati', 'Assegnazione mezzi', 'Filtri e ricerca'] },
+  { slug: 'pro', name: 'Pro', price: '59,99', note: 'mezzi illimitati', features: ['Tutto del piano Azienda', 'Supporto prioritario', 'Formazione online', 'Export dati'] },
 ]
 
 export default function LandingPage() {

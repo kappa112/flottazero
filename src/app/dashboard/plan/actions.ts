@@ -7,9 +7,9 @@ import { requireCompany } from '@/utils/context'
 import { getStripe } from '@/utils/stripe'
 
 const PRICES: Record<string, { amount: number; name: string }> = {
-  privato: { amount: 900, name: 'FlottaZero Privato' },
-  azienda: { amount: 2900, name: 'FlottaZero Azienda' },
-  pro: { amount: 5900, name: 'FlottaZero Pro' },
+  privato: { amount: 999, name: 'FlottaZero Privato' },
+  azienda: { amount: 2999, name: 'FlottaZero Azienda' },
+  pro: { amount: 5999, name: 'FlottaZero Pro' },
 }
 
 async function siteOrigin() {

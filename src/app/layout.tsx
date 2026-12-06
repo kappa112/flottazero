@@ -77,9 +77,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   description:
                     'Software per gestire scadenze, documenti e spese del parco mezzi aziendale, con avvisi a 30, 15 e 7 giorni.',
                   offers: [
-                    { '@type': 'Offer', name: 'Privato', price: '9', priceCurrency: 'EUR' },
-                    { '@type': 'Offer', name: 'Azienda', price: '29', priceCurrency: 'EUR' },
-                    { '@type': 'Offer', name: 'Pro', price: '59', priceCurrency: 'EUR' },
+                    { '@type': 'Offer', name: 'Privato', price: '9.99', priceCurrency: 'EUR' },
+                    { '@type': 'Offer', name: 'Azienda', price: '29.99', priceCurrency: 'EUR' },
+                    { '@type': 'Offer', name: 'Pro', price: '59.99', priceCurrency: 'EUR' },
                   ],
                 },
               ],

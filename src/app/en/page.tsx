@@ -35,9 +35,9 @@ const steps = [
 ]
 
 const plans = [
-  { slug: 'privato', name: 'Personal', price: '9', note: 'up to 3 vehicles', features: ['Deadlines and reminders', 'Document archive', 'Expense log', '1 user'] },
-  { slug: 'azienda', name: 'Business', price: '29', note: 'up to 20 vehicles', highlight: true, features: ['Everything in Personal', 'Unlimited users', 'Vehicle assignment', 'Filters and search', 'PDF expense export'] },
-  { slug: 'pro', name: 'Pro', price: '59', note: 'unlimited vehicles', features: ['Everything in Business', 'Priority support', 'Online training', 'Aggregated reports'] },
+  { slug: 'privato', name: 'Personal', price: '9,99', note: 'up to 3 vehicles', features: ['Deadlines and reminders', 'Document archive', 'Expense log', '1 user'] },
+  { slug: 'azienda', name: 'Business', price: '29,99', note: 'up to 20 vehicles', highlight: true, features: ['Everything in Personal', 'Unlimited users', 'Vehicle assignment', 'Filters and search', 'PDF expense export'] },
+  { slug: 'pro', name: 'Pro', price: '59,99', note: 'unlimited vehicles', features: ['Everything in Business', 'Priority support', 'Online training', 'Aggregated reports'] },
 ]
 
 export default function EnglishLandingPage() {
