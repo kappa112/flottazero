@@ -87,10 +87,11 @@ async function handle(req: Request) {
     const daysLeft = Math.ceil((new Date(c.trial_ends_at as string).getTime() - Date.now()) / DAY)
     const elapsed = 14 - daysLeft
 
-    const { data: done } = await admin
+    const { data: done, error: readErr } = await admin
       .from('trial_email_log')
       .select('step')
       .eq('company_id', c.id)
+    if (readErr) errors.push('read: ' + readErr.message)
     const doneSet = new Set((done ?? []).map((d) => d.step as string))
 
     for (const step of STEPS) {
