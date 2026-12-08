@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'query: ' + error.message }, { status: 500 })
     }
     const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-    const from = process.env.REMINDER_FROM ?? 'FlottaZero <onboarding@resend.dev>'
+    const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@send.flottazero.it>'
 
     let sent = 0
     let skipped = 0
@@ -142,6 +142,7 @@ export async function GET(request: NextRequest) {
       for (const to of emails) {
         const { error: sendError } = await resend.emails.send({
           from,
+        replyTo: 'privacy@flottazero.it',
           to,
           subject: 'Scadenza ' + deadline.kind + ' - ' + vehicle.plate,
           html,
@@ -217,6 +218,7 @@ export async function GET(request: NextRequest) {
         if (!p.email) continue
         await resend.emails.send({
           from,
+        replyTo: 'privacy@flottazero.it',
           to: p.email,
           subject: 'La prova di ' + c.name + ' scade tra ' + days + ' giorni',
           html:

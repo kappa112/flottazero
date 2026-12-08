@@ -48,13 +48,14 @@ export async function inviteMember(formData: FormData) {
   }
 
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-  const from = process.env.REMINDER_FROM ?? 'FlottaZero <onboarding@resend.dev>'
+  const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@send.flottazero.it>'
   const link = site + '/invito/' + invite.token
 
   if (process.env.RESEND_API_KEY) {
     const resend = new Resend(process.env.RESEND_API_KEY)
     const { error: sendError } = await resend.emails.send({
       from,
+        replyTo: 'privacy@flottazero.it',
       to: email,
       subject: 'Invito a ' + (membership.companies?.name ?? 'FlottaZero'),
       html:
