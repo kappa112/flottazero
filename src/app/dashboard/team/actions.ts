@@ -48,7 +48,7 @@ export async function inviteMember(formData: FormData) {
   }
 
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-  const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@send.flottazero.it>'
+  const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@flottazero.it>'
   const link = site + '/invito/' + invite.token
 
   if (process.env.RESEND_API_KEY) {

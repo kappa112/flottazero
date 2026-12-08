@@ -72,7 +72,7 @@ async function handle(req: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''
   )
   const resend = new Resend(process.env.RESEND_API_KEY)
-  const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@send.flottazero.it>'
+  const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@flottazero.it>'
 
   const { data: companies } = await admin
     .from('companies')

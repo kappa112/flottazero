@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'query: ' + error.message }, { status: 500 })
     }
     const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-    const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@send.flottazero.it>'
+    const from = process.env.REMINDER_FROM ?? 'FlottaZero <noreply@flottazero.it>'
 
     let sent = 0
     let skipped = 0
